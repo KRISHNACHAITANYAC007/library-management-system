@@ -2,7 +2,7 @@
 
 A full-stack course project for managing a library catalog and circulation. Express serves the web interface and API, and MongoDB stores application data.
 
-[Hosted frontend](https://lms-nitkkr-library.netlify.app/)
+The previous hosted demo is offline. Use the local setup below.
 
 ## What the project covers
 
@@ -13,7 +13,7 @@ A full-stack course project for managing a library catalog and circulation. Expr
 
 ## Run locally
 
-Install Node.js and npm, and make a MongoDB instance available. From the repository root, install dependencies with `npm ci`. Create a local `.env` file with the following settings.
+Install Node.js and npm, and make a MongoDB instance available. From the repository root, install dependencies with `npm ci`. Copy `.env.example` to `.env` and replace its placeholder values.
 
 | Variable | Purpose |
 | --- | --- |
@@ -25,7 +25,7 @@ Install Node.js and npm, and make a MongoDB instance available. From the reposit
 | `PORT` | Optional server port. Defaults to `8000`. |
 | `CORS_ORIGIN` | Frontend origin if serving the frontend separately |
 
-Keep `.env` out of version control. Start the server with `npm start` or use `npm run dev` for automatic restarts during development. Express serves static assets from `public/` and mounts the API under `/api/`.
+Keep `.env` out of version control. Start the server with `npm start` or use `npm run dev` for automatic restarts during development. Open http://localhost:8000 (or your configured port). Express serves the frontend and API from the same origin. The reports page requires a dashboard API that is not currently implemented.
 
 ## API overview
 
