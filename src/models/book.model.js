@@ -54,4 +54,9 @@ const bookSchema = new Schema(
 )
 
 
+bookSchema.index({title:1,_id:1});
+bookSchema.index({branch:1,title:1,_id:1});
+bookSchema.index({author:1,_id:1});
+bookSchema.index({publish_year:-1,_id:-1});
+bookSchema.index({availableCopies:-1,_id:-1});
 export const Book = mongoose.model("Book", bookSchema)

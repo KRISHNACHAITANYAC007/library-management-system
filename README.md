@@ -116,3 +116,7 @@ Members can request one 10-day extension per active, non-overdue loan. Librarian
 ## Offline fine settlement (Phase 8.4 verified)
 
 Librarians record full finalized fines received by cash or external UPI; members view outstanding and paid totals and printable receipts. No online money collection. Use synthetic references in demos. [CI run 99](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47765019183) passed all six jobs. See [feature tracker](docs/FEATURE_COMPLETION.md).
+
+## Catalog and management search (Phase 9.1 candidate)
+
+The catalog and key management screens use server-side search, filters, sorting and bounded pages. Existing list APIs are preserved for compatibility. See [feature tracker](docs/FEATURE_COMPLETION.md) for verification.

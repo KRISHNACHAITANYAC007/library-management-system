@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { searchBooks,getBook } from "../controllers/search.controller.js";
 import {
     addBook,
     getAllBooks,
@@ -14,6 +15,8 @@ import { verifyStaff } from "../middlewares/staff.middleware.js";
 import { verifyLibrarian } from "../middlewares/librarian.middleware.js";
 
 const router = Router();
+router.get("/search",verifyJWT,searchBooks);
+router.get("/detail/:id",verifyJWT,getBook);
 
 router.route("/add-book").post(
     verifyJWT,

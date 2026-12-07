@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { searchUsers } from "../controllers/search.controller.js";
 import { changeAccountStatus } from "../controllers/accountStatus.controller.js";
 import { editOwnProfile, editMemberProfile } from "../controllers/profile.controller.js";
 import { requestPasswordReset, resetPassword } from "../controllers/passwordRecovery.controller.js";
@@ -18,6 +19,7 @@ import { verifyAdmin } from "../middlewares/admin.middleware.js";
 import { authRateLimit } from "../middlewares/authRateLimit.middleware.js";
 
 const router = Router();
+router.get("/search",verifyJWT,verifyAdmin,searchUsers);
 router.get("/me", verifyJWT, (req, res) => {
     const { _id, fullName, username, email, role } = req.user;
     res.set("Cache-Control", "no-store");

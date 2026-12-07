@@ -1,4 +1,5 @@
 import { Router } from "express"
+import { searchRequests } from "../controllers/search.controller.js";
 
 import {
     createRequest,
@@ -14,6 +15,7 @@ import { verifyJWT } from "../middlewares/auth.middleware.js"
 import { verifyLibrarian } from "../middlewares/librarian.middleware.js"
 
 const router = Router()
+router.get("/search",verifyJWT,verifyLibrarian,searchRequests);
 
 
 router.route("/create")

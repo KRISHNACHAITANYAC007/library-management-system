@@ -51,4 +51,17 @@ test('local catalog response time baseline', {timeout:90000}, async t => {
   console.log('Populated catalog load: '+JSON.stringify(summary));
   assert.equal(load.length,500);
   assert.ok(summary.p95Ms<3000,'CI load p95 exceeds 3 seconds');
+  const paged=async()=>{
+    const start=performance.now();
+    const r=await fetch(base+'/api/books/search?q=Load&branch=CSE&sort=title&limit=12&page=3',{headers:{Authorization:'Bearer '+token}});
+    assert.equal(r.status,200);
+    const result=await r.json();assert.equal(result.data.length,12);assert.equal(result.pagination.total,250);
+    return performance.now()-start;
+  };
+  const pagedTimes=[];
+  for(let i=0;i<20;i++)pagedTimes.push(...await Promise.all(Array.from({length:25},paged)));
+  pagedTimes.sort((a,b)=>a-b);
+  const pagedSummary={requests:pagedTimes.length,concurrency:25,returnedPerPage:12,catalogEntries:250,p95Ms:Math.round(pagedTimes[474]),maxMs:Math.round(pagedTimes.at(-1))};
+  console.log('Paginated catalog load: '+JSON.stringify(pagedSummary));
+  assert.equal(pagedTimes.length,500);assert.ok(pagedSummary.p95Ms<3000,'Paginated catalog p95 exceeds 3 seconds');
 });

@@ -39,4 +39,6 @@ requestSchema.index({user:1,createdAt:-1});
 requestSchema.index({status:1,createdAt:-1});
 requestSchema.index({decidedBy:1});
 
+requestSchema.index({createdAt:-1,_id:-1});
+requestSchema.index({status:1,createdAt:-1,_id:-1});
 export const Request = mongoose.model("Request", requestSchema)

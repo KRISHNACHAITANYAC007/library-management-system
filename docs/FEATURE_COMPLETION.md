@@ -11,7 +11,7 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 | 8.2 Staff-assisted circulation | Complete (isolated CI) | Authorized issue/return for members, atomic stock and references. |
 | 8.3 Renewals | Complete (isolated CI) | Defined renewal rule, approval, dates, conflicts and tests. |
 | 8.4 Fine settlement | Complete (isolated CI) | Full finalized fine settlement, offline cash/external UPI, one payment per fine, unique receipt, actor/method/date/history/notification, printable receipt, no real online payment. |
-| 9.1 Catalog usability | Pending | Search, filters, sort, pagination; stable contracts. |
+| 9.1 Catalog usability | Candidate; CI pending | Search, filters, sort, pagination; stable contracts. |
 | 9.2 UI/accessibility | Pending | Responsive layouts, keyboard access, clear error/loading states, no broken links. |
 | 10.1 Docker | Pending | Repeatable app/replica-set local setup. |
 | 10.2 Logging/monitoring | Pending | Sanitized logs and documented health/monitoring. |
@@ -57,3 +57,7 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 ## Phase 8.4 decisions and evidence
 
 - Phase 8.3 documentation [CI run 98](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47764303017) passed. Embed one immutable payment record per finalized loan; unique receipt/reference indexes, server-derived amount, atomic notification, no external payment gateway. UPI reference format is a 12-digit RRN; verification is manual, not bank-integrated. Legacy finalized fines shown unpaid until reconciled. Inactive members may pay at the counter. Separate accruing/outstanding/paid totals and printable receipt UI. No new dependencies, partial payments, refunds, real payments, merge or deployment. Verified application head `1858e6f5deac1d576911c2ab13d48de635f3be39` on [CI run 99](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47765019183): six jobs passed; 98 Node test results (94 non-aggregate and four parent results), 34 served pages, zero broken navigation. All three engines passed mobile offline payment and member receipt, including invocation of print; physical printer output is not tested. Backend permissions, receipt ownership, concurrent settlement, duplicate UPI reference, and original fine preservation passed. Phase 8 complete within isolated CI; Phase 9 pending.
+
+## Phase 9.1 decisions and evidence
+
+- Phase 8.4 documentation [CI run 100](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47765289651) passed. Bounded new search endpoints for catalog, admin user management and librarian request history; migrated browse/manage/update books, Manage Users and Manage Requests screens. Existing list endpoints retain compatibility for dashboards, counter selectors and other existing workflows. Page size 12 default, maximum 50; page 1–1000; literal search up to 100 characters, allowlisted filters/sorts, unique ID sort tie-break, query time budget and supporting indexes. Offset pages stable for unchanged data, not snapshot-isolated under concurrent modifications. Case-insensitive substring search may scan data; no search cluster or additional dependencies. New book detail endpoint avoids loading whole catalog for editing. Candidate CI pending. Phase 9.2 not started.

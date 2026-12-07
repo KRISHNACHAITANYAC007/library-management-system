@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Books | LMS</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/assets/css/pagination.css">
 </head>
 
 <body>
@@ -44,12 +45,12 @@
 <option value="ee">Electrical (EE)</option>
 <option value="me">Mechanical (ME)</option>
 <option value="ce">Civil (CE)</option>
-<option value="it">Information Technology (IT)</option>
+<option value="it">Information Technology (IT)</option><option value="other">Other</option>
 </select>
 
 <input 
 type="text" 
-class="search-input" 
+class="search-input" maxlength="100" aria-label="Search books" 
 placeholder="Search books by name, author, or edition..."
 >
 
@@ -62,11 +63,12 @@ placeholder="Search books by name, author, or edition..."
 </div>
 
 
-<section class="table_of_books">
+<section id="pager" class="pagination-controls" aria-label="Results controls"><label>Availability <select id="availabilityFilter"><option value="all">All</option><option value="available">Available</option><option value="unavailable">Unavailable</option></select></label><label>Sort <select id="pageSort"><option value="title">Title A–Z</option><option value="titleDesc">Title Z–A</option><option value="author">Author</option><option value="year">Newest publication</option><option value="availability">Available copies</option></select></label><label>Page size <select id="pageLimit"><option value="12">12</option><option value="24">24</option><option value="50">50</option></select></label><div class="page-navigation"><button type="button" id="pagePrevious" disabled>Previous</button><span id="pageInfo" role="status" aria-live="polite">Loading…</span><button type="button" id="pageNext" disabled>Next</button></div></section>
+<section class="table_of_books paged-table">
 
 <table class="booktable">
 
-<<thead>
+<thead>
 <tr>
 <th>Cover</th>
 <th>Book ID</th>
@@ -134,10 +136,10 @@ placeholder="Search books by name, author, or edition..."
 
 
 <script src="script.js"></script>
+<script src="/assets/js/pagination.js"></script>
 <script>
-async function loadBooks() {
-    try {
-        const {data: books} = await BookService.getAllBooks();
+let view;
+function renderBooks(books) {
         const table = document.getElementById("booksTableBody");
         table.replaceChildren();
         for (const book of books) {
@@ -147,13 +149,14 @@ async function loadBooks() {
             for (const value of [book._id,book.title,book.author,book.edition]) row.insertCell().textContent=value ?? "—";
             const link=document.createElement("a"); link.className="button"; link.href="update_books.html?id="+encodeURIComponent(book._id); link.textContent="Edit"; row.insertCell().append(link);
             const button=document.createElement("button"); button.className="button"; button.textContent="Remove";
-            button.addEventListener("click",async()=>{if(!confirm("Remove this book?"))return; try{await BookService.removeBook(book.isbn_no);await loadBooks();}catch(error){showPageError(error.message);}});
+            button.addEventListener("click",async()=>{if(!confirm("Remove this book?"))return; try{await BookService.removeBook(book.isbn_no);await view.load();}catch(error){showPageError(error.message);}});
             row.insertCell().append(button);
         }
         if (!books.length) table.innerHTML='<tr><td colspan="7">No books found</td></tr>';
-    } catch(error){showPageError(error.message);}
 }
-loadBooks();
+const q=document.querySelector(".search-input"),branch=document.querySelector(".branch-select"),availability=document.getElementById("availabilityFilter");
+view=paginatedView({fetchPage:BookService.search,params:()=>({q:q.value,branch:branch.value==="other"?"Other":branch.value==="all"?"all":branch.value.toUpperCase(),availability:availability.value}),render:renderBooks,inputs:[q,branch,availability],form:document.querySelector(".search-bar")});
+document.querySelector(".search-btn").addEventListener("click",()=>view.load({first:true}));view.load();
 </script>
 </body>
 </html>

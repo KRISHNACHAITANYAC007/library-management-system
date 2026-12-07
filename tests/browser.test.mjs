@@ -413,5 +413,43 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
       assert.equal(saved.fine,30);
     }finally{await m.close();await p.close();}
   });
+  await t.test('server paginated catalog and management search on mobile',async()=>{
+    const prefix='Paged Browser '+suffix;
+    const entries=await Book.insertMany(Array.from({length:15},(_,i)=>({title:prefix+' '+String(i).padStart(2,'0'),author:'Page Author',edition:2,branch:i<13?'CSE':'EE',publish_year:2025,isbn_no:'paged'+suffix+'-'+i,totalCopies:2,availableCopies:i===14?0:2})));
+    const m=await login({email},'student_faculty_dashboard.html');
+    const p=await login(librarian,'librarian_dashboard.html');
+    const a=await login(admin,'admin_dashboard.html');
+    try{
+      await m.setViewportSize({width:390,height:844});
+      await m.goto(base+'/book_search.html?q='+encodeURIComponent(prefix));
+      await m.getByText('Page 1 of 2 · 15 results',{exact:true}).waitFor();
+      assert.equal(await m.locator('#bookContainer .book').count(),12);
+      await m.locator('#pageNext').click();
+      await m.getByText('Page 2 of 2 · 15 results',{exact:true}).waitFor();
+      assert.equal(await m.locator('#bookContainer .book').count(),3);
+      assert.equal(await m.locator('#pageNext').isDisabled(),true);
+      await m.locator('#pageSort').selectOption('titleDesc');
+      await m.getByText('Page 1 of 2 · 15 results',{exact:true}).waitFor();
+      assert.match(await m.locator('#bookContainer .book').first().textContent(),/14/);
+      await m.locator('#availabilityFilter').selectOption('unavailable');
+      await m.getByText('Page 1 of 1 · 1 results',{exact:true}).waitFor();
+      await m.locator('#bookSearchInput').fill('no-match-'+suffix);
+      await m.getByText('No results',{exact:true}).waitFor();
+      assert.ok(await m.locator('#pager').evaluate(el=>el.getBoundingClientRect().width<=innerWidth+2));
+      await p.goto(base+'/manage_book.html');
+      await p.locator('.search-input').fill(prefix);
+      await p.getByText('Page 1 of 2 · 15 results',{exact:true}).waitFor();
+      await p.locator('#pageNext').click();
+      await p.getByText('Page 2 of 2 · 15 results',{exact:true}).waitFor();
+      await p.locator('#booksTableBody tr').first().getByRole('link',{name:'Edit'}).click();
+      await p.waitForFunction(()=>document.getElementById('bookTitle')?.value.startsWith('Paged Browser'));
+      await a.goto(base+'/manage_users.html');
+      await a.locator('#searchUsersInput').fill('Browser Payment Member');
+      await a.getByText('Page 1 of 1 · 1 results',{exact:true}).waitFor();
+      await a.locator('#userTable').getByText('Browser Payment Member',{exact:true}).waitFor();
+      await a.locator('#accountFilter').selectOption('inactive');
+      await a.getByText('No results',{exact:true}).waitFor();
+    }finally{await m.close();await p.close();await a.close();await Book.deleteMany({_id:{$in:entries.map(b=>b._id)}});}
+  });
   assert.deepEqual(pageErrors,[],'uncaught browser errors');
 });

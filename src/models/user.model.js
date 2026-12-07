@@ -120,4 +120,7 @@ userSchema.methods.generateRefreshToken = function(){
 
 
 
+userSchema.index({fullName:1,_id:1});
+userSchema.index({role:1,fullName:1,_id:1});
+userSchema.index({createdAt:-1,_id:-1});
 export const User = mongoose.model("User", userSchema)

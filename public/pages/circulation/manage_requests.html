@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MANAGE REQUESTS | LMS</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/assets/css/pagination.css">
 <link rel="stylesheet" href="/assets/css/request-history.css">
 </head>
 
@@ -40,13 +41,14 @@
 <!-- SEARCH BAR -->
 <section class="dashboard-search">
 <form class="dashboard-search-bar" id="searchRequestsForm">
-<input type="text" id="searchRequestsInput" class="dashboard-search-input" placeholder="Search by user, book, type, or status...">
+<input type="text" id="searchRequestsInput" maxlength="100" aria-label="Search request history" class="dashboard-search-input" placeholder="Search by user, book, type, or status...">
 <button type="submit" class="dashboard-search-btn">🔍 Search</button>
 <button type="button" class="dashboard-reset-btn" id="resetRequestsBtn" title="Reset">✕</button>
 </form>
 </section>
 
-<section class="table_of_books request-history-table" tabindex="0" aria-label="Request history table">
+<section id="pager" class="pagination-controls" aria-label="Results controls"><label>Request type <select id="requestTypeFilter"><option value="all">All types</option><option value="issue">Issue</option><option value="return">Return</option><option value="renew">Renew</option></select></label><label>Sort <select id="pageSort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label><label>Page size <select id="pageLimit"><option value="12">12</option><option value="24">24</option><option value="50">50</option></select></label><div class="page-navigation"><button type="button" id="pagePrevious" disabled>Previous</button><span id="pageInfo" role="status" aria-live="polite">Loading…</span><button type="button" id="pageNext" disabled>Next</button></div></section>
+<section class="table_of_books request-history-table paged-table" tabindex="0" aria-label="Request history table">
 
 <h2>All Requests</h2>
 <label for="historyStatus">Status</label>
@@ -120,6 +122,7 @@
 
 <script src="script.js"></script>
 
+<script src="/assets/js/pagination.js"></script>
 <script>
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -175,44 +178,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
         }
 
-        const res = await RequestService.getAllRequests();
-        allRequests = res.data || [];
-
-        function handleRequestSearch(e) {
-            if(e) e.preventDefault();
-            const q = document.getElementById("searchRequestsInput").value.toLowerCase();
-            const selected=document.getElementById("historyStatus").value;
-            const filtered = allRequests.filter(r => {
-                if(selected !== "all" && r.status !== selected) return false;
-                const userName = (r.user ? r.user.fullName : "Unknown").toLowerCase();
-                const bookTitle = (r.bookTitle || r.book?.title || "Unknown").toLowerCase();
-                return userName.includes(q) || 
-                       bookTitle.includes(q) || 
-                       r.type.toLowerCase().includes(q) || 
-                       r.status.toLowerCase().includes(q);
-            });
-            renderRequests(filtered);
-        }
-
-        document.getElementById("searchRequestsForm").addEventListener("submit", handleRequestSearch);
-        document.getElementById("searchRequestsInput").addEventListener("input", handleRequestSearch);
-        document.getElementById("historyStatus").addEventListener("change",handleRequestSearch);
-        document.getElementById("resetRequestsBtn").addEventListener("click", () => {
-            document.getElementById("searchRequestsInput").value = "";
-            document.getElementById("historyStatus").value = "all";
-            handleRequestSearch();
-        });
-
-        // Check for URL query
-        const urlParams = new URLSearchParams(window.location.search);
-        const queryParam = urlParams.get("q");
-        if(queryParam) {
-            document.getElementById("searchRequestsInput").value = queryParam;
-            handleRequestSearch();
-        } else {
-            renderRequests(allRequests);
-        }
-
+        const q=document.getElementById("searchRequestsInput"),status=document.getElementById("historyStatus"),type=document.getElementById("requestTypeFilter");
+        q.value=(new URLSearchParams(location.search).get("q")||"").slice(0,100);
+        const view=paginatedView({fetchPage:RequestService.search,params:()=>({q:q.value,status:status.value,type:type.value}),render:renderRequests,inputs:[q,status,type],form:document.getElementById("searchRequestsForm"),reset:document.getElementById("resetRequestsBtn")});
+        await view.load();
 
     } catch(err){
 

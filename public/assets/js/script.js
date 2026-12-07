@@ -60,7 +60,9 @@ async function apiFetch(endpoint, options = {}, retry = true) {
 
 
 
+function queryString(params){return new URLSearchParams(Object.entries(params).filter(([,v])=>v!==undefined&&v!==""&&v!=="all")).toString();}
 const UserService = {
+    search:params=>apiFetch("/users/search?"+queryString(params)),
     register: async (userData) => {
         return await apiFetch("/users/register", {
             method: "POST",
@@ -99,6 +101,8 @@ const UserService = {
 
 
 const BookService = {
+    search:params=>apiFetch("/books/search?"+queryString(params)),
+    detail:id=>apiFetch("/books/detail/"+encodeURIComponent(id)),
     getAllBooks: async () => {
         return await apiFetch("/books/get-all-books");
     },
@@ -182,6 +186,7 @@ const BorrowService = {
 
 
 const RequestService = {
+    search:params=>apiFetch("/request/search?"+queryString(params)),
     createRequest: async (requestData) => {
         return await apiFetch("/request/create", {
             method: "POST",
