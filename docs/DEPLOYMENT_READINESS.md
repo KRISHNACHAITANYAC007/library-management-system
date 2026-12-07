@@ -10,3 +10,5 @@
 - Online payments and automated password recovery remain unsupported.
 
 CI rehearses production-mode HTTP header inspection and process lifecycle on a separate loopback database, and mongodump/mongorestore on synthetic fixtures. This is not a TLS termination or real-data recovery test. Actual backup retention, restore time objectives and migration approval remain deployment gates.
+
+Run 76 verified production-mode startup, cookie flags and HSTS headers, one-winner refresh rotation, cross-origin rejection, graceful shutdown, disconnected readiness (503), and synthetic backup/restore including a unique index. No live HTTPS endpoint or production database was used.

@@ -58,10 +58,14 @@ Evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/acti
 Run 66 (commit e5a9b856d60dc71b74129bb9f7f735582434fa7c): 33 passing backend subtests plus parent (34 results); six passing browser subtests plus parent (7 results); zero failures. All four CI jobs passed. Production and full npm audits reported zero findings. Performance baseline: 20 requests, concurrency 5, median 14 ms, p95 19 ms, maximum 20 ms. All 25 original audit findings addressed (12 application defects, 9 dependency findings, 4 broken links) within tested scope.
 
 ## Phase 5 — implementation in progress
-- [ ] Production configuration validation, same-origin browser policy, secure production cookies, security headers, readiness/liveness and graceful shutdown committed; CI pending.
+- [x] Runtime configuration, production-mode headers/cookies, browser origin policy, readiness/liveness and graceful shutdown verified in run 76 (isolated HTTP inspection, not live TLS).
 - [x] Runtime tests 4/4, backend 35/35, health/header/origin integration and audit passed in run 72. Load: 500/500 reads, 25 concurrency, 250 books, p95 164 ms, p99 232 ms, 150 req/s.
-- [ ] Run 72 exposed mobile overflow on all three engines, Firefox competing navigation and WebKit page-close error. Responsive CSS and single-flight login redirect fixes committed; browser rerun pending.
-- [ ] Added expiry/logout and production-mode startup/headers/refresh-race/shutdown/readiness tests plus synthetic backup/restore rehearsal; awaiting CI.
+- [x] Responsive CSS: 390px dashboard, fine, due-soon and catalog widths verified on all three engines. Firefox redirect issue resolved. Chromium and Firefox run 76 passed 9/9 each.
+- [ ] WebKit run 76 passed eight individual scenarios including expired-session logout but failed the parent uncaught-error assertion for notification fetch. Added explicit admin notification readiness assertion before leaving dashboard and diagnostic page URL; rerun pending. No error filtering.
+- [x] Expired access-cookie refresh and logout scenario passed on all three engines; isolated production-mode refresh race, shutdown, disconnected readiness and synthetic mongodump/mongorestore rehearsal passed (run 76).
+- [x] Run 76 load: 500/500 authenticated reads, 25 concurrency, 250 books, p50 73 ms, p95 120 ms, p99 168 ms, max 188 ms, 210 req/s.
+- [ ] Final browser matrix rerun on follow-up commit.
+Evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47754548370
 - [ ] Real production infrastructure and data migration remain unverified; no deployment.
 
 ## Later phases

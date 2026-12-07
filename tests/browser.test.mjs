@@ -98,13 +98,14 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
   });
   const login=async(account,dashboard)=>{
     const p=await browser.newPage();
-    p.on('pageerror',e=>pageErrors.push(e.message));
+    p.on('pageerror',e=>pageErrors.push(p.url()+': '+e.message));
     p.on('dialog',d=>d.accept());
     await p.goto(base+'/login.html');
     await p.locator('#email').fill(account.email);
     await p.locator('#password').fill(password);
     await p.locator('button[type=submit]').click();
     await p.waitForURL('**/'+dashboard);
+    await p.waitForLoadState('networkidle');
     return p;
   };
   await t.test('librarian approvals and staff reports',async()=>{
@@ -126,6 +127,7 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
   });
   await t.test('admin report and member logout',async()=>{
     const p=await login(admin,'admin_dashboard.html');
+    await p.locator('#notificationsList').getByText('No notifications',{exact:true}).waitFor();
     await p.goto(base+'/reports.html');
     await p.waitForFunction(()=>document.getElementById('totalUsers')?.textContent==='3');
     await p.waitForLoadState('networkidle');

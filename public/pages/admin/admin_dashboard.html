@@ -140,7 +140,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         `;
 
         document.querySelector(".welcome h2").textContent =
-            `Welcome, ${escapeHtml(user.fullName || user.username)} 🙌`;
+            `Welcome, ${user.fullName || user.username} 🙌`;
     }
 
     // -------------------------
@@ -192,7 +192,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
     } catch (err) {
-        console.error("Notification error:", err);
+        showPageError("Unable to load notifications: " + err.message);
     }
 
 });
