@@ -12,8 +12,8 @@
 <a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
-<img src="nit-kkr-logo.jpeg">
-<img src="image copy 15.png">
+<img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo">
+<img src="image copy 15.png" alt="Central Library logo">
 </header>
 
 <nav class="navbar" aria-label="Main navigation">
@@ -143,7 +143,7 @@ function renderIssuedBooks(records) {
         const renewed=(record.renewalCount||0)>=1, overdue=Date.parse(record.dueDate)<=Date.now();
         row.innerHTML = `
         <td>
-        <img src="${escapeHtml(record.book?.coverImage || "image copy 16.png")}" class="book-img">
+        <img src="${escapeHtml(record.book?.coverImage || "image copy 16.png")}" alt="" class="book-img">
         </td>
 
         <td>${record.book?._id}</td>

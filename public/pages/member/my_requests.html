@@ -145,7 +145,7 @@ try{
                 <span><strong>User Name:</strong> ${escapeHtml(user.fullName || user.username)}</span>
                 <span><strong>User ID:</strong> ${user._id.slice(-6).toUpperCase()}</span>
             `;
-            document.querySelector(".welcome h2").textContent = `Welcome, ${user.fullName || user.username} 🙌`;
+            document.querySelector(".welcome h1").textContent = `Welcome, ${user.fullName || user.username} 🙌`;
         }
 
 const res = await RequestService.getMyRequests()

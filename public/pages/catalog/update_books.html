@@ -227,7 +227,7 @@ function renderBooks(books) {
         const row = document.createElement("tr");
 
         row.innerHTML = `
-            <td><img src="${escapeHtml(book.coverImage || "image copy 16.png")}" style="width:50px;"></td>
+            <td><img src="${escapeHtml(book.coverImage || "image copy 16.png")}" alt="" style="width:50px;"></td>
             <td>${book._id}</td>
             <td>${escapeHtml(book.title)}</td>
             <td>${escapeHtml(book.author)}</td>

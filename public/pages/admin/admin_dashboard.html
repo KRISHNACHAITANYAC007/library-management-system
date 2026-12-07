@@ -140,7 +140,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             <span><strong>Admin ID:</strong> ${user._id.slice(-6).toUpperCase()}</span>
         `;
 
-        document.querySelector(".welcome h2").textContent =
+        document.querySelector(".welcome h1").textContent =
             `Welcome, ${user.fullName || user.username} 🙌`;
     }
 

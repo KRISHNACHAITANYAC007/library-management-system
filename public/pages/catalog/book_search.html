@@ -110,7 +110,7 @@ function renderBooks(books) {
 
         container.innerHTML += `
             <div class="book">
-                <img src="${escapeHtml(imgSrc)}" class="imgbook">
+                <img src="${escapeHtml(imgSrc)}" alt="" class="imgbook">
                 <h3>${escapeHtml(book.title)}</h3>
                 <p><strong>Author:</strong> ${escapeHtml(book.author)}</p>
                 <p><strong>Edition:</strong> ${book.edition || 'N/A'}</p>
