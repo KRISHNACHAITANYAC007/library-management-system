@@ -26,7 +26,7 @@ Verified on CI runs 35 and 36, commit 2ed3e3336db466ff5ca9aa56d4fae3e9c239e081.
 - [ ] Transactional request approval/rejection, direct issue/return, stock reconciliation and notification writes.
 - [ ] Unique active loan and pending request indexes; missing-book and invalid request validation.
 - [ ] Historical book archiving, protected user removal and transactional quantity updates.
-- [ ] Replica-set CI, migration guidance, targeted regression and inventory audit.
+- [ ] Replica-set CI, migration guidance, read-only inventory audit, rollback/loan uniqueness/quantity/history regression tests committed; awaiting results.
 
 ## Later phases
 - [ ] DB-01: Concurrent duplicate approvals.

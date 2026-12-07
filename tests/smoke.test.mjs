@@ -234,6 +234,72 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     assert.ok(Number(blocked.headers['Retry-After'])>0);
     assert.equal(invoke('test-client-b').error,undefined);
   });
+  await t.test('circulation transaction rolls back when a later operation fails', async () => {
+    const { transaction, issueLoan }=await import('../src/services/circulation.service.js');
+    const { Book }=await import('../src/models/book.model.js');
+    const { BorrowRecord }=await import('../src/models/borrowRecord.model.js');
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-rollback'},lib.accessToken,201);
+    const owner=await User.findOne({email:student.email});
+    await assert.rejects(transaction(async dbSession=>{
+      await issueLoan({bookId:b._id,userId:owner._id,dueDate:new Date(Date.now()+86400000)},dbSession);
+      throw new Error('simulated downstream failure');
+    }),/simulated downstream failure/);
+    assert.equal((await Book.findById(b._id)).availableCopies,2);
+    assert.equal(await BorrowRecord.countDocuments({book:b._id}),0);
+  });
+  await t.test('circulation service preserves one active loan and returns once', async () => {
+    const { transaction, issueLoan, returnLoan }=await import('../src/services/circulation.service.js');
+    const { Book }=await import('../src/models/book.model.js');
+    const { BorrowRecord }=await import('../src/models/borrowRecord.model.js');
+    const owner=await User.findOne({email:student.email});
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-service'},lib.accessToken,201);
+    const issue=()=>transaction(dbSession=>issueLoan({bookId:b._id,userId:owner._id,dueDate:new Date(Date.now()+86400000)},dbSession));
+    const issued=await Promise.allSettled([issue(),issue()]);
+    assert.equal(issued.filter(x=>x.status==='fulfilled').length,1);
+    assert.equal(await BorrowRecord.countDocuments({book:b._id,status:'issued'}),1);
+    assert.equal((await Book.findById(b._id)).availableCopies,1);
+    const record=await BorrowRecord.findOne({book:b._id,status:'issued'});
+    await call('/borrow/return/'+record._id,'PATCH',{},session.accessToken,403);
+    const settle=()=>transaction(dbSession=>returnLoan({_id:record._id},dbSession));
+    const returns=await Promise.allSettled([settle(),settle()]);
+    assert.equal(returns.filter(x=>x.status==='fulfilled').length,1);
+    assert.equal((await Book.findById(b._id)).availableCopies,2);
+    assert.equal((await BorrowRecord.findById(record._id)).status,'returned');
+  });
+  await t.test('quantity changes reconcile inventory and protect active loans', async () => {
+    const { Book }=await import('../src/models/book.model.js');
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-reconcile'},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    await call('/request/handle','PATCH',{reqId:req._id,status:'approved'},lib.accessToken);
+    await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken,409);
+    await call('/books/update-book/'+b._id,'PATCH',{totalCopies:0},lib.accessToken,409);
+    await Book.updateOne({_id:b._id},{$set:{availableCopies:0}});
+    const updated=await call('/books/update-book/'+b._id,'PATCH',{totalCopies:'3'},lib.accessToken);
+    assert.equal(updated.availableCopies,2);
+    const ret=await call('/request/create','POST',{bookId:b._id,type:'return'},session.accessToken);
+    await call('/request/handle','PATCH',{reqId:ret._id,status:'approved'},lib.accessToken);
+    assert.equal((await Book.findById(b._id)).availableCopies,3);
+  });
+  await t.test('archive preserves history and audit flags stock discrepancy', async () => {
+    const { Book }=await import('../src/models/book.model.js');
+    const { BorrowRecord }=await import('../src/models/borrowRecord.model.js');
+    const { auditInventory }=await import('../src/services/inventoryAudit.service.js');
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-archive'},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    await call('/request/handle','PATCH',{reqId:req._id,status:'approved'},lib.accessToken);
+    const ret=await call('/request/create','POST',{bookId:b._id,type:'return'},session.accessToken);
+    await call('/request/handle','PATCH',{reqId:ret._id,status:'approved'},lib.accessToken);
+    await Book.updateOne({_id:b._id},{$set:{availableCopies:0}});
+    const issues=await auditInventory();
+    assert.ok(issues.some(x=>x.kind==='inventory'&&x.book===b._id));
+    assert.equal((await Book.findById(b._id)).availableCopies,0);
+    await call('/books/remove-book/'+b.isbn_no,'DELETE',null,lib.accessToken);
+    assert.ok(!(await call('/books/get-all-books','GET',null,session.accessToken)).some(x=>x._id===b._id));
+    const history=await BorrowRecord.findOne({book:b._id}).populate('book');
+    assert.ok(history.book.archived);
+    assert.equal(history.book.availableCopies,2);
+    await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken,404);
+  });
   // Security expectations: ordinary members must not read other users' records.
   await t.test('member cannot access global borrowing records', async () => {
     await call('/borrow/all-records','GET',null,session.accessToken,403);

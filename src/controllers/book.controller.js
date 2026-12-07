@@ -23,6 +23,8 @@ const addBook = asyncHandler(
             throw new ApiError(400, "All required fields must be provided")
         }
 
+        const quantity = typeof totalCopies === "string" && totalCopies.trim() ? Number(totalCopies) : totalCopies;
+        if (!Number.isSafeInteger(quantity) || quantity < 0) throw new ApiError(400, "Copies must be a nonnegative integer");
         const existedBook = await Book.findOne({ isbn_no })
 
         if(existedBook) throw new ApiError(409,"Given Book Already Exists");
@@ -34,8 +36,8 @@ const addBook = asyncHandler(
             publish_year,
             edition,
             branch,
-            totalCopies,
-            availableCopies : totalCopies
+            totalCopies: quantity,
+            availableCopies: quantity
         })
 
         
