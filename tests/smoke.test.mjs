@@ -137,6 +137,17 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     await response.text();
     assert.ok([400,422].includes(response.status));
   });
+  await t.test('overdue fine is consistent across staff and member views', async () => {
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-fine'},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    await call('/request/handle','PATCH',{reqId:req._id,status:'approved'},lib.accessToken);
+    const { BorrowRecord }=await import('../src/models/borrowRecord.model.js');
+    await BorrowRecord.updateOne({book:b._id,status:'issued'},{$set:{dueDate:new Date(Date.now()-49*3600000)}});
+    const personal=(await call('/borrow/my-overdue','GET',null,session.accessToken)).find(r=>r.book?._id===b._id);
+    const staff=(await call('/books/overdue-books','GET',null,lib.accessToken)).find(r=>r.book?._id===b._id);
+    assert.ok(personal && staff);
+    assert.equal(personal.fine,staff.fine,'Overdue fine must not depend on which view is opened');
+  });
   // Security expectations: ordinary members must not read other users' records.
   await t.test('member cannot access global borrowing records', async () => {
     await call('/borrow/all-records','GET',null,session.accessToken,403);
