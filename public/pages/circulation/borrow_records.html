@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BORROW RECORDS | LMS</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/assets/css/request-history.css">
 </head>
 
 <body>
@@ -48,7 +49,7 @@
 </section>
 
 
-<section class="table_of_books">
+<section class="table_of_books request-history-table" tabindex="0" aria-label="Borrow history">
 
 <h2>All Borrow Records</h2>
 
@@ -62,13 +63,16 @@
 <th>Due Date</th>
 <th>Return Date</th>
 <th>Status</th>
+<th>Issued by</th>
+<th>Returned by</th>
+<th>Fine (₹)</th>
 </tr>
 </thead>
 
 <tbody id="borrowRecords">
 
 <tr>
-<td colspan="6">Loading...</td>
+<td colspan="9">Loading...</td>
 </tr>
 
 </tbody>
@@ -152,7 +156,7 @@ function renderRecords(records) {
     if(records.length === 0){
         table.innerHTML = `
         <tr>
-        <td colspan="6" style="text-align:center; padding:20px;">No Borrow Records Found</td>
+        <td colspan="9" style="text-align:center; padding:20px;">No Borrow Records Found</td>
         </tr>
         `
         return
@@ -177,6 +181,9 @@ function renderRecords(records) {
         <td>${dueDate}</td>
         <td>${returnDate}</td>
         <td class="status-${status.toLowerCase()}">${status}</td>
+        <td>${escapeHtml(record.issuedByName || "—")}</td>
+        <td>${escapeHtml(record.returnedByName || "—")}</td>
+        <td>${escapeHtml(record.fine ?? 0)}</td>
         </tr>
         `
     })

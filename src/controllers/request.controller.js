@@ -51,13 +51,15 @@ const handleRequest = asyncHandler(async (req, res) => {
             await lockUser(request.user, session);
             message = "Your " + request.type + " request has been rejected by the librarian.";
         } else if (request.type === "issue") {
-            const { book } = await issueLoan({
+            const { book, record } = await issueLoan({
                 bookId: request.book, userId: request.user,
-                dueDate: new Date(Date.now() + LOAN_DAYS * DAY_MS)
+                dueDate: new Date(Date.now() + LOAN_DAYS * DAY_MS), actor:req.user,source:"request"
             }, session);
+            await Request.updateOne({_id:request._id},{$set:{loan:record._id}},{session});
             message = 'Your request has been approved. The book "' + book.title + '" has been issued.';
         } else if (request.type === "return") {
-            await returnLoan({ user: request.user, book: request.book }, session);
+            const record=await returnLoan({ user: request.user, book: request.book }, session,{actor:req.user,source:"request"});
+            await Request.updateOne({_id:request._id},{$set:{loan:record._id}},{session});
             message = "Your return request has been approved. Thank you for returning the book.";
         } else {
             throw new ApiError(400, "Invalid request type");

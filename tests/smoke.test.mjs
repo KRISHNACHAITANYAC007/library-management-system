@@ -23,7 +23,7 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
   await mongoose.connect(process.env.MONGODB_URI);
   await mongoose.connection.db.admin().ping();
   const files = (await readdir('public/pages',{recursive:true})).filter(p=>p.endsWith('.html'));
-  assert.equal(files.length,32);
+  assert.equal(files.length,33);
   const missing = new Set();
   for (const file of files) {
     const url = base+'/'+basename(file);
@@ -658,6 +658,77 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     await call('/users/remove/'+librarian._id,'DELETE',null,adminToken,409);
     assert.equal((await call('/users/status/'+account._id,'PATCH',{isActive:false},adminToken)).isActive,false);
     assert.ok(await Request.exists({_id:next._id,status:'rejected'}));
+  });
+  await t.test('counter circulation preserves stock, pending decisions, staff attribution and member restrictions',async()=>{
+    const {BorrowRecord}=await import('../src/models/borrowRecord.model.js');
+    const {Request}=await import('../src/models/request.model.js');
+    const {Notification}=await import('../src/models/notification.model.js');
+    const {Book}=await import('../src/models/book.model.js');
+    const a=await User.create({fullName:'Counter Member',username:'counter'+suffix,email:'counter'+suffix+'@example.test',password,role:'faculty'});
+    const inactive=await User.create({fullName:'Inactive Counter',username:'inactivecounter'+suffix,email:'inactivecounter'+suffix+'@example.test',password,isActive:false});
+    const admin=await User.create({fullName:'Counter Admin',username:'counteradmin'+suffix,email:'counteradmin'+suffix+'@example.test',password,role:'admin'});
+    const token=(await call('/users/login','POST',{email:a.email,password})).accessToken;
+    const adminToken=(await call('/users/login','POST',{email:admin.email,password})).accessToken;
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-counter',totalCopies:1},lib.accessToken,201);
+    const data={memberId:String(a._id),bookId:b._id};
+    const issue=(body=data,t=lib.accessToken,status=201)=>call('/borrow/counter/issue','POST',body,t,status);
+    const members=await call('/borrow/counter/members','GET',null,lib.accessToken);
+    assert.ok(members.some(m=>m._id===String(a._id)));
+    assert.ok(!members.some(m=>[inactive._id,librarian._id,admin._id].map(String).includes(m._id)));
+    assert.ok(members.every(m=>Object.keys(m).sort().join(',')==='_id,fullName,role,username'));
+    await call('/borrow/counter/members','GET',null,token,403);
+    await issue(data,token,403);await issue(data,adminToken,403);await issue(data,null,401);
+    await issue({...data,dueDate:'2028-01-01'},lib.accessToken,400);
+    await issue({...data,memberId:'bad'},lib.accessToken,400);
+    await issue({...data,memberId:String(inactive._id)},lib.accessToken,403);
+    await issue({...data,memberId:String(librarian._id)},lib.accessToken,403);
+    const pending=await call('/request/create','POST',{bookId:b._id,type:'issue'},token);
+    const start=Date.now();
+    const issued=await issue();
+    assert.equal(issued.resolvedRequestId,pending._id);
+    assert.equal(issued.record.issuedBy,String(librarian._id));
+    assert.equal(issued.record.issueSource,'counter');
+    assert.ok(Date.parse(issued.record.dueDate)>=start+10*86400000&&Date.parse(issued.record.dueDate)<=Date.now()+10*86400000);
+    assert.equal((await Request.findById(pending._id)).loan.toString(),issued.record._id);
+    assert.equal((await Book.findById(b._id)).availableCopies,0);
+    await issue(data,lib.accessToken,409);
+    await issue({...data,memberId:String(owner._id)},lib.accessToken,400);
+    const returning=await call('/request/create','POST',{bookId:b._id,type:'return'},token);
+    await BorrowRecord.updateOne({_id:issued.record._id},{$set:{dueDate:new Date(Date.now()-49*3600000)}});
+    const ret='/borrow/counter/return/'+issued.record._id;
+    await call(ret,'PATCH',{memberId:String(owner._id)},lib.accessToken,404);
+    await call(ret,'PATCH',{memberId:String(a._id)},token,403);
+    const headers={'Content-Type':'application/json',Authorization:'Bearer '+lib.accessToken};
+    const results=await Promise.all([
+        fetch(base+'/api'+ret,{method:'PATCH',headers,body:JSON.stringify({memberId:String(a._id)})}),
+        fetch(base+'/api/request/handle',{method:'PATCH',headers,body:JSON.stringify({reqId:returning._id,status:'approved'})})
+    ]);
+    assert.equal(results.filter(r=>r.status===200).length,1);
+    await Promise.all(results.map(r=>r.text()));
+    const returned=await BorrowRecord.findById(issued.record._id);
+    assert.equal(returned.status,'returned');assert.equal(returned.fine,30);assert.equal(String(returned.returnedBy),String(librarian._id));
+    assert.equal((await Request.findById(returning._id)).status,'approved');
+    assert.equal((await Request.findById(returning._id)).loan.toString(),issued.record._id);
+    assert.equal((await Book.findById(b._id)).availableCopies,1);
+    assert.equal(await Notification.countDocuments({user:a._id}),2);
+    const repeat=await issue();assert.equal(repeat.resolvedRequestId,null);
+    const done=await call('/borrow/counter/return/'+repeat.record._id,'PATCH',{memberId:String(a._id)},lib.accessToken);
+    assert.equal(done.resolvedRequestId,null);assert.equal(done.record.fine,0);
+    assert.equal(await Request.countDocuments({user:a._id,book:b._id}),2);
+    const again=await call('/request/create','POST',{bookId:b._id,type:'issue'},token);
+    const race=await Promise.all([
+      fetch(base+'/api/borrow/counter/issue',{method:'POST',headers,body:JSON.stringify(data)}),
+      fetch(base+'/api/request/handle',{method:'PATCH',headers,body:JSON.stringify({reqId:again._id,status:'approved'})})
+    ]);
+    assert.equal(race.filter(r=>[200,201].includes(r.status)).length,1);
+    await Promise.all(race.map(r=>r.text()));
+    assert.equal(await BorrowRecord.countDocuments({user:a._id,book:b._id,status:'issued'}),1);
+    assert.equal((await Book.findById(b._id)).availableCopies,0);
+    assert.equal((await Request.findById(again._id)).status,'approved');
+    const last=await BorrowRecord.findOne({user:a._id,book:b._id,status:'issued'});
+    await call('/borrow/counter/return/'+last._id,'PATCH',{memberId:String(a._id)},lib.accessToken);
+    await call('/books/remove-book/'+b.isbn_no,'DELETE',null,lib.accessToken);
+    await issue(data,lib.accessToken,404);
   });
   await call('/books/remove-book/'+book.isbn_no,'DELETE',null,lib.accessToken);
   await call('/users/logout','POST',{},session.accessToken);

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Counter circulation | LMS</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/counter.css"></head>
+<body><header><img src="/nit-kkr-logo.jpeg" alt="Institution logo"><img src="/image%20copy%2015.png" alt="Library logo"></header>
+<nav class="navbar"><div class="user_details"><span><strong>Librarian:</strong> Loading…</span><span><strong>ID:</strong> Loading…</span></div><div class="logout"><a href="/login.html">Logout</a></div></nav>
+<main class="stu_fac_dashboard counter-main"><section class="welcome"><h2>Counter circulation</h2><p>Record physical book issue and return. Existing matching pending requests are approved automatically.</p><a href="/librarian_dashboard.html">Back to dashboard</a> · <a href="/borrow_records.html">Borrow records</a></section>
+<p id="counterStatus" role="status" aria-live="polite">Loading members…</p>
+<section class="counter-panel"><label for="memberSearch">Find member (name or username)</label><input id="memberSearch" type="search" autocomplete="off"><label for="counterMember">Select active member</label><select id="counterMember" disabled><option value="">Choose member</option></select></section>
+<div class="counter-grid">
+<form id="counterIssue" class="counter-panel"><h3>Issue book</h3><label for="bookSearch">Find book (title or ISBN)</label><input id="bookSearch" type="search" autocomplete="off"><label for="counterBook">Available book</label><select id="counterBook" required disabled><option value="">Choose book</option></select><p>Loan period: 10 days. Due date is calculated by the server.</p><button type="submit" class="button" disabled>Issue book</button></form>
+<form id="counterReturn" class="counter-panel"><h3>Return book</h3><label for="counterLoan">Active loan for selected member</label><select id="counterLoan" required disabled><option value="">Choose loan</option></select><p>Final overdue fine is calculated automatically on return.</p><button type="submit" class="button" disabled>Return book</button></form></div>
+</main><script src="/assets/js/script.js"></script><script src="/assets/js/counter.js"></script></body></html>

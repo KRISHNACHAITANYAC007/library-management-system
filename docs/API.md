@@ -63,6 +63,9 @@ Create requires title (max 300), author (max 200), unique isbn_no (max 100), bra
 
 | Method | Path | Access | Body / response data | Success |
 | --- | --- | --- | --- | --- |
+| GET | /api/borrow/counter/members | Librarian | Active student/faculty IDs, names, usernames, roles | 200 |
+| POST | /api/borrow/counter/issue | Librarian | memberId, bookId; record, resolvedRequestId | 201 |
+| PATCH | /api/borrow/counter/return/:recordId | Librarian | memberId; record, resolvedRequestId | 200 |
 | POST | /api/borrow/issue | Librarian | bookId, future dueDate string; caller's loan | 201 |
 | PATCH | /api/borrow/return/:recordId | Librarian | Return caller's active loan | 200 |
 | GET | /api/borrow/my-records | Auth | Personal loan history | 200 |
@@ -74,7 +77,7 @@ Create requires title (max 300), author (max 200), unique isbn_no (max 100), bra
 | GET | /api/borrow/overdue | Librarian | Global overdue loans | 200 |
 | GET | /api/borrow/due-soon | Librarian | Global due-soon loans | 200 |
 
-Loan fields: _id, user, book, issueDate, dueDate, returnDate, status, fine. Read endpoints populate book/user references as appropriate. Use ISO 8601 dates. Members use requests, not direct issue/return. See [fine policy](BUSINESS_RULES.md).
+Counter endpoints accept only the listed ObjectId fields. Issue uses the server's 10-day loan period and stock/active-loan checks; return requires the selected member's active loan and finalizes overdue fine. Only active students/faculty are eligible. A matching pending request is approved and linked to the loan in the same transaction as stock, loan and one notification. No synthetic request is created when none exists. Competing approval/issue/return cannot duplicate stock changes. Legacy self-circulation endpoints retain their existing contracts. Loan fields: _id, user, book, issueDate, dueDate, returnDate, status, fine. Read endpoints populate book/user references as appropriate. Optional issuedBy/issuedByName/issueSource and returnedBy/returnedByName/returnSource identify the staff actor and request/counter/legacy source; older records may lack attribution. Approved requests may contain a loan ID. Use ISO 8601 dates. Members use requests, not direct issue/return. See [fine policy](BUSINESS_RULES.md).
 
 ## Requests
 

@@ -22,6 +22,7 @@ const requestSchema = new Schema({
         default: "pending"
 
     },
+    loan: {type:Schema.Types.ObjectId,ref:"BorrowRecord"},
     bookTitle: {type:String, maxlength:300},
     decidedAt: {type:Date},
     decidedBy: {type:Schema.Types.ObjectId, ref:"User"},

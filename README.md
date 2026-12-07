@@ -104,3 +104,7 @@ Manage Users supports deactivation/reactivation of non-admin accounts. Outstandi
 ## Request history (Phase 8.1 verified)
 
 Members see their own pending, approved, rejected and cancelled requests. Librarians can filter history and process only pending requests. Decisions retain timestamps, actor attribution and original book titles for new requests. [CI run 92](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47762048298) passed all six jobs. Historical deleted requests cannot be recovered.
+
+## Counter circulation (Phase 8.2 candidate)
+
+Librarians can issue and return books for active students/faculty at the counter; matching pending requests are resolved atomically. Staff attribution and final fines are retained in borrowing history. See [feature tracker](docs/FEATURE_COMPLETION.md) for CI status.

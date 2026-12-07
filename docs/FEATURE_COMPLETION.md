@@ -8,7 +8,7 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 | 7.2 Edit users | Complete (isolated CI) | Validated authorized updates, uniqueness, audit and regressions. |
 | 7.3 Deactivate accounts | Complete (isolated CI) | Revoke sessions, protect circulation history, reject inactive access. |
 | 8.1 Request history | Complete (isolated CI) | Persistent decisions, ownership, timestamps and staff attribution. |
-| 8.2 Staff-assisted circulation | Pending | Authorized issue/return for members, atomic stock and references. |
+| 8.2 Staff-assisted circulation | Candidate; CI pending | Authorized issue/return for members, atomic stock and references. |
 | 8.3 Renewals | Pending | Defined renewal rule, approval, dates, conflicts and tests. |
 | 8.4 Fine settlement | Pending | Full finalized fine settlement, offline cash/external UPI, one payment per fine, unique receipt, actor/method/date/history/notification, printable receipt, no real online payment. |
 | 9.1 Catalog usability | Pending | Search, filters, sort, pagination; stable contracts. |
@@ -45,3 +45,7 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 ## Phase 8.1 decisions and evidence
 
 - Phase 7.3 documentation [CI run 91](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47761548219) passed. Keep existing endpoints, add optional status filter, persist terminal decisions in the existing collection; partial unique pending index remains authoritative. Decision metadata and title snapshots retained; old deleted records cannot be reconstructed. User deletion also protects decision actor references. Pending-only work queues stay pending-only. No new dependencies; Phase 8.2 not started. Verified on [CI run 92](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47762048298), application commit `3f43fb0d08f1bc309c252d79ecd136105c8a10c6`: six jobs passed; 86 Node test results (82 non-aggregate and four parent results), all three engines passed mobile history, prior account features passed regression, zero broken navigation links. Existing legacy records may lack decision metadata; no live migration or recovery of deleted history attempted.
+
+## Phase 8.2 decisions and evidence
+
+- Phase 8.1 documentation [CI run 93](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47762300044) passed. New librarian-only counter endpoints and UI for active students/faculty. Existing legacy self-circulation endpoints preserved. Staff attribution stored on new issues/returns including request approvals; prior history may lack attribution. A matching pending request is approved and linked atomically, no fabricated request if none exists. Shared service preserves stock, duplicate constraints and fine calculation. No dependencies, renewals, payments, deployment or merge. Candidate CI pending.

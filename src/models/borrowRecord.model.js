@@ -14,6 +14,12 @@ const borrowRecordSchema = new Schema(
             required: true,
             index: true
         },
+        issuedBy: {type:Schema.Types.ObjectId, ref:"User"},
+        issuedByName: {type:String,maxlength:120},
+        issueSource: {type:String,enum:["request","counter","legacy"]},
+        returnedBy: {type:Schema.Types.ObjectId, ref:"User"},
+        returnedByName: {type:String,maxlength:120},
+        returnSource: {type:String,enum:["request","counter","legacy"]},
         issueDate: {
             type: Date,
             default: Date.now
@@ -42,5 +48,8 @@ const borrowRecordSchema = new Schema(
 )
 
 borrowRecordSchema.index({ user: 1, book: 1 }, { unique: true, partialFilterExpression: { status: "issued" }, name: "unique_active_loan" });
+
+borrowRecordSchema.index({issuedBy:1});
+borrowRecordSchema.index({returnedBy:1});
 
 export const BorrowRecord = mongoose.model("BorrowRecord", borrowRecordSchema)

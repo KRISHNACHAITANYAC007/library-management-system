@@ -254,7 +254,7 @@ const removeUser = asyncHandler(async (req, res) => {
         const target = await lockUser(id, session);
         if (target.role === "admin") throw new ApiError(403, "Administrator accounts are protected");
         if (target.isActive === false) throw new ApiError(409, "Deactivated accounts must be retained");
-        if (await BorrowRecord.exists({ user: id }).session(session) ||
+        if (await BorrowRecord.exists({ $or:[{user:id},{issuedBy:id},{returnedBy:id}] }).session(session) ||
             await Request.exists({ $or:[{user:id},{decidedBy:id}] }).session(session)) {
             throw new ApiError(409, "User has circulation or request history");
         }

@@ -51,29 +51,33 @@ export async function reconcileBook(book, session, total = book.totalCopies) {
     return book;
 }
 
-export async function issueLoan({ bookId, userId, dueDate, sessionId }, session) {
+export async function issueLoan({ bookId, userId, dueDate, sessionId, actor, source, memberOnly=false }, session) {
     const book = await lockBook(bookId, session);
-    await lockUser(userId, session, {active:true,sessionId});
+    const member = await lockUser(userId, session, {active:true,sessionId});
+    if(memberOnly && !["student","faculty"].includes(member.role)) throw new ApiError(403,"Select a student or faculty member");
     if (await BorrowRecord.exists({ user: userId, book: bookId, status: "issued" }).session(session)) {
         throw new ApiError(409, "User already has this book issued");
     }
     await reconcileBook(book, session);
     if (book.availableCopies < 1) throw new ApiError(400, "Book not available");
-    const [record] = await BorrowRecord.create([{ user: userId, book: bookId, dueDate }], { session });
+    const attribution=actor?{issuedBy:actor._id,issuedByName:actor.fullName,issueSource:source}:{};
+    const [record] = await BorrowRecord.create([{ user: userId, book: bookId, dueDate, ...attribution }], { session });
     await reconcileBook(book, session);
     return { book, record };
 }
 
-export async function returnLoan(filter, session) {
+export async function returnLoan(filter, session, {actor,source,memberOnly=false}={}) {
     const initial = await BorrowRecord.findOne({ ...filter, status: "issued" }).session(session);
     if (!initial) throw new ApiError(404, "Active borrow record not found");
     const book = await lockBook(initial.book, session);
-    await lockUser(initial.user, session);
+    const member=await lockUser(initial.user, session, {active:memberOnly});
+    if(memberOnly && !["student","faculty"].includes(member.role)) throw new ApiError(403,"Select a student or faculty member");
     const returned = new Date();
     const fine = calculateFine(initial.dueDate, returned);
+    const attribution=actor?{returnedBy:actor._id,returnedByName:actor.fullName,returnSource:source}:{};
     const record = await BorrowRecord.findOneAndUpdate(
         { _id: initial._id, status: "issued" },
-        { $set: { status: "returned", returnDate: returned, fine } },
+        { $set: { status: "returned", returnDate: returned, fine, ...attribution } },
         { session, new: true, runValidators: true }
     );
     if (!record) throw new ApiError(409, "Loan already returned");

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { listMembers, counterIssue, counterReturn } from "../controllers/counter.controller.js";
 
 import {
     issueBook,
@@ -18,6 +19,9 @@ import { verifyStaff } from "../middlewares/staff.middleware.js";
 import { verifyLibrarian } from "../middlewares/librarian.middleware.js";
 
 const router = Router();
+router.get('/counter/members',verifyJWT,verifyLibrarian,listMembers);
+router.post('/counter/issue',verifyJWT,verifyLibrarian,counterIssue);
+router.patch('/counter/return/:recordId',verifyJWT,verifyLibrarian,counterReturn);
 
 // Issue Book
 router.route("/issue").post(

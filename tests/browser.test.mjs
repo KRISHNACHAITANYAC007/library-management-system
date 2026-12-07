@@ -316,5 +316,35 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
       await p.locator('#issueRequests').getByText('No Issue Requests Found',{exact:false}).waitFor();
     }finally{await m.close();await p.close();}
   });
+  await t.test('librarian counter issue and return on mobile',async()=>{
+    const account=await User.create({fullName:'Browser Counter Member',username:'counter'+suffix,email:'counter'+suffix+'@example.test',password});
+    const sample=await makeBook('Counter Book '+suffix,'counter'+suffix,2);
+    const p=await login(librarian,'librarian_dashboard.html');
+    try{
+      await p.setViewportSize({width:390,height:844});
+      await p.getByRole('link',{name:/Issue \/ Return at counter/}).click();
+      await p.locator('#counterMember option[value="'+account._id+'"]').waitFor({state:'attached'});
+      await p.locator('#memberSearch').fill('Browser Counter');
+      await p.locator('#counterMember').selectOption(String(account._id));
+      await p.locator('#bookSearch').fill('Counter Book');
+      await p.locator('#counterBook').selectOption(String(sample._id));
+      await p.getByRole('button',{name:'Issue book',exact:true}).click();
+      await p.getByText('Book issued successfully.',{exact:false}).waitFor();
+      const record=await BorrowRecord.findOne({user:account._id,book:sample._id,status:'issued'});
+      assert.ok(record);
+      assert.equal(record.issueSource,'counter');
+      assert.equal((await Book.findById(sample._id)).availableCopies,1);
+      await p.locator('#counterLoan').selectOption(String(record._id));
+      await p.getByRole('button',{name:'Return book',exact:true}).click();
+      await p.getByText('Book returned successfully.',{exact:false}).waitFor();
+      assert.equal((await BorrowRecord.findById(record._id)).status,'returned');
+      assert.equal((await Book.findById(sample._id)).availableCopies,2);
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+      await p.getByRole('link',{name:'Borrow records',exact:true}).click();
+      const row=p.locator('#borrowRecords tr').filter({hasText:'Browser Counter Member'});
+      await row.getByText('returned',{exact:true}).waitFor();
+      assert.ok((await row.textContent()).includes(librarian.fullName));
+    }finally{await p.close();}
+  });
   assert.deepEqual(pageErrors,[],'uncaught browser errors');
 });

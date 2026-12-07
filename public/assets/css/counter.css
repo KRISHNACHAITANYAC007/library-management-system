@@ -1,0 +1,7 @@
+.counter-main{box-sizing:border-box;max-width:100%;min-width:0}
+.counter-panel{background:white;padding:18px;border-radius:10px;min-width:0;box-sizing:border-box;margin:12px 0}
+.counter-panel label{display:block;font-weight:600;margin:12px 0 5px}
+.counter-panel input,.counter-panel select{width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #aaa;border-radius:5px}
+.counter-panel p,.counter-main p{overflow-wrap:anywhere;margin:10px 0}
+.counter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.counter-panel button:disabled{opacity:.6;cursor:not-allowed}
