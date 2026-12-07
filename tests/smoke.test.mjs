@@ -92,6 +92,21 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
   assert.equal(notifications.length,3);
   assert.ok(notifications.some(n=>n.message.includes('rejected')));
   console.log('Extended circulation and authorization checks passed');
+  // Security expectations: ordinary members must not read other users' records.
+  await t.test('member cannot access global borrowing records', async () => {
+    await call('/borrow/all-records','GET',null,session.accessToken,403);
+  });
+  await t.test('member cannot bypass librarian approval', async () => {
+    await call('/borrow/issue','POST',{bookId:added._id,dueDate:new Date(Date.now()+86400000).toISOString()},session.accessToken,403);
+  });
+  await t.test('librarian records do not disclose credentials', async () => {
+    const records=await call('/borrow/all-records','GET',null,lib.accessToken);
+    for(const record of records) {
+      assert.ok(record.user);
+      assert.equal('password' in record.user,false);
+      assert.equal('refreshToken' in record.user,false);
+    }
+  });
   await call('/books/remove-book/'+book.isbn_no,'DELETE',null,lib.accessToken);
   await call('/users/logout','POST',{},session.accessToken);
 });
