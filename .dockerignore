@@ -1,0 +1,18 @@
+**
+!package.json
+!package-lock.json
+!src/
+!src/**
+!public/
+!public/**
+!docker/
+!docker/start.mjs
+!Dockerfile
+# Explicit defense in depth, including nested files.
+**/.env
+**/.env.*
+**/.secrets
+**/.secrets/**
+**/*.pem
+**/*.key
+**/*.log

@@ -1,0 +1,76 @@
+# LOCAL DEVELOPMENT / ISOLATED CI ONLY. Not a production database deployment.
+services:
+  mongo:
+    image: mongo:7
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+    networks: [database]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "if(!db.adminCommand({ping:1}).ok) quit(1)"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+      start_period: 10s
+    stop_grace_period: 30s
+  mongo-init:
+    image: mongo:7
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks: [database]
+    volumes:
+      - ./docker/init-replica.sh:/init-replica.sh:ro
+    entrypoint: ["/bin/sh", "/init-replica.sh"]
+    restart: "no"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "999:999"
+  app:
+    build:
+      context: .
+      target: runtime
+    depends_on:
+      mongo-init:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: development
+      PORT: "8000"
+      PUBLIC_ORIGIN: "http://127.0.0.1:${LIBRARY_PORT:-8000}"
+      MONGODB_URI: mongodb://mongo:27017/library_local?replicaSet=rs0
+      ACCESS_TOKEN_SECRET_FILE: /run/secrets/access_token
+      REFRESH_TOKEN_SECRET_FILE: /run/secrets/refresh_token
+      ACCESS_TOKEN_EXPIRY: 15m
+      REFRESH_TOKEN_EXPIRY: 7d
+      TRUST_PROXY: "0"
+      PASSWORD_RECOVERY_ENABLED: "0"
+    secrets:
+      - access_token
+      - refresh_token
+    ports:
+      - "127.0.0.1:${LIBRARY_PORT:-8000}:8000"
+    networks: [default, database]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    stop_grace_period: 15s
+    restart: unless-stopped
+secrets:
+  access_token:
+    file: ${LIBRARY_SECRET_DIR:-./.secrets}/access_token
+  refresh_token:
+    file: ${LIBRARY_SECRET_DIR:-./.secrets}/refresh_token
+networks:
+  database:
+    internal: true
+volumes:
+  mongo-data:
+  mongo-config:
