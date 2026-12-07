@@ -9,7 +9,7 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 | 7.3 Deactivate accounts | Complete (isolated CI) | Revoke sessions, protect circulation history, reject inactive access. |
 | 8.1 Request history | Complete (isolated CI) | Persistent decisions, ownership, timestamps and staff attribution. |
 | 8.2 Staff-assisted circulation | Complete (isolated CI) | Authorized issue/return for members, atomic stock and references. |
-| 8.3 Renewals | Candidate; CI pending | Defined renewal rule, approval, dates, conflicts and tests. |
+| 8.3 Renewals | Complete (isolated CI) | Defined renewal rule, approval, dates, conflicts and tests. |
 | 8.4 Fine settlement | Pending | Full finalized fine settlement, offline cash/external UPI, one payment per fine, unique receipt, actor/method/date/history/notification, printable receipt, no real online payment. |
 | 9.1 Catalog usability | Pending | Search, filters, sort, pagination; stable contracts. |
 | 9.2 UI/accessibility | Pending | Responsive layouts, keyboard access, clear error/loading states, no broken links. |
@@ -52,4 +52,4 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 
 ## Phase 8.3 decisions and evidence
 
-- Phase 8.2 documentation [CI run 96](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47763229267) passed. Reuse persistent request history and loan-specific renewal count. One approved renewal, 10 days from prior due date, no overdue renewals. Member return and renewal pending requests conflict; physical return cancels renewal atomically. Staff decisions and notifications retained; failed approval rolls back. Legacy loans default to zero renewals. No dependencies, fine settlement, merge or deployment. Candidate CI pending.
+- Phase 8.2 documentation [CI run 96](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47763229267) passed. Reuse persistent request history and loan-specific renewal count. One approved renewal, 10 days from prior due date, no overdue renewals. Member return and renewal pending requests conflict; physical return cancels renewal atomically. Staff decisions and notifications retained; failed approval rolls back. Legacy loans default to zero renewals. No dependencies, fine settlement, merge or deployment. Verified application head `fa55489b9a25e8f7e717ebee767f39e8b5b5b34d` on [CI run 97](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47763959980): six jobs passed; 94 Node test results (90 non-aggregate and four parent results), 33 served pages, zero broken navigation and zero dependency audit findings. All three browser engines passed mobile renewal request and approval; backend renewal limits, overdue restrictions, concurrency and physical return cancellation passed. Phase 8.4 remains pending.

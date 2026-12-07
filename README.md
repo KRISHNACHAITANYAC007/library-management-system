@@ -85,7 +85,7 @@ Integration, performance, browser and deployment tests require the dedicated CI 
 
 ## Limitations
 
-Actual production hosting, TLS, real-data migration, backup recovery, monitoring and broader device/security testing remain unverified. Payments, reservations, renewals and AI features are not implemented. Password recovery is verified in isolated Phase 7.1 CI and is disabled until trusted SMTP and origin configuration are provided. Processed requests leave the pending queue but are retained in request history (Phase 8.1 verified). Previously deleted requests cannot be recovered.
+Actual production hosting, TLS, real-data migration, backup recovery, monitoring and broader device/security testing remain unverified. Payments, reservations and AI features are not implemented. Password recovery is verified in isolated Phase 7.1 CI and is disabled until trusted SMTP and origin configuration are provided. Processed requests leave the pending queue but are retained in request history (Phase 8.1 verified). Previously deleted requests cannot be recovered.
 
 Do not commit secrets, tokens or database dumps. Keep new feature work separate from the remediation baseline.
 
@@ -109,6 +109,6 @@ Members see their own pending, approved, rejected and cancelled requests. Librar
 
 Librarians can issue and return books for active students/faculty at the counter; matching pending requests are resolved atomically. Staff attribution and final fines are retained in borrowing history. [CI run 95](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47762933183) passed all six jobs. See [feature tracker](docs/FEATURE_COMPLETION.md).
 
-## Book renewal (Phase 8.3 candidate)
+## Book renewal (Phase 8.3 verified)
 
-Members can request one 10-day extension per active, non-overdue loan. Librarians approve or reject through request history. Returns take priority and renewal never alters stock. See [feature tracker](docs/FEATURE_COMPLETION.md) for CI status.
+Members can request one 10-day extension per active, non-overdue loan. Librarians approve or reject through request history. Returns take priority and renewal never alters stock. [CI run 97](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47763959980) passed all six jobs. See [feature tracker](docs/FEATURE_COMPLETION.md).

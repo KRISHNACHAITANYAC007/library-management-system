@@ -83,7 +83,7 @@ Counter endpoints accept only the listed ObjectId fields. Issue uses the server'
 
 | Method | Path | Access | Body / response data | Success |
 | --- | --- | --- | --- | --- |
-| POST | /api/request/create | Auth | bookId, type issue/return; pending request | 200 |
+| POST | /api/request/create | Auth | bookId, type issue/return/renew (renew also requires loanId); pending request | 200 |
 | GET | /api/request/my | Auth | Own requests, populated books | 200 |
 | DELETE | /api/request/cancel/:reqId | Auth | Mark own pending request cancelled (retain history) | 200 |
 | GET | /api/request/all | Librarian | Requests with safe user/book projections | 200 |
