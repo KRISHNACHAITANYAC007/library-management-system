@@ -148,6 +148,23 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     assert.ok(personal && staff);
     assert.equal(personal.fine,staff.fine,'Overdue fine must not depend on which view is opened');
   });
+  await t.test('API validation errors use a JSON response', async () => {
+    const response=await fetch(base+'/api/users/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:'Incomplete'})});
+    assert.equal(response.status,400);
+    assert.match(response.headers.get('content-type')||'',/application\/json/);
+    const result=await response.json();
+    assert.equal(typeof result.message,'string');
+  });
+  await t.test('normal session refresh and logout lifecycle', async () => {
+    const account={fullName:'Session Test',username:'session'+suffix,email:'session'+suffix+'@example.test',password};
+    await call('/users/register','POST',account,null,201);
+    const initial=await call('/users/login','POST',{email:account.email,password});
+    const refreshed=await call('/users/refresh-token','POST',{refreshToken:initial.refreshToken});
+    assert.ok(refreshed.accessToken && refreshed.refreshToken);
+    await call('/books/get-all-books','GET',null,refreshed.accessToken);
+    await call('/users/logout','POST',{},refreshed.accessToken);
+    await call('/users/refresh-token','POST',{refreshToken:refreshed.refreshToken},null,401);
+  });
   // Security expectations: ordinary members must not read other users' records.
   await t.test('member cannot access global borrowing records', async () => {
     await call('/borrow/all-records','GET',null,session.accessToken,403);
