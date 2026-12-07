@@ -108,4 +108,4 @@ Phase 8.2 documentation CI run 96 passed. Phase 8.3 complete within isolated [CI
 
 Phase 8.3 documentation CI run 98 passed. Phase 8.4 complete within isolated [CI run 99](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47765019183); six jobs passed. Offline full settlement, unique receipts, member balances and concurrency verified. Phase 8 complete within tested scope; Phase 9 pending. See FEATURE_COMPLETION.md; no merge or deployment.
 
-Phase 8.4 documentation CI run 100 passed all six jobs. Phase 9.1 candidate tracked in FEATURE_COMPLETION.md; no merge or deployment.
+Phase 8.4 documentation CI run 100 passed all six jobs. Phase 9.1 complete within isolated [CI run 102](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47769971757); all six jobs passed. Bounded search, filters, sorting, pagination and legacy contracts verified. Run 101 fixture login failure corrected without changing production authentication. See FEATURE_COMPLETION.md; no merge or deployment.
