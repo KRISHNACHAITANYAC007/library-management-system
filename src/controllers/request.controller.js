@@ -5,13 +5,14 @@ import { Request } from "../models/request.model.js"
 import mongoose from "mongoose"
 import { BorrowRecord } from "../models/borrowRecord.model.js"
 import { DAY_MS, LOAN_DAYS } from "../services/fine.service.js";
+import { objectBody } from "../utils/validation.js";
 import { Notification } from "../models/notification.model.js"
 
 
 import { transaction, lockBook, lockUser, issueLoan, returnLoan } from "../services/circulation.service.js";
 
 const createRequest = asyncHandler(async (req, res) => {
-    const { bookId, type } = req.body;
+    const { bookId, type } = objectBody(req.body);
     const userId = req.user._id;
     if (!mongoose.isObjectIdOrHexString(bookId) || !["issue", "return"].includes(type)) {
         throw new ApiError(400, "Invalid book or request type");
@@ -29,7 +30,7 @@ const createRequest = asyncHandler(async (req, res) => {
 });
 
 const handleRequest = asyncHandler(async (req, res) => {
-    const { reqId, status } = req.body;
+    const { reqId, status } = objectBody(req.body);
     if (!mongoose.isObjectIdOrHexString(reqId) || !["approved", "rejected"].includes(status)) {
         throw new ApiError(400, "Invalid request or status");
     }
@@ -100,6 +101,7 @@ const cancelRequest = asyncHandler(
     async (req, res) => {
 
         const { reqId } = req.params
+        if (!mongoose.isObjectIdOrHexString(reqId)) throw new ApiError(400, "Invalid request id");
         const userId = req.user._id
 
         const request = await Request.findById(reqId)

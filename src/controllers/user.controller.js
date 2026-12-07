@@ -5,6 +5,7 @@ import { ApiResponse } from "../utils/ApiResponse.js"
 import jwt from "jsonwebtoken"
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
+import { objectBody, textField } from "../utils/validation.js";
 import { transaction, lockUser } from "../services/circulation.service.js";
 import { BorrowRecord } from "../models/borrowRecord.model.js";
 import { Request } from "../models/request.model.js";
@@ -42,7 +43,7 @@ const generateAccessAndRefreshToken = async (userId, previousRefreshToken = null
 
 const registerUser = asyncHandler(async(req ,res) =>{
 
-    const {fullName, email, username, password } = req.body
+    let {fullName, email, username, password } = objectBody(req.body)
 
     if(
         [fullName, email, username, password].some(field => !nonemptyString(field))
@@ -52,6 +53,9 @@ const registerUser = asyncHandler(async(req ,res) =>{
 
     validateEmail(email);
     validatePassword(password);
+    fullName = textField(fullName, "Full name", 120);
+    username = textField(username, "Username", 80).toLowerCase();
+    email = email.trim().toLowerCase();
     const existedUser = await User.findOne({
         $or: [{ username }, { email }]
     })
@@ -76,20 +80,20 @@ const registerUser = asyncHandler(async(req ,res) =>{
     }
 
     return res.status(201).json(
-        new ApiResponse(200, createdUser, "User registered successfully")
+        new ApiResponse(201, createdUser, "User registered successfully")
     )
 })
 
 const loginUser = asyncHandler(
     async(req, res) =>{
 
-        const {email, password} = req.body
+        const {email, password} = objectBody(req.body)
 
         if(!nonemptyString(password) || !nonemptyString(email)) {
             throw new ApiError(400, "email and password are required")
         }
 
-        const user = await User.findOne( {email} )
+        const user = await User.findOne({ email: email.trim().toLowerCase() })
 
         if(!user){
             throw new ApiError(404, "User does not Exist")
@@ -208,7 +212,7 @@ const refreshToken = asyncHandler(
 
 const changeCurrentPassword = asyncHandler(
     async(req,res) =>{
-        const {oldPassword, newPassword} = req.body
+        const {oldPassword, newPassword} = objectBody(req.body)
         if (!nonemptyString(oldPassword)) throw new ApiError(400, "Old password is required");
         validatePassword(newPassword);
 
@@ -267,7 +271,7 @@ const removeUser = asyncHandler(async (req, res) => {
 });
 
 const addUser = asyncHandler(async(req, res) => {
-    const {fullName, email, username, password, role } = req.body;
+    let {fullName, email, username, password, role } = objectBody(req.body);
     
     
     const userRole = role || "student";
@@ -278,7 +282,9 @@ const addUser = asyncHandler(async(req, res) => {
     validatePassword(password);
     if (username !== undefined && !nonemptyString(username)) throw new ApiError(400, "Invalid username");
     if (!["student", "faculty", "librarian", "admin"].includes(userRole)) throw new ApiError(400, "Invalid role");
-    const userHandle = username || email.split("@")[0] + Math.floor(Math.random() * 1000);
+    fullName = textField(fullName, "Full name", 120);
+    email = email.trim().toLowerCase();
+    const userHandle = textField(username || email.split("@")[0].slice(0, 70) + Math.floor(Math.random() * 1000), "Username", 80).toLowerCase();
 
     const existedUser = await User.findOne({ $or: [{ username: userHandle }, { email }] });
     if(existedUser) throw new ApiError(409, "User with this email or username already exists");
@@ -293,7 +299,7 @@ const addUser = asyncHandler(async(req, res) => {
 
     const createdUser = await User.findById(user._id).select("-password -refreshToken");
 
-    return res.status(201).json(new ApiResponse(200, createdUser, "User added successfully"));
+    return res.status(201).json(new ApiResponse(201, createdUser, "User added successfully"));
 });
 
 export {

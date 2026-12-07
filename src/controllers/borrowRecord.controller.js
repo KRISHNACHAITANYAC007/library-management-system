@@ -4,11 +4,12 @@ import { asyncHandler} from "../utils/asyncHandler.js"
 import mongoose from "mongoose"
 import { BorrowRecord } from "../models/borrowRecord.model.js"
 import { withLiveFines, dueSoonRange } from "../services/fine.service.js";
+import { objectBody } from "../utils/validation.js";
 
 import { transaction, issueLoan, returnLoan } from "../services/circulation.service.js";
 
 const issueBook = asyncHandler(async (req, res) => {
-    const { bookId, dueDate } = req.body;
+    const { bookId, dueDate } = objectBody(req.body);
     if (!mongoose.isObjectIdOrHexString(bookId)) throw new ApiError(400, "Invalid book id");
     if (typeof dueDate !== "string" || !Number.isFinite(Date.parse(dueDate)) || Date.parse(dueDate) <= Date.now()) {
         throw new ApiError(400, "A valid future due date is required");

@@ -7,49 +7,14 @@ import mongoose from "mongoose";
 import { withLiveFines, dueSoonRange } from "../services/fine.service.js";
 import { Request } from "../models/request.model.js";
 import { transaction, lockBook, reconcileBook } from "../services/circulation.service.js";
+import { validateBook } from "../utils/validation.js";
 
-const addBook = asyncHandler(
-    async(req,res) =>{
-        const {title, author, isbn_no, edition, branch, publish_year, totalCopies} = req.body
-
-        if (
-            !title?.trim() ||
-            !author?.trim() ||
-            !isbn_no?.trim() ||
-            !branch?.trim() ||
-            !publish_year ||
-            totalCopies === undefined ||
-            totalCopies === null
-        ) {
-            throw new ApiError(400, "All required fields must be provided")
-        }
-
-        const quantity = typeof totalCopies === "string" && totalCopies.trim() ? Number(totalCopies) : totalCopies;
-        if (!Number.isSafeInteger(quantity) || quantity < 0) throw new ApiError(400, "Copies must be a nonnegative integer");
-        const existedBook = await Book.findOne({ isbn_no })
-
-        if(existedBook) throw new ApiError(409,"Given Book Already Exists");
-
-        const book = await Book.create({
-            title,
-            author,
-            isbn_no,
-            publish_year,
-            edition,
-            branch,
-            totalCopies: quantity,
-            availableCopies: quantity
-        })
-
-        
-
-
-        return res.status(201).json(
-            new ApiResponse(201, book, "Book Added  successfully")
-        )
-
-    }
-)
+const addBook = asyncHandler(async (req, res) => {
+    const data = validateBook(req.body);
+    if (await Book.exists({ isbn_no: data.isbn_no })) throw new ApiError(409, "Book already exists");
+    const book = await Book.create({ ...data, availableCopies: data.totalCopies });
+    return res.status(201).json(new ApiResponse(201, book, "Book added successfully"));
+});
 
 const removeBook = asyncHandler(async (req, res) => {
     const { isbn_no } = req.params;
@@ -73,14 +38,12 @@ const removeBook = asyncHandler(async (req, res) => {
 const updateBook = asyncHandler(async (req, res) => {
     const { bookId } = req.params;
     if (!mongoose.isObjectIdOrHexString(bookId)) throw new ApiError(400, "Invalid book id");
-    const allowed = new Set(["title", "author", "isbn_no", "edition", "branch", "publish_year", "totalCopies", "coverImage"]);
-    if (!req.body || Object.keys(req.body).some(key => !allowed.has(key))) throw new ApiError(400, "Unsupported book update field");
+    const data = validateBook(req.body, true);
     const updatedBook = await transaction(async session => {
         const book = await lockBook(bookId, session);
-        const { totalCopies, ...metadata } = req.body;
+        const { totalCopies, ...metadata } = data;
         book.set(metadata);
-        const total = totalCopies === undefined ? book.totalCopies :
-            (typeof totalCopies === "string" && totalCopies.trim() ? Number(totalCopies) : totalCopies);
+        const total = totalCopies === undefined ? book.totalCopies : totalCopies;
         return reconcileBook(book, session, total);
     });
     return res.status(200).json(new ApiResponse(200, updatedBook, "Book updated successfully"));

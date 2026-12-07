@@ -38,7 +38,7 @@ Run 44 (commit 9f10bd82245231bfe6c3b658dd1fb13adf0aed97): 26/28 backend subtests
 ## Phase 3 — implementation pending verification
 - [ ] LOG-01: Shared fine policy (INR 10 per started 24-hour overdue period), read-only live fines, settled historical fines and unified due-soon window.
 - [ ] ERR-01: Central JSON error handling.
-- [ ] Comprehensive catalog and request validation, regression tests and final CI.
+- [ ] Catalog metadata, numeric range and body-type validation; normalized account identifiers. Regression tests and final CI pending.
 
 ## Later phases
 - [ ] Existing database migration and physical stock reconciliation: audit and review before release.
