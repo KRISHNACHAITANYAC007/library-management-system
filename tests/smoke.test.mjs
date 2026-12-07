@@ -92,6 +92,24 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
   assert.equal(notifications.length,3);
   assert.ok(notifications.some(n=>n.message.includes('rejected')));
   console.log('Extended circulation and authorization checks passed');
+  await t.test('nonexistent book requests are rejected', async () => {
+    await call('/request/create','POST',{bookId:new mongoose.Types.ObjectId().toString(),type:'issue'},session.accessToken,404);
+  });
+  await t.test('invalid due date cannot reduce inventory', async () => {
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-invalid'},lib.accessToken,201);
+    const response=await fetch(base+'/api/borrow/issue',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.accessToken},body:JSON.stringify({bookId:b._id,dueDate:'invalid'})});
+    await response.text();
+    const after=(await call('/books/get-all-books','GET',null,session.accessToken)).find(x=>x._id===b._id);
+    assert.equal(after.availableCopies,2);
+  });
+  await t.test('concurrent approvals issue at most one copy per request', async () => {
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-race'},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    const responses=await Promise.all(Array.from({length:8},()=>fetch(base+'/api/request/handle',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+lib.accessToken},body:JSON.stringify({reqId:req._id,status:'approved'})})));
+    await Promise.all(responses.map(r=>r.text()));
+    const after=(await call('/books/get-all-books','GET',null,session.accessToken)).find(x=>x._id===b._id);
+    assert.equal(after.availableCopies,1);
+  });
   // Security expectations: ordinary members must not read other users' records.
   await t.test('member cannot access global borrowing records', async () => {
     await call('/borrow/all-records','GET',null,session.accessToken,403);
