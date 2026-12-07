@@ -113,4 +113,35 @@ Small isolated CI workload; not a sustained mixed read/write test or production 
 - Full synthetic demo backup/restore comparison for six collections including documents and selected index properties (unique, sparse and partial filter). No real data was accessed.
 - Current documentation reconciliation and removal of unused connection-string placeholder.
 
-Final candidate CI evidence pending. See [release checklist](RELEASE_REVIEW.md). Real SMTP, external production monitoring, TLS, hosting, actual data migration/restore, production load, dependency image digest pinning, licensing/history secrets and full accessibility/penetration testing remain gates or review items.
+Final candidate CI evidence follows. See [release checklist](RELEASE_REVIEW.md). Real SMTP, external production monitoring, TLS, hosting, actual data migration/restore, production load, dependency image digest pinning, licensing/history secrets and full accessibility/penetration testing remain gates or review items.
+
+### Final candidate results — run 116
+
+- Final verification: [CI run 116](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47790066795) completed successfully at `69b3d76ca20b67e6953975495da95546861d5424`; all seven jobs passed. 116 Node results (112 non-aggregate and four parents): 5 runtime, 2 logging, 2 release-gate tests, 43 backend, 2 deployment, 2 demo backend, 19 per browser, 1 performance, 2 Docker. 75 read and 36 denied-write checks within demo test; six synthetic collections and record/index comparisons after restore passed; existing synthetic backup rehearsal retained. Three engines passed all 34 pages at three viewport widths (306 checks), all role demo walkthroughs, zero reported accessibility/layout issues, and no broken navigation. npm audit reported zero vulnerabilities. Both 500-request catalog workloads passed at concurrency 25, 250 books; unpaginated p95 192 ms/max 303 ms; paginated p95 82 ms/max 93 ms. Firefox reload race from run 115 resolved without weakening assertions. Phase 10 complete within isolated testing scope; no production certification, deployment, merge, release or Phase 11 action. See FINAL_TEST_REPORT.md and RELEASE_REVIEW.md for evidence and production gates.
+
+| Suite | Passed / total |
+| --- | ---: |
+| Runtime | 5/5 |
+| Logging/privacy | 2/2 |
+| Release security and hygiene | 2/2 |
+| Backend integration | 43/43 |
+| Deployment | 2/2 |
+| Demo backend | 2/2 |
+| Chromium | 19/19 |
+| Firefox | 19/19 |
+| WebKit | 19/19 |
+| Performance | 1/1 |
+| Docker | 2/2 |
+| **Total** | **116/116** |
+
+| Load metric | Final run 116 |
+| --- | ---: |
+| Unpaginated requests | 500/500 |
+| Paginated requests | 500/500 |
+| Concurrency | 25 |
+| Catalog entries | 250 |
+| Unpaginated p50 / p95 / p99 | 119 / 192 / 273 ms |
+| Unpaginated max / throughput | 303 ms / 131 req/s |
+| Paginated p95 / max | 82 / 93 ms |
+
+CI variance is expected; no production capacity claim. The full synthetic restore verifies record and selected index equivalence, not live backup RPO/RTO. Existing historical evidence remains above. Phase 10 closed within isolated scope; no merge or deployment.

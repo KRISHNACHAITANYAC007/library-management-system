@@ -91,3 +91,5 @@ See [demo setup and walkthrough](DEMO_GUIDE.md). This opt-in dataset is local-on
 ## Final release gate (Phase 10.4)
 
 See [consolidated final test report](FINAL_TEST_REPORT.md) and [release candidate checklist](RELEASE_REVIEW.md). The automated rehearsal compares all six synthetic demo collections and index definitions after restoring to a separate disposable CI database. This does not establish production RPO/RTO, migration safety or live backup success. Require independent approval and real infrastructure checks before any rollout.
+
+Final isolated gate: [CI run 116](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47790066795) passed all seven jobs at `69b3d76ca20b67e6953975495da95546861d5424`. Phase 10 is complete within tested scope. Phase 11 requires separate owner approval and real infrastructure gates; no rollout performed.

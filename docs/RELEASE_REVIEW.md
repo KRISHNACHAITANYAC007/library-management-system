@@ -21,13 +21,13 @@ Suitable for owner review following green final CI, not certified for production
 
 ## Current feature/completion release candidate (Phase 10.4)
 
-The earlier draft PR #1 is historical and does not represent the new feature-completion head. No PR creation, merge, deployment or release is authorized in Phase 10.4. Main remains at `8e04719b17662f2021fb12f45528da3f0811aa50` as of baseline run 114. Candidate CI pending.
+The earlier draft PR #1 is historical and does not represent the new feature-completion head. No PR creation, merge, deployment or release is authorized in Phase 10.4. Main remains at `8e04719b17662f2021fb12f45528da3f0811aa50` as of baseline run 114. Final candidate [CI run 116](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47790066795) completed successfully at `69b3d76ca20b67e6953975495da95546861d5424`; all seven jobs passed.
 
 ### Isolated release gate
 
 - [x] Prior Phase 1–10.3 evidence recorded; run 114 green.
 - [x] Current-tree organization, dependency lockfile and documentation reviewed; unused legacy connection placeholder removed.
-- [ ] Final candidate all seven CI jobs pass, including role matrix, fault injection, full synthetic restore and both Docker setups.
+- [x] Final candidate all seven CI jobs pass, including role matrix, fault injection, full synthetic restore and both Docker setups.
 - [ ] Confirm exact verified head and owner authorization before Phase 11.1; review actual PR/mergeability then, not historical PR #1.
 
 ### Production gates (not completed)

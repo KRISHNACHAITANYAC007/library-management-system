@@ -62,7 +62,7 @@ Legacy page and asset URLs remain supported.
 
 ## Verification
 
-[CI run 114](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47787702430) passed all seven jobs: 114 Node test results (including four aggregate parents), three browser engines, 34 pages at three viewport widths, 1,000 populated-catalog reads across both APIs, isolated Docker recovery and zero npm audit findings at audit time. Phase 10.4 final candidate verification pending. See [final testing report](docs/FINAL_TEST_REPORT.md) for current evidence and limitations.
+[CI run 114](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47787702430) passed all seven jobs: 114 Node test results (including four aggregate parents), three browser engines, 34 pages at three viewport widths, 1,000 populated-catalog reads across both APIs, isolated Docker recovery and zero npm audit findings at audit time. Final Phase 10.4 [CI run 116](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47790066795) passed all seven jobs and 116 Node test results, including expanded permission and full synthetic restore checks. See [final testing report](docs/FINAL_TEST_REPORT.md) for current evidence and limitations.
 
 | Command | Scope |
 | --- | --- |
@@ -145,4 +145,4 @@ An optional isolated local demo includes all four roles, a sample catalog, loan/
 
 ## Release candidate (Phase 10.4)
 
-Final release-gate tests and documentation are tracked in [FINAL_TEST_REPORT.md](docs/FINAL_TEST_REPORT.md) and [RELEASE_REVIEW.md](docs/RELEASE_REVIEW.md). The candidate is not deployed or merged. No live hosting readiness is claimed. Do not expose the local demo publicly.
+Final release-gate tests and documentation are tracked in [FINAL_TEST_REPORT.md](docs/FINAL_TEST_REPORT.md) and [RELEASE_REVIEW.md](docs/RELEASE_REVIEW.md). Phases 1–10 are complete within isolated CI scope; the candidate is not deployed or merged. No live hosting readiness is claimed. Do not expose the local demo publicly.
