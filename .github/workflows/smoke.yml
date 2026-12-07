@@ -37,6 +37,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: find src public tests -name '*.js' -o -name '*.mjs' | xargs -r -n1 node --check
+      - run: npm test
       - run: node --test tests/smoke.test.mjs
   dependency-audit:
     runs-on: ubuntu-latest
@@ -52,6 +53,10 @@ jobs:
       - if: always()
         run: npm audit --audit-level=high
   browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -82,8 +87,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm install --no-save --package-lock=false playwright
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: node --test tests/browser.test.mjs
+        env:
+          BROWSER_ENGINE: ${{ matrix.engine }}
   performance:
     runs-on: ubuntu-latest
     timeout-minutes: 5

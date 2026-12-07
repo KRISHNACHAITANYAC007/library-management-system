@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
+import mongoose from 'mongoose';
+import { Book } from '../src/models/book.model.js';
 
 test('local catalog response time baseline', {timeout:90000}, async t => {
   assert.equal(process.env.MONGODB_URI,'mongodb://127.0.0.1:27017/library_ci?replicaSet=rs0');
@@ -37,4 +39,16 @@ test('local catalog response time baseline', {timeout:90000}, async t => {
   times.sort((a,b)=>a-b);
   console.log('Catalog baseline: '+JSON.stringify({requests:times.length,concurrency:5,medianMs:Math.round((times[9]+times[10])/2),p95Ms:Math.round(times[18]),maxMs:Math.round(times[19])}));
   assert.equal(times.length,20);
+  await mongoose.connect(process.env.MONGODB_URI);
+  t.after(()=>mongoose.disconnect());
+  await Book.insertMany(Array.from({length:250},(_,i)=>({title:'Load book '+i,author:'Load Author',isbn_no:'load-'+suffix+'-'+i,branch:'CSE',publish_year:2025,edition:1,totalCopies:2,availableCopies:2})));
+  const load=[];
+  const started=performance.now();
+  for(let i=0;i<20;i++) load.push(...await Promise.all(Array.from({length:25},read)));
+  load.sort((a,b)=>a-b);
+  const elapsed=(performance.now()-started)/1000;
+  const summary={requests:load.length,concurrency:25,catalogEntries:250,p50Ms:Math.round(load[249]),p95Ms:Math.round(load[474]),p99Ms:Math.round(load[494]),maxMs:Math.round(load.at(-1)),requestsPerSecond:Math.round(load.length/elapsed)};
+  console.log('Populated catalog load: '+JSON.stringify(summary));
+  assert.equal(load.length,500);
+  assert.ok(summary.p95Ms<3000,'CI load p95 exceeds 3 seconds');
 });

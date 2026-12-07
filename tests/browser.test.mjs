@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import mongoose from 'mongoose';
 import { User } from '../src/models/user.model.js';
 import { Book } from '../src/models/book.model.js';
@@ -20,7 +20,9 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
     await new Promise(r=>setTimeout(r,500));
   }
   assert.ok(ready,'server startup');
-  const browser=await chromium.launch({headless:true});
+  const engine=process.env.BROWSER_ENGINE||'chromium';
+  const browser=await ({chromium,firefox,webkit}[engine]).launch({headless:true});
+  console.log('Browser engine: '+engine);
   t.after(()=>browser.close());
   const page=await browser.newPage();
   const pageErrors=[];
@@ -148,6 +150,25 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
     assert.equal((await removed).status(),200);
     assert.equal((await Book.findById(sample._id)).archived,true);
     await p.close();
+  });
+  await t.test('mobile viewport login and member navigation',async()=>{
+    const mobile=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+    mobile.on('pageerror',e=>pageErrors.push(e.message));
+    mobile.on('dialog',d=>d.accept());
+    await mobile.goto(base+'/login.html');
+    await mobile.locator('#email').fill(email);
+    await mobile.locator('#password').fill(password);
+    await mobile.locator('button[type=submit]').click();
+    await mobile.waitForURL('**/student_faculty_dashboard.html');
+    await mobile.waitForFunction(()=>document.getElementById('fineAmount')?.textContent==='30');
+    for(const url of ['student_faculty_dashboard.html','stu_fine.html','getDueSoonBooks.html','book_search.html']){
+      await mobile.goto(base+'/'+url);
+      await mobile.locator('main').waitFor();
+      const layout=await mobile.evaluate(()=>({width:innerWidth,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
+      console.log('Mobile layout '+url+': '+JSON.stringify(layout));
+      assert.ok(layout.doc<=layout.width+2 && layout.body<=layout.width+2,'page must fit viewport: '+url);
+    }
+    await mobile.close();
   });
   assert.deepEqual(pageErrors,[],'uncaught browser errors');
 });

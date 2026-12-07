@@ -408,6 +408,24 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     const logged=await call('/users/login','POST',{email:' '+account.email.toUpperCase()+' ',password});
     assert.ok(logged.accessToken);
   });
+  await t.test('health probes, headers and browser-origin policy',async()=>{
+    for(const path of ['/health/live','/health/ready']){
+      const response=await fetch(base+path);
+      assert.equal(response.status,200);
+      assert.equal(response.headers.get('x-content-type-options'),'nosniff');
+      assert.equal(response.headers.get('x-frame-options'),'DENY');
+      assert.equal(response.headers.get('x-powered-by'),null);
+    }
+    const denied=await fetch(base+'/api/users/logout',{method:'POST',headers:{Authorization:'Bearer '+session.accessToken,Origin:'https://untrusted.example'}});
+    assert.equal(denied.status,403);
+    const current=await fetch(base+'/api/users/me',{headers:{Authorization:'Bearer '+session.accessToken}});
+    assert.equal(current.status,200);
+    assert.equal(current.headers.get('cache-control'),'no-store');
+    const user=(await current.json()).data;
+    for(const key of ['password','refreshToken','sessionId'])assert.equal(Object.hasOwn(user,key),false);
+    const cross=await fetch(base+'/api/request/create',{method:'POST',headers:{Authorization:'Bearer '+session.accessToken,'Sec-Fetch-Site':'cross-site','Content-Type':'application/json'},body:JSON.stringify({bookId:added._id,type:'issue'})});
+    assert.equal(cross.status,403);
+  });
   // Security expectations: ordinary members must not read other users' records.
   await t.test('member cannot access global borrowing records', async () => {
     await call('/borrow/all-records','GET',null,session.accessToken,403);
