@@ -5,7 +5,7 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 | Task | Status | Acceptance / evidence |
 | --- | --- | --- |
 | 7.1 Secure password recovery | Complete (isolated CI) | Responsive request/reset pages, hashed random single-use links, expiry, generic response, throttling, SMTP fixture, password/session revocation, regression tests. |
-| 7.2 Edit users | Candidate; CI pending | Validated authorized updates, uniqueness, audit and regressions. |
+| 7.2 Edit users | Complete (isolated CI) | Validated authorized updates, uniqueness, audit and regressions. |
 | 7.3 Deactivate accounts | Pending | Revoke sessions, protect circulation history, reject inactive access. |
 | 8.1 Request history | Pending | Persistent decisions, ownership, timestamps and staff attribution. |
 | 8.2 Staff-assisted circulation | Pending | Authorized issue/return for members, atomic stock and references. |
@@ -34,4 +34,4 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 
 - Self-profile editing for all four roles, admin-only editing of non-admin profiles; only name and username accepted. Email is read-only because it is the login/recovery identity; verified address changes are deliberately outside this small project scope. Role, credentials, and deactivation fields are protected. Unique index resolves competing claims; last editor and timestamp retained internally (not a full audit history).
 - Responsive profile page and admin edit panel; shared frontend service; no new dependencies. Regression tests cover ownership, collisions, field allowlist, audit metadata and mobile flows. Phase 7.3 not started.
-- Phase 7.1 documentation [CI run 87](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47759698189) passed all six jobs. Phase 7.2 candidate CI pending.
+- Phase 7.1 documentation [CI run 87](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47759698189) passed all six jobs. Phase 7.2 verified on [CI run 88](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47760171551), application commit `17bc75c6c5e1e0357ccc41c2d0fcf30b0dbaa799`: six jobs passed, 78 Node test results (74 non-aggregate, four parents), 32 served pages, zero broken links, all three browser engines passed mobile own-profile/admin edit and password recovery, synthetic backup/restore passed. Phase 7.3 remains pending.

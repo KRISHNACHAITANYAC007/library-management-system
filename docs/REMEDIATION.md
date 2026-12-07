@@ -96,4 +96,4 @@ The Phase 6 baseline remains frozen at `4276900`. New features are tracked separ
 
 Phase 7.1 completed in isolated CI on `feature/completion`: [run 86](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47759449919), all six jobs passed. See feature tracker for SMTP deployment gate. Phase 6 branch and main remain unchanged.
 
-Phase 7.1 documentation-only run 87 passed all six jobs. Phase 7.2 candidate is tracked in FEATURE_COMPLETION.md; no merge or deployment.
+Phase 7.1 documentation-only run 87 passed all six jobs. Phase 7.2 completed in isolated [CI run 88](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47760171551), all six jobs passed. See FEATURE_COMPLETION.md for scope and evidence; no merge or deployment.
