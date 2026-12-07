@@ -206,7 +206,7 @@ const changeCurrentPassword = asyncHandler(
 
 const getAllUsers = asyncHandler(
     async(req,res) =>{
-        const users = await User.find()
+        const users = await User.find().select("-password -refreshToken")
 
         if(!users){
             throw new ApiError(404, " Users are not fetched ")

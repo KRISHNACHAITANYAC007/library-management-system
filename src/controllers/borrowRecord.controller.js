@@ -14,6 +14,10 @@ const issueBook = asyncHandler(async (req, res) => {
         throw new ApiError(400, "Invalid book id")
     }
 
+    if (typeof dueDate !== "string" || !Number.isFinite(Date.parse(dueDate)) || Date.parse(dueDate) <= Date.now()) {
+        throw new ApiError(400, "A valid future due date is required");
+    }
+
     const alreadyIssued = await BorrowRecord.findOne({
         user: userId,
         book: bookId,
@@ -132,7 +136,7 @@ const getAllRecords = asyncHandler(async (req, res) => {
     const userId = req.user._id
 
     const records = await BorrowRecord.find()
-        .populate("book").populate("user")
+        .populate("book").populate("user", "fullName email username role")
 
     return res.status(200).json(
         new ApiResponse(200, records, "My borrow records")

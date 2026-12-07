@@ -14,7 +14,7 @@ import {
 } from "../controllers/borrowRecord.controller.js";
 
 import { verifyJWT } from "../middlewares/auth.middleware.js";
-import { verifyAdmin } from "../middlewares/admin.middleware.js";
+import { verifyStaff } from "../middlewares/staff.middleware.js";
 import { verifyLibrarian } from "../middlewares/librarian.middleware.js";
 
 const router = Router();
@@ -22,12 +22,14 @@ const router = Router();
 // Issue Book
 router.route("/issue").post(
     verifyJWT,
+    verifyLibrarian,
     issueBook
 );
 
 
 router.route("/return/:recordId").patch(
     verifyJWT,
+    verifyLibrarian,
     returnBook
 );
 
@@ -64,6 +66,7 @@ router.route("/issued-records").get(
 
 router.route("/all-records").get(
     verifyJWT,
+    verifyStaff,
     getAllRecords 
 );
 

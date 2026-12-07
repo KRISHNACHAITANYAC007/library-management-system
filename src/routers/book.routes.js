@@ -10,7 +10,7 @@ import {
 } from "../controllers/book.controller.js";
 
 import { verifyJWT } from "../middlewares/auth.middleware.js";
-import { verifyAdmin } from "../middlewares/admin.middleware.js";
+import { verifyStaff } from "../middlewares/staff.middleware.js";
 import { verifyLibrarian } from "../middlewares/librarian.middleware.js";
 
 const router = Router();
@@ -39,8 +39,8 @@ router.route("/get-all-books").get(
 );
 
 router.route("/user-books").get(verifyJWT,getUserBooks);
-router.route("/overdue-books").get(verifyJWT,getOverdueBooks);
-router.route("/due-soon-books").get(verifyJWT,getDueSoonBooks);
+router.route("/overdue-books").get(verifyJWT,verifyStaff,getOverdueBooks);
+router.route("/due-soon-books").get(verifyJWT,verifyStaff,getDueSoonBooks);
 
 
 

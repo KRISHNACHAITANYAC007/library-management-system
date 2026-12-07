@@ -154,7 +154,7 @@ const getAllRequests = asyncHandler(
     async (req, res) => {
 
         const requests = await Request.find()
-        .populate("book user")
+        .populate("book").populate("user", "fullName email username role")
         .sort({ createdAt: -1 })
 
         return res.status(200).json(

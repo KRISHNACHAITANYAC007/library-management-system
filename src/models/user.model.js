@@ -42,6 +42,15 @@ const userSchema = new Schema(
     {timestamps: true}
 )
 
+// Defense in depth: no user document serialized into an API response exposes credentials.
+userSchema.set("toJSON", {
+    transform(_doc, ret) {
+        delete ret.password;
+        delete ret.refreshToken;
+        return ret;
+    }
+});
+
 userSchema.pre("save", async function () {
     if(!this.isModified("password")) return ;
 
