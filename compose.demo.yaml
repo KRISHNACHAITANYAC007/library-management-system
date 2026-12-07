@@ -1,0 +1,33 @@
+# Explicit opt-in, dedicated project and volumes. Never use for public production.
+services:
+  app:
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/library_demo?replicaSet=rs0
+  demo-seed:
+    profiles: ["demo"]
+    build:
+      context: .
+      target: runtime
+    entrypoint: ["node", "src/demo/seed.mjs"]
+    command: []
+    environment:
+      NODE_ENV: development
+      MONGODB_URI: mongodb://mongo:27017/library_demo?replicaSet=rs0
+      DEMO_CONFIRM: ${DEMO_CONFIRM:-}
+      DEMO_PASSWORD_FILE: /run/secrets/demo_passwords
+    secrets: [demo_passwords]
+    depends_on:
+      mongo-init:
+        condition: service_completed_successfully
+    networks: [database]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    restart: "no"
+    healthcheck:
+      disable: true
+secrets:
+  demo_passwords:
+    file: ${LIBRARY_DEMO_PASSWORD_FILE:-./.secrets/demo-passwords.json}

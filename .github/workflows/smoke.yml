@@ -41,6 +41,7 @@ jobs:
       - run: node --test tests/logging.test.mjs
       - run: node --test tests/smoke.test.mjs
       - run: node --test tests/deployment.test.mjs
+      - run: node --test tests/demo.test.mjs
       - name: Rehearse backup and restore with synthetic data
         run: |
           docker exec library-mongo mongosh --quiet library_backup_ci --eval 'db.books.insertOne({isbn:"fixture",totalCopies:2,availableCopies:1}); db.books.createIndex({isbn:1},{unique:true}); db.loans.insertOne({isbn:"fixture",status:"issued"})'
@@ -97,6 +98,9 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: node --test tests/browser.test.mjs
+        env:
+          BROWSER_ENGINE: ${{ matrix.engine }}
+      - run: node --test tests/demo.browser.test.mjs
         env:
           BROWSER_ENGINE: ${{ matrix.engine }}
   performance:
