@@ -25,10 +25,10 @@ erDiagram
 
 | Entity | Fields and constraints |
 | --- | --- |
-| User | Unique normalized email/username, fullName, bcrypt password hash, role, sessionId, refreshToken, circulationVersion |
+| User | Unique normalized email/username, fullName, bcrypt password hash, role, sessionId, refreshToken, circulationVersion, account status/version and hashed reset credentials |
 | Book | Unique ISBN, title, author, edition, branch, publish_year, coverImage, totalCopies, availableCopies, archived, circulationVersion |
-| BorrowRecord | User/book, issueDate, dueDate, returnDate, status issued/returned, fine; unique active user/book pair |
-| Request | User/book, issue/return type, status, timestamps; unique pending user/book/type |
+| BorrowRecord | User/book, issueDate, dueDate, returnDate, status issued/returned, fine, staff attribution, renewal count and optional offline payment receipt; unique active user/book pair |
+| Request | User/book, issue/return/renew type, status, decision and actor snapshots, optional loan and renewal dates; unique pending user/book/type |
 | Notification | User, message, read flag, timestamps |
 
 References use ObjectIds. Transaction logic protects normal writes; MongoDB does not provide relational foreign keys. Books are archived to preserve history; users with circulation history or pending requests cannot be deleted.
@@ -51,7 +51,7 @@ sequenceDiagram
   A-->>L: Success
 ```
 
-Failure rolls back all transaction writes, including removal of the pending request. Return approval settles the fine and reconciles stock atomically. Available copies equal total copies minus active loans. Partial unique indexes back loan/request uniqueness. Approved loans normally last ten elapsed days; direct librarian self-issue accepts a future due date.
+Failure rolls back all transaction writes, including transition of the pending request. Return approval settles the fine and reconciles stock atomically. Available copies equal total copies minus active loans. Partial unique indexes back loan/request uniqueness. Approved loans normally last ten elapsed days; direct librarian self-issue accepts a future due date.
 
 ## Sessions and security
 
@@ -59,4 +59,8 @@ Registration creates students. Login verifies bcrypt passwords and establishes o
 
 ## Operational constraints
 
-Replica-set/sharded transactions and index initialization are required. Health readiness pings the DB. A single trusted reverse proxy may be configured explicitly. Distributed rate limits, pagination and broader load testing remain future work; dashboard counts are separate reads, not a transactional snapshot. See [API](API.md), [business rules](BUSINESS_RULES.md) and [deployment guide](DEPLOYMENT_GUIDE.md).
+Replica-set/sharded transactions and index initialization are required. Health readiness checks a writable primary or mongos and fails during shutdown drain. A single trusted reverse proxy may be configured explicitly. Distributed rate limits and broader load testing remain future work; bounded catalog/user/request search coexists with legacy list endpoints; dashboard counts are separate reads, not a transactional snapshot. See [API](API.md), [business rules](BUSINESS_RULES.md) and [deployment guide](DEPLOYMENT_GUIDE.md).
+
+## Local operations
+
+The non-root multi-stage image, local replica-set Compose and separate optional demo profile are documented in [deployment guide](DEPLOYMENT_GUIDE.md). JSON operational logs use fixed event categories, route templates and random request IDs, excluding user and credential data. The explicit demo seed uses a separate database and transactional version marker, never automatic startup seeding. No microservices or new monitoring infrastructure are required.

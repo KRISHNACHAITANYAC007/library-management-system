@@ -2,7 +2,7 @@
 
 ## 1.0.0 — unreleased release candidate
 
-Prepared on cleanup/repository-structure; no release tag, merge or deployment.
+Current candidate on feature/completion, built on cleanup/repository-structure; no release tag, merge or deployment.
 
 ### Added
 - Grouped role-specific pages and assets, legacy URL compatibility, Help/About/Contact.
@@ -26,4 +26,12 @@ Prepared on cleanup/repository-structure; no release tag, merge or deployment.
 - Same-origin HTTPS required in production; cookie policy and JSON errors standardized.
 
 ### Not included
-Payments, automated password recovery, reservations, renewals, AI features or production deployment. See [release gates](docs/RELEASE_REVIEW.md).
+Online payment gateways, reservations, AI features or production deployment. Offline fine settlement, opt-in password recovery and loan renewal are implemented. See [release gates](docs/RELEASE_REVIEW.md).
+
+### Feature completion (Phases 7–10)
+
+- Password recovery, profile editing and reversible account status.
+- Persistent requests, staff counter circulation, renewal, offline fines and receipts.
+- Bounded search/filter/sort, responsive accessibility improvements across 34 pages.
+- Non-root Docker image, local replica-set Compose, structured privacy-safe logging, health and recovery checks, optional isolated synthetic demo.
+- Final candidate security/role matrix, full synthetic backup/restore and release gate review; see [test report](docs/FINAL_TEST_REPORT.md).

@@ -72,4 +72,45 @@ Batched authenticated reads on a small CI database; no sustained mixed workload 
 
 ## Limits
 
-Hosting, actual TLS/proxy, production data recovery/migration and real traffic remain unverified. Selected mobile pages are not an exhaustive visual or device audit. Audit and regression tests are not penetration testing. No payments or automated password recovery. See [release review](RELEASE_REVIEW.md).
+Hosting, actual TLS/proxy, production data recovery/migration and real traffic remain unverified. Selected mobile pages are not an exhaustive visual or device audit. Audit and regression tests are not penetration testing. At the historical Phase 6 baseline, no payments or automated password recovery. Both offline fine recording and opt-in recovery were subsequently implemented. See [release review](RELEASE_REVIEW.md).
+
+## Phase 10.4 consolidated verification
+
+Baseline: 7 December 2026, `3b6b967786116b4c975ae8c197e8a4c03ea26ba0`, [run 114](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47787702430), seven successful jobs. Earlier figures above are historical.
+
+| Suite | Run 114 passing results |
+| --- | ---: |
+| Runtime | 5 |
+| Logging/privacy | 2 |
+| Backend integration | 43 |
+| Deployment | 2 |
+| Demo backend | 2 |
+| Chromium | 19 |
+| Firefox | 19 |
+| WebKit | 19 |
+| Performance | 1 |
+| Docker | 2 |
+| Total | 114 (110 non-aggregate, four parents) |
+
+All 34 pages audited at 1280, 768 and 390 px across Chromium, Firefox and WebKit (306 page/width/engine checks); zero reported audit issues and broken navigation links. Role workflows include registration, login/refresh/logout, recovery with isolated SMTP, profile edits, account status, catalog/search, request history, counter issue/return, renewal, fines, receipts, notification ownership and staff reports. Backend tests verify concurrency, rollback, stock, uniqueness, ownership and authorization. Both Docker setups, database outage/recovery, configuration refusal, non-root execution, synthetic restore and sanitized logs passed. npm audit reported zero findings.
+
+| Populated catalog load | Run 114 |
+| --- | ---: |
+| Unpaginated reads | 500/500 |
+| Paginated reads | 500/500 |
+| Concurrent requests | 25 |
+| Catalog entries | 250 |
+| Unpaginated p50 / p95 / p99 | 73 / 126 / 188 ms |
+| Unpaginated max / throughput | 207 ms / 207 req/s |
+| Paginated p95 / max | 59 / 72 ms |
+
+Small isolated CI workload; not a sustained mixed read/write test or production capacity guarantee.
+
+### Final candidate additions
+
+- Explicit 75 read permission checks and 36 unauthorized write checks across anonymous, student, faculty, librarian and administrator contexts (within existing demo backend test).
+- Auth database-failure sanitization and invalid-token checks, plus tracked-tree hygiene test. Targeted source patterns and file-name checks are not a comprehensive secret scan or penetration test.
+- Full synthetic demo backup/restore comparison for six collections including documents and selected index properties (unique, sparse and partial filter). No real data was accessed.
+- Current documentation reconciliation and removal of unused connection-string placeholder.
+
+Final candidate CI evidence pending. See [release checklist](RELEASE_REVIEW.md). Real SMTP, external production monitoring, TLS, hosting, actual data migration/restore, production load, dependency image digest pinning, licensing/history secrets and full accessibility/penetration testing remain gates or review items.

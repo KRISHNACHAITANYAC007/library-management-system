@@ -42,6 +42,52 @@ test("transactional demo seeding, isolation, idempotency, permissions and circul
     const faculty=await loginDemo(base,"faculty",fixture.passwords.faculty);
     const staff=await loginDemo(base,"librarian",fixture.passwords.librarian);
     const admin=await loginDemo(base,"admin",fixture.passwords.admin);
+    // Release role matrix: public, both members, librarian and administrator.
+    const actors=[null,student,faculty,staff,admin];
+    const rules=[
+        ["/users/me",[1,2,3,4]],
+        ["/books/search?limit=12",[1,2,3,4]],
+        ["/borrow/my-records",[1,2,3,4]],
+        ["/request/my",[1,2,3,4]],
+        ["/notification/loadNotifications",[1,2,3,4]],
+        ["/users/search",[4]],
+        ["/users/all-users",[4]],
+        ["/request/all",[3]],
+        ["/request/search",[3]],
+        ["/borrow/fines",[3]],
+        ["/borrow/counter/members",[3]],
+        ["/borrow/issued-records",[3]],
+        ["/borrow/all-records",[3,4]],
+        ["/dashboard/stats",[3,4]],
+        ["/books/overdue-books",[3,4]]
+    ];
+    for(const [path,permitted] of rules){
+        for(let i=0;i<actors.length;i++){
+            const response=await fetch(base+"/api"+path,{headers:actors[i]?{Authorization:"Bearer "+actors[i]}:{}});
+            assert.equal(response.status,permitted.includes(i)?200:i===0?401:403,path+" actor "+i);
+            const body=await response.json();
+            assert.equal(body.success,permitted.includes(i));
+            const raw=JSON.stringify(body);
+            assert.ok(!/"(?:password|refreshToken|sessionId|resetTokenHash)"\s*:/.test(raw),"credential field leaked");
+        }
+    }
+    const invalidId="000000000000000000000000";
+    const writes=[
+        ["POST","/books/add-book",[3]],["PATCH","/books/update-book/"+invalidId,[3]],
+        ["PATCH","/request/handle",[3]],["POST","/borrow/issue",[3]],
+        ["POST","/borrow/counter/issue",[3]],["POST","/borrow/fines/"+invalidId+"/settle",[3]],
+        ["POST","/users/add",[4]],["PATCH","/users/status/"+invalidId,[4]],
+        ["DELETE","/users/remove/"+invalidId,[4]]
+    ];
+    for(const [method,path,permitted] of writes){
+        for(let i=0;i<actors.length;i++){
+            if(permitted.includes(i))continue; // never execute authorized destructive writes in matrix
+            const response=await fetch(base+"/api"+path,{method,headers:{"Content-Type":"application/json",...(actors[i]?{Authorization:"Bearer "+actors[i]}:{})},body:"{}"});
+            assert.equal(response.status,i===0?401:403,method+" "+path+" actor "+i);
+            assert.equal((await response.json()).success,false);
+        }
+    }
+    console.log("Release authorization matrix: 75 read checks, 36 denied write checks");
     const catalog=await demoApi(base,"/books/get-all-books",student);
     assert.equal(catalog.length,12);
     const requests=await demoApi(base,"/request/all",staff);

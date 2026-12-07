@@ -22,7 +22,7 @@ Prerequisites: Node.js 22, npm, a transaction-capable MongoDB replica set and mo
 ```bash
 git clone https://github.com/KRISHNACHAITANYAC007/library-management-system.git
 cd library-management-system
-git switch cleanup/repository-structure
+git switch feature/completion
 npm ci
 ```
 
@@ -62,7 +62,7 @@ Legacy page and asset URLs remain supported.
 
 ## Verification
 
-[CI run 82](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47756081103) passed all six jobs: 69 Node test results (including four aggregate parent tests), three browser engines, 500 authenticated catalog reads and zero npm audit findings at audit time. See the [final testing report](docs/FINAL_TEST_REPORT.md) for scope and limitations.
+[CI run 114](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47787702430) passed all seven jobs: 114 Node test results (including four aggregate parents), three browser engines, 34 pages at three viewport widths, 1,000 populated-catalog reads across both APIs, isolated Docker recovery and zero npm audit findings at audit time. Phase 10.4 final candidate verification pending. See [final testing report](docs/FINAL_TEST_REPORT.md) for current evidence and limitations.
 
 | Command | Scope |
 | --- | --- |
@@ -142,3 +142,7 @@ Structured JSON logs, request correlation IDs, sanitized operation outcomes, dat
 An optional isolated local demo includes all four roles, a sample catalog, loan/request history, renewals, fines and a synthetic receipt. See [demo guide](docs/DEMO_GUIDE.md) for secure credential creation, setup, walkthrough and safe reset boundaries. No shared/default privileged passwords or automatic production seeding.
 
 [CI run 113](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47787195573) passed all seven jobs, including the demo backend, all three browser engines and separate Docker demo lifecycle.
+
+## Release candidate (Phase 10.4)
+
+Final release-gate tests and documentation are tracked in [FINAL_TEST_REPORT.md](docs/FINAL_TEST_REPORT.md) and [RELEASE_REVIEW.md](docs/RELEASE_REVIEW.md). The candidate is not deployed or merged. No live hosting readiness is claimed. Do not expose the local demo publicly.

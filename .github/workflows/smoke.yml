@@ -39,6 +39,7 @@ jobs:
       - run: find src public tests -name '*.js' -o -name '*.mjs' | xargs -r -n1 node --check
       - run: npm test
       - run: node --test tests/logging.test.mjs
+      - run: node --test tests/release.test.mjs
       - run: node --test tests/smoke.test.mjs
       - run: node --test tests/deployment.test.mjs
       - run: node --test tests/demo.test.mjs
@@ -48,6 +49,11 @@ jobs:
           docker exec library-mongo mongodump --db library_backup_ci --archive=/tmp/library-fixture.archive
           docker exec library-mongo mongorestore --archive=/tmp/library-fixture.archive --nsFrom='library_backup_ci.*' --nsTo='library_restore_ci.*'
           docker exec library-mongo mongosh --quiet library_restore_ci --eval 'const b=db.books.findOne({isbn:"fixture"}); if(!b || b.availableCopies!==1 || db.loans.countDocuments({isbn:"fixture",status:"issued"})!==1 || !db.books.getIndexes().some(i=>i.unique && i.key.isbn===1)) quit(1); print("Synthetic backup/restore verified")'
+      - name: Rehearse full synthetic demo database backup and restore
+        run: |
+          docker exec library-mongo mongodump --db library_demo --archive=/tmp/library-demo-fixture.archive
+          docker exec library-mongo mongorestore --archive=/tmp/library-demo-fixture.archive --nsFrom='library_demo.*' --nsTo='library_release_restore_ci.*'
+          docker exec library-mongo mongosh --quiet --eval 'const a=db.getSiblingDB("library_demo"),b=db.getSiblingDB("library_release_restore_ci"); const names=a.getCollectionNames().sort(); if(names.length!==6||EJSON.stringify(names)!==EJSON.stringify(b.getCollectionNames().sort()))quit(1); for(const n of names){const x=a.getCollection(n),y=b.getCollection(n); if(EJSON.stringify(x.find().sort({_id:1}).toArray())!==EJSON.stringify(y.find().sort({_id:1}).toArray()))quit(1); const idx=c=>c.getIndexes().map(i=>({name:i.name,key:i.key,unique:!!i.unique,sparse:!!i.sparse,partial:i.partialFilterExpression||null})).sort((u,v)=>u.name.localeCompare(v.name)); if(EJSON.stringify(idx(x))!==EJSON.stringify(idx(y)))quit(1);} print("Full synthetic demo restore: six collections, records and index definitions matched")'
   dependency-audit:
     runs-on: ubuntu-latest
     timeout-minutes: 5

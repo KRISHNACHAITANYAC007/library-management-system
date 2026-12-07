@@ -18,3 +18,28 @@ Draft [PR #1](https://github.com/KRISHNACHAITANYAC007/library-management-system/
 - [ ] Explicit owner approval before merge; keep draft.
 
 Suitable for owner review following green final CI, not certified for production. Keep new features separate. Remaining gates: real backups/restore, migration, secrets, TLS/proxy, monitoring, capacity, exhaustive UI/accessibility/device and broader security review. Package version is 1.0.0; no tag or published release has been created.
+
+## Current feature/completion release candidate (Phase 10.4)
+
+The earlier draft PR #1 is historical and does not represent the new feature-completion head. No PR creation, merge, deployment or release is authorized in Phase 10.4. Main remains at `8e04719b17662f2021fb12f45528da3f0811aa50` as of baseline run 114. Candidate CI pending.
+
+### Isolated release gate
+
+- [x] Prior Phase 1–10.3 evidence recorded; run 114 green.
+- [x] Current-tree organization, dependency lockfile and documentation reviewed; unused legacy connection placeholder removed.
+- [ ] Final candidate all seven CI jobs pass, including role matrix, fault injection, full synthetic restore and both Docker setups.
+- [ ] Confirm exact verified head and owner authorization before Phase 11.1; review actual PR/mergeability then, not historical PR #1.
+
+### Production gates (not completed)
+
+- [ ] Owner approves exact head, target and release scope, including distinct admin/librarian permissions and fine policy.
+- [ ] Choose hosting, immutable reviewed image digests, secured external replica-set MongoDB with TLS, least-privilege credentials and firewall.
+- [ ] Provision separate runtime secrets, proxy/HTTPS and correct origin; restrict app port; rotate any exposed historic credentials; review full Git history for secrets and applicable asset licenses.
+- [ ] Establish actual backup/restore retention and RPO/RTO; approve migration after read-only inventory/reference audit with old writers stopped; ensure rollback compatibility.
+- [ ] Verify actual SMTP if recovery enabled; provision log retention, restricted access, alerts and health probes; validate alert delivery.
+- [ ] Verify representative production traffic/capacity and mixed load; review shared rate limiting before multiple instances.
+- [ ] Review physical devices, assistive technology and broader security testing according to intended audience; automated tests are not certification.
+- [ ] Decide local-only portfolio walkthrough versus a separately designed public sandbox. Never publish privileged demo credentials or use unauthenticated local MongoDB in production.
+- [ ] Explicit separate approvals for merge and deployment; live smoke, rollback readiness, then release/portfolio publication.
+
+No deployment or release performed. No claim of production-ready infrastructure.

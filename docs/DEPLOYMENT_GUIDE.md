@@ -87,3 +87,7 @@ Verification: [CI run 110](https://github.com/KRISHNACHAITANYAC007/library-manag
 See [demo setup and walkthrough](DEMO_GUIDE.md). This opt-in dataset is local-only, separate from ordinary development and production. Never expose admin or librarian demo credentials publicly. The seed requires four operator-controlled passwords and an explicit confirmation, creates all fixtures atomically and refuses nonempty unmarked databases. Reruns do not reset passwords or user modifications. No destructive database reset script is provided. Use a separate Compose project and deliberately disposable volumes. No public demo or production deployment was performed.
 
 [CI run 113](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47787195573) passed all seven jobs; local synthetic demo and its separate Compose lifecycle were verified. Public deployment remains unverified.
+
+## Final release gate (Phase 10.4)
+
+See [consolidated final test report](FINAL_TEST_REPORT.md) and [release candidate checklist](RELEASE_REVIEW.md). The automated rehearsal compares all six synthetic demo collections and index definitions after restoring to a separate disposable CI database. This does not establish production RPO/RTO, migration safety or live backup success. Require independent approval and real infrastructure checks before any rollout.

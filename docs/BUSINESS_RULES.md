@@ -9,12 +9,12 @@
 - Offline full settlement of finalized positive fines only; no gateway, refunds, partial payments or fine-based borrowing bans. Cash or externally verified UPI with unique 12-digit reference. Librarian records receipt, amount, time and actor atomically with notification. Original fine remains unchanged. Accruing fines are not payable until return. Legacy finalized fines have no payment record and are shown unpaid until reconciled; no past payments are inferred. Inactive members can settle at the counter.
 - API errors have statusCode, success, data, message and errors; internal error details are not sent to clients.
 
-- Processed requests are removed from the pending queue; notifications communicate decisions. Persistent request decision history is not implemented.
-- Direct issue/return is librarian-only and scoped to the librarian's own account.
+- Processed requests leave pending-only queues but persist as terminal history with decision metadata; notifications communicate decisions.
+- Legacy direct self-issue/return remains librarian-only; the staff counter workflow additionally supports selected active student/faculty accounts.
 
 - Password recovery (isolated CI verified): 20-minute single-use links, one new link per account per minute, existing sessions revoked on reset. SMTP delivery is opt-in; no production email has been verified.
 
-- Profile metadata editing: authenticated users may change their own name/username; administrators may edit non-admin profiles. Other admin accounts, email, roles, credentials and account status are not editable through these endpoints. Last editor/time retained; no full audit log or deactivation implementation.
+- Profile metadata editing: authenticated users may change their own name/username; administrators may edit non-admin profiles. Other admin accounts, email, roles, credentials and account status are not editable through these endpoints. Last editor/time retained; no full profile audit log. Deactivation is a separate controlled workflow.
 
 - Reversible account status: administrators can deactivate/reactivate non-admin users only. Active loans and pending requests must be resolved first; returned history is preserved. Status changes revoke sessions and recovery credentials; inactive accounts cannot sign in or obtain reset links. Legacy accounts default to active. No fine-based restriction is introduced.
 
