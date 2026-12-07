@@ -1,0 +1,35 @@
+name: Library smoke tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1})'"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/library_ci
+      ACCESS_TOKEN_SECRET: ci-only-access-secret-not-for-production
+      REFRESH_TOKEN_SECRET: ci-only-refresh-secret-not-for-production
+      ACCESS_TOKEN_EXPIRY: 15m
+      REFRESH_TOKEN_EXPIRY: 7d
+      PORT: 8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: find src public tests -name '*.js' -o -name '*.mjs' | xargs -r -n1 node --check
+      - run: node --test tests/smoke.test.mjs
