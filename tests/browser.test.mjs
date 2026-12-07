@@ -8,10 +8,12 @@ import { Book } from '../src/models/book.model.js';
 import { BorrowRecord } from '../src/models/borrowRecord.model.js';
 import { Notification } from '../src/models/notification.model.js';
 import { Request } from '../src/models/request.model.js';
+import { smtpFixture } from './helpers/smtpFixture.mjs';
 
 test('browser registration, login and member dashboard', {timeout:180000}, async t => {
   assert.equal(process.env.MONGODB_URI,'mongodb://127.0.0.1:27017/library_ci?replicaSet=rs0');
-  const server=spawn(process.execPath,['src/index.js'],{stdio:'inherit'});
+  const mail=await smtpFixture(t,'http://localhost:'+(process.env.PORT||8000));
+  const server=spawn(process.execPath,['src/index.js'],{stdio:'inherit',env:mail.env});
   t.after(()=>server.kill());
   const base='http://localhost:'+(process.env.PORT||8000);
   let ready=false;
@@ -190,6 +192,34 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
     assert.equal((await p.context().cookies()).filter(c=>['accessToken','refreshToken'].includes(c.name)).length,0);
     assert.equal((await User.findById(member._id)).sessionId,undefined);
     await p.close();
+  });
+  await t.test('mobile password recovery through isolated email',async()=>{
+    const p=await browser.newPage({viewport:{width:390,height:844}});
+    p.on('pageerror',e=>pageErrors.push(e.message));
+    try {
+      await p.goto(base+'/login.html');
+      await p.getByRole('link',{name:'Forgot password?'}).click();
+      await p.locator('#email').fill(email);
+      await p.getByRole('button',{name:'Send reset link'}).click();
+      await p.locator('#recovery-status').getByText('If an account exists',{exact:false}).waitFor();
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+      const token=await mail.token();
+      await p.goto(base+'/reset-password.html#token='+token);
+      await p.locator('#newPassword').fill('ResetBrowser123!');
+      await p.locator('#confirmPassword').fill('Mismatch123!');
+      await p.getByRole('button',{name:'Reset password'}).click();
+      await p.getByText('Passwords must match.').waitFor();
+      await p.locator('#confirmPassword').fill('ResetBrowser123!');
+      await p.getByRole('button',{name:'Reset password'}).click();
+      await p.getByText('Password reset successfully.',{exact:false}).waitFor();
+      assert.equal(new URL(p.url()).hash,'');
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+      await p.getByRole('link',{name:'Back to login'}).click();
+      await p.locator('#email').fill(email);
+      await p.locator('#password').fill('ResetBrowser123!');
+      await p.getByRole('button',{name:'Log In'}).click();
+      await p.waitForURL('**/student_faculty_dashboard.html');
+    } finally { await p.close(); }
   });
   assert.deepEqual(pageErrors,[],'uncaught browser errors');
 });

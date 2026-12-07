@@ -1,0 +1,31 @@
+# Feature completion roadmap
+
+Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47756373895), six jobs passed. Phase 1–6 complete within tested scope. Work is isolated from main; no deployment, merge or release.
+
+| Task | Status | Acceptance / evidence |
+| --- | --- | --- |
+| 7.1 Secure password recovery | Candidate; CI pending | Responsive request/reset pages, hashed random single-use links, expiry, generic response, throttling, SMTP fixture, password/session revocation, regression tests. |
+| 7.2 Edit users | Pending | Validated authorized updates, uniqueness, audit and regressions. |
+| 7.3 Deactivate accounts | Pending | Revoke sessions, protect circulation history, reject inactive access. |
+| 8.1 Request history | Pending | Persistent decisions, ownership, timestamps and staff attribution. |
+| 8.2 Staff-assisted circulation | Pending | Authorized issue/return for members, atomic stock and references. |
+| 8.3 Renewals | Pending | Defined renewal rule, approval, dates, conflicts and tests. |
+| 8.4 Fine settlement | Pending | Full finalized fine settlement, offline cash/external UPI, one payment per fine, unique receipt, actor/method/date/history/notification, printable receipt, no real online payment. |
+| 9.1 Catalog usability | Pending | Search, filters, sort, pagination; stable contracts. |
+| 9.2 UI/accessibility | Pending | Responsive layouts, keyboard access, clear error/loading states, no broken links. |
+| 10.1 Docker | Pending | Repeatable app/replica-set local setup. |
+| 10.2 Logging/monitoring | Pending | Sanitized logs and documented health/monitoring. |
+| 10.3 Demo data | Pending | Synthetic sample catalog/accounts; safe public demo isolation. |
+| 10.4 Final tests | Pending | All CI jobs pass; release gates reviewed. |
+| 11.1 Review/merge | Pending approval | Owner approves exact verified commit; main protected until then. |
+| 11.2 Deploy | Pending approval | HTTPS, secrets, real database migration/backup or fresh demo DB; verify hosting. |
+| 11.3 Live tests | Pending | Smoke all roles and workflows, monitoring and rollback. |
+| 11.4 Release/portfolio | Pending | README demo URL, screenshots, versioned release after approval. |
+
+## Phase 7.1 decisions and remaining gates
+
+- One maintained mail dependency (Nodemailer), SMTP TLS, trusted configured origin; no payment or other features added.
+- 256-bit tokens, SHA-256 digest, 20-minute expiry, atomic consumption and session invalidation; no user-document TTL index.
+- Request accepted before account lookup/email to avoid SMTP timing enumeration. Bounded in-process dispatch is best-effort; failed sends invalidate the token. Shared distributed throttling and durable mail delivery are outside this single-instance demo scope.
+- Recovery disabled by default. No production SMTP credentials, email sending or deployment. Test SMTP is isolated to loopback under NODE_ENV=test.
+- Candidate CI not yet verified. Record exact run and outcomes before marking complete.

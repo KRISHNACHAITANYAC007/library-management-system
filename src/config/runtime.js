@@ -1,4 +1,5 @@
 import { ApiError } from "../utils/ApiError.js";
+import { mailConfig } from "./mail.js";
 
 export function validateRuntime(env = process.env) {
     const production = env.NODE_ENV === "production";
@@ -19,6 +20,7 @@ export function validateRuntime(env = process.env) {
         if (env.CORS_ORIGIN && env.CORS_ORIGIN !== env.PUBLIC_ORIGIN) throw new Error("Production requires same-origin frontend");
     }
     if (env.TRUST_PROXY !== undefined && !["0","1"].includes(env.TRUST_PROXY)) throw new Error("TRUST_PROXY must be 0 or 1");
+    mailConfig(env);
     return { production, port };
 }
 

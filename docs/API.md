@@ -29,6 +29,11 @@ Access: Public = no access token; Auth = signed-in role, personal resources scop
 
 Names max 120 characters, usernames max 80, email max 254; passwords min 8 characters and max 72 UTF-8 bytes. Roles: student, faculty, librarian, admin. Register/login/refresh are independently throttled. Login currently returns 404 for unknown account and 401 for incorrect password.
 
+## Password recovery
+
+- POST /api/users/forgot-password (public): email; 202 generic response, identical for known/unknown valid emails, no token returned. Five requests per IP per 15 minutes, one new link per account per minute.
+- POST /api/users/reset-password (public): token, newPassword; 200 on success, 400 for invalid/expired/used link or password validation, 429 throttled (12 attempts per IP per 15 minutes), 503 if recovery disabled. Existing access and refresh sessions revoked atomically. Links expire after 20 minutes. Only the SHA-256 digest is stored; a newer accepted request invalidates an earlier link. Links use a URL fragment and a configured origin, never the request Host header.
+
 ## Catalog
 
 | Method | Path | Access | Body / response data | Success |

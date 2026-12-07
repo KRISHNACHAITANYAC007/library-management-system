@@ -38,6 +38,9 @@ const userSchema = new Schema(
         },
         circulationVersion: { type: Number, default: 0 },
         sessionId: { type: String },
+        resetTokenHash: { type: String, select: false, index: { unique: true, sparse: true } },
+        resetTokenExpiresAt: { type: Date, select: false },
+        resetRequestedAt: { type: Date, select: false },
         refreshToken:{
             type: String
         }
@@ -51,6 +54,9 @@ userSchema.set("toJSON", {
         delete ret.password;
         delete ret.refreshToken;
         delete ret.sessionId;
+        delete ret.resetTokenHash;
+        delete ret.resetTokenExpiresAt;
+        delete ret.resetRequestedAt;
         return ret;
     }
 });

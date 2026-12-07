@@ -89,3 +89,7 @@ Final candidate evidence: [CI run 82](https://github.com/KRISHNACHAITANYAC007/li
 - [ ] Owner review and explicit approval before merge/deployment.
 
 Phases 1–6 are complete against their implemented acceptance tests, not an exhaustive security certification. Run 82 was fully green including the three-engine browser matrix and isolated deployment checks. Production release remains gated by the outstanding items above. A committed change is not a verified fix until the corresponding test passes.
+
+## Feature completion
+
+The Phase 6 baseline remains frozen at `4276900`. New features are tracked separately in [FEATURE_COMPLETION.md](FEATURE_COMPLETION.md); no deployment or merge authorized.

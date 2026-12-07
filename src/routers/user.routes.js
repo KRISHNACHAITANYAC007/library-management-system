@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requestPasswordReset, resetPassword } from "../controllers/passwordRecovery.controller.js";
 import {
     registerUser,
     loginUser,
@@ -24,6 +25,8 @@ router.get("/me", verifyJWT, (req, res) => {
 router.route("/register").post(authRateLimit(), registerUser);
 router.route("/login").post(authRateLimit(), loginUser);
 router.route("/refresh-token").post(authRateLimit(), refreshToken);
+router.post("/forgot-password", authRateLimit({limit: 5}), requestPasswordReset);
+router.post("/reset-password", authRateLimit({limit: 12}), resetPassword);
 
 router.route("/logout").post(verifyJWT, logoutUser);
 router.route("/all-users").get(verifyJWT, verifyAdmin,getAllUsers);

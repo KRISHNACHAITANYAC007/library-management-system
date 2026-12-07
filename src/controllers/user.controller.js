@@ -3,6 +3,7 @@ import { User } from "../models/user.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js"
 import jwt from "jsonwebtoken"
+import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
 import { cookieOptions } from "../config/runtime.js";
@@ -13,20 +14,20 @@ import { Request } from "../models/request.model.js";
 import { Notification } from "../models/notification.model.js";
 
 const nonemptyString = value => typeof value === "string" && value.trim().length > 0;
-const validateEmail = email => {
+export const validateEmail = email => {
     if (!nonemptyString(email) || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
         throw new ApiError(400, "A valid email address is required");
     }
 };
-const validatePassword = password => {
+export const validatePassword = password => {
     if (typeof password !== "string" || password.length < 8 || Buffer.byteLength(password, "utf8") > 72 || !password.trim()) {
         throw new ApiError(400, "Password must contain at least 8 characters and at most 72 UTF-8 bytes");
     }
 };
 
-const generateAccessAndRefreshToken = async (userId, previousRefreshToken = null) => {
+const generateAccessAndRefreshToken = async (userId, previousRefreshToken = null, expectedPasswordHash = null) => {
     const user = await User.findById(userId);
-    if (!user) throw new ApiError(401, "Invalid session");
+    if (!user || (expectedPasswordHash !== null && user.password !== expectedPasswordHash)) throw new ApiError(401, "Invalid session");
     if (previousRefreshToken === null) {
         user.sessionId = randomUUID();
     } else if (!user.sessionId || user.refreshToken !== previousRefreshToken) {
@@ -35,7 +36,7 @@ const generateAccessAndRefreshToken = async (userId, previousRefreshToken = null
     const accessToken = user.generateAccessToken();
     const refreshToken = user.generateRefreshToken();
     const filter = previousRefreshToken === null
-        ? { _id: userId }
+        ? { _id: userId, password: expectedPasswordHash }
         : { _id: userId, sessionId: user.sessionId, refreshToken: previousRefreshToken };
     const result = await User.updateOne(filter, { $set: { sessionId: user.sessionId, refreshToken } });
     if (result.matchedCount !== 1) throw new ApiError(401, "Invalid session");
@@ -106,7 +107,7 @@ const loginUser = asyncHandler(
             throw new ApiError(401, "Invalid Credentials")
         }
 
-        const {accessToken, refreshToken} = await generateAccessAndRefreshToken(user._id)
+        const {accessToken, refreshToken} = await generateAccessAndRefreshToken(user._id, null, user.password)
 
         const loggedInUser = await User.findById(user._id).select("-password -refreshToken")
 
@@ -213,10 +214,12 @@ const changeCurrentPassword = asyncHandler(
             throw new ApiError(400,"Invalid Old Password ")
         }
 
-        user.password = newPassword
-        user.sessionId = undefined;
-        user.refreshToken = undefined;
-        await user.save({validateBeforeSave: false})
+        const hash = await bcrypt.hash(newPassword, 10);
+        const result = await User.updateOne(
+            { _id: user._id, password: user.password, sessionId: req.user.sessionId },
+            { $set: { password: hash }, $unset: { sessionId: 1, refreshToken: 1, resetTokenHash: 1, resetTokenExpiresAt: 1, resetRequestedAt: 1 } }
+        );
+        if (result.matchedCount !== 1) throw new ApiError(401, "Invalid session");
 
         return res.status(200)
         .json(new ApiResponse(200, {}, "Passwordchanged successfullly"))

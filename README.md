@@ -85,6 +85,10 @@ Integration, performance, browser and deployment tests require the dedicated CI 
 
 ## Limitations
 
-Actual production hosting, TLS, real-data migration, backup recovery, monitoring and broader device/security testing remain unverified. Payments, automated password recovery, reservations, renewals and AI features are not implemented. Processed requests leave the pending queue; notifications communicate decisions.
+Actual production hosting, TLS, real-data migration, backup recovery, monitoring and broader device/security testing remain unverified. Payments, reservations, renewals and AI features are not implemented. Password recovery is an unverified Phase 7.1 candidate and is disabled until trusted SMTP and origin configuration are provided. Processed requests leave the pending queue; notifications communicate decisions.
 
 Do not commit secrets, tokens or database dumps. Keep new feature work separate from the remediation baseline.
+
+## Password recovery (Phase 7.1 candidate)
+
+Enable `PASSWORD_RECOVERY_ENABLED=1` and configure `PUBLIC_ORIGIN`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` privately. Production uses HTTPS links and authenticated SMTP over TLS. No real email is sent by CI; an isolated loopback fixture receives synthetic messages. See [feature completion tracker](docs/FEATURE_COMPLETION.md). Actual delivery and deployment remain gates.

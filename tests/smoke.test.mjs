@@ -5,10 +5,13 @@ import { readdir, readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import mongoose from 'mongoose';
 import { User } from '../src/models/user.model.js';
+import { smtpFixture } from './helpers/smtpFixture.mjs';
+import { createHash } from 'node:crypto';
 
 test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout: 90000}, async t => {
   assert.match(process.env.MONGODB_URI || '', /^mongodb:\/\/127\.0\.0\.1:27017\/library_ci\?replicaSet=rs0$/);
-  const server = spawn(process.execPath, ['src/index.js'], {stdio: 'inherit'});
+  const mail=await smtpFixture(t,'http://127.0.0.1:'+(process.env.PORT||8000));
+  const server = spawn(process.execPath, ['src/index.js'], {stdio: 'inherit',env:mail.env});
   t.after(async () => { server.kill(); await mongoose.disconnect(); });
   const base = 'http://127.0.0.1:' + (process.env.PORT || 8000);
   let ready = false;
@@ -20,7 +23,7 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
   await mongoose.connect(process.env.MONGODB_URI);
   await mongoose.connection.db.admin().ping();
   const files = (await readdir('public/pages',{recursive:true})).filter(p=>p.endsWith('.html'));
-  assert.equal(files.length,29);
+  assert.equal(files.length,31);
   const missing = new Set();
   for (const file of files) {
     const url = base+'/'+basename(file);
@@ -440,6 +443,37 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
       assert.equal('password' in record.user,false);
       assert.equal('refreshToken' in record.user,false);
     }
+  });
+  await t.test('password recovery is private, single-use, expires, revokes sessions and is throttled',async()=>{
+    const account=await User.create({fullName:'Recovery Student',username:'reset'+suffix,email:'reset'+suffix+'@example.test',password});
+    const old=await call('/users/login','POST',{email:account.email,password});
+    const post=async(path,body)=>fetch(base+'/api/users/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const unknown=await post('forgot-password',{email:'unknown'+suffix+'@example.test'});
+    const known=await post('forgot-password',{email:account.email.toUpperCase()});
+    assert.equal(unknown.status,202); assert.equal(known.status,202);
+    assert.deepEqual(await unknown.json(),await known.json());
+    const first=await mail.token();
+    const stored=await User.findById(account._id).select('+resetTokenHash +resetTokenExpiresAt +resetRequestedAt');
+    assert.equal(stored.resetTokenHash,createHash('sha256').update(first).digest('hex'));
+    assert.ok(!JSON.stringify(stored).includes(stored.resetTokenHash));
+    const adminUsers=await call('/users/all-users','GET',null,adminSession.accessToken);
+    assert.ok(adminUsers.every(u=>!('resetTokenHash' in u)&&!('resetTokenExpiresAt' in u)));
+    await User.updateOne({_id:account._id},{$set:{resetTokenExpiresAt:new Date(0),resetRequestedAt:new Date(0)}});
+    assert.equal((await post('reset-password',{token:first,newPassword:'NewPassword123!'})).status,400);
+    assert.equal((await post('forgot-password',{email:account.email})).status,202);
+    const token=await mail.token(1);
+    assert.notEqual(token,first);
+    assert.equal((await post('reset-password',{token,newPassword:'short'})).status,400);
+    const attempts=await Promise.all([post('reset-password',{token,newPassword:'NewPassword123!'}),post('reset-password',{token,newPassword:'NewPassword123!'})]);
+    assert.deepEqual(attempts.map(r=>r.status).sort(),[200,400]);
+    assert.equal((await post('reset-password',{token,newPassword:'NewPassword123!'})).status,400);
+    await call('/users/me','GET',null,old.accessToken,401);
+    await call('/users/refresh-token','POST',{refreshToken:old.refreshToken},null,401);
+    await call('/users/login','POST',{email:account.email,password},null,401);
+    assert.ok((await call('/users/login','POST',{email:account.email,password:'NewPassword123!'})).accessToken);
+    for(let i=0;i<2;i++)assert.equal((await post('forgot-password',{email:'missing'+i+'@example.test'})).status,202);
+    assert.equal((await post('forgot-password',{email:account.email})).status,429);
+    assert.equal(mail.messages.length,2);
   });
   await call('/books/remove-book/'+book.isbn_no,'DELETE',null,lib.accessToken);
   await call('/users/logout','POST',{},session.accessToken);

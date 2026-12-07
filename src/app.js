@@ -80,6 +80,11 @@ app.use((req, res, next) => {
     })
 })
 
+app.use(["/forgot-password.html", "/reset-password.html"], (req,res,next) => {
+    res.set({"Cache-Control":"no-store", "Referrer-Policy":"no-referrer"});
+    next();
+});
+
 for (const group of pageGroups) {
     app.use(express.static(path.join(publicDir, "pages", group)))
 }
