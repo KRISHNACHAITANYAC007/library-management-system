@@ -40,7 +40,7 @@ Record backup time, app commit and configuration version. Restore to an isolated
 
 Actual hosting, DNS/TLS, secrets, real migration, production backup recovery, monitoring, capacity, exhaustive device/accessibility and security assessment are unverified. No deploy, release tag or merge has occurred. See [readiness evidence](DEPLOYMENT_READINESS.md).
 
-## Docker (Phase 10.1 candidate)
+## Docker (Phase 10.1 verified in isolated CI)
 
 ### Local development only
 
@@ -69,3 +69,5 @@ Named MongoDB volumes persist across stop/down and recreation. Do not use down -
 ### Production application image (not deployed)
 
 Build with docker build -t library-app:local .; image defaults to production and runs as node (UID 1000). Supply validated runtime environment via the platform and mounted secrets, not build arguments. MONGODB_URI, ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET, SMTP_PASSWORD each support a corresponding _FILE variable instead of the direct value; supplying both fails closed. Mount files readable by UID 1000. Set PUBLIC_ORIGIN to the exact HTTPS origin, provide separate random signing secrets, expiry values, and a secured external replica-set URI. Configure TLS termination and trusted proxy according to preflight. Do not publish the HTTP port publicly. Use a read-only root filesystem, dropped capabilities, no-new-privileges, init and at least 15 seconds shutdown grace. Health check uses /health/ready; /health/live is available. Base tags node:22-bookworm-slim and mongo:7 float within major versions; pin reviewed digests for immutable releases. Production hosting, TLS, real DB security, migration and capacity remain unverified.
+
+Container verification: [CI run 108](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47781277248) passed all seven jobs. The local Compose lifecycle and circulation persistence were exercised with synthetic records; production infrastructure was not deployed or tested.

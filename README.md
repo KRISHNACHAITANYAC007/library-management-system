@@ -125,6 +125,8 @@ The catalog and key management screens use server-side search, filters, sorting 
 
 Shared responsive styling, keyboard navigation, form labels, page landmarks and accurate help content. [CI run 106](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47779914739) passed all six jobs, including automated checks across 34 pages at three viewport widths in all three browser engines. See [feature tracker](docs/FEATURE_COMPLETION.md) for verification scope and limitations.
 
-## Docker (Phase 10.1 candidate)
+## Docker (Phase 10.1 verified)
 
 See [deployment guide](docs/DEPLOYMENT_GUIDE.md) for local Compose setup, persistent volumes and secret configuration. The local database is for development and isolated CI only, not production. The application image defaults to production; no live deployment has been performed.
+
+[CI run 108](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47781277248) passed all seven jobs, including isolated Docker lifecycle and circulation persistence checks.
