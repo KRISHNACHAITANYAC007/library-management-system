@@ -121,3 +121,13 @@ Phase 10.1 documentation CI run 109 passed all seven jobs. Phase 10.2 logging/mo
 Phase 10.2 documentation CI run 111 passed all seven jobs. Phase 10.3 complete within isolated [CI run 113](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47787195573): seven jobs passed, 114 Node test results, demo seeding, role permissions, circulation, browser and separate Docker project verified. See FEATURE_COMPLETION.md and DEMO_GUIDE.md. Phase 10.4 pending; no merge or deployment.
 
 Phase 10.3 documentation CI run 114 passed all seven jobs. Phase 10.4 complete within isolated [CI run 116](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47790066795): all seven jobs, 116 Node results, role matrix, sanitized auth DB exceptions, tracked-tree checks, full synthetic restore, three browsers and both Docker setups passed. Phase 10 complete within tested scope; Phase 11 remains pending approval. See FEATURE_COMPLETION.md, FINAL_TEST_REPORT.md and RELEASE_REVIEW.md; no merge, deployment or release.
+
+
+## Phase 11.1 — security review in progress
+
+- [x] Baseline documentation CI run 117 verified (7/7 jobs, 116/116 results); exact baseline and comparison reviewed.
+- [ ] Historical credential rotation/revocation and session invalidation confirmed by owner.
+- [ ] Full-ref redacted history scan, asset rights, branch protection, final PR and owner approval.
+- [ ] Verify CI on the updated documentation candidate before merge approval.
+
+See [release review](RELEASE_REVIEW.md). Do not merge, deploy, publish or advance to Phase 11.2.

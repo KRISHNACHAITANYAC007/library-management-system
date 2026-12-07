@@ -17,7 +17,7 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 | 10.2 Logging/monitoring | Complete (isolated CI) | Sanitized logs and documented health/monitoring. |
 | 10.3 Demo data | Complete (isolated CI) | Synthetic sample catalog/accounts; isolated local-only demo. |
 | 10.4 Final tests | Complete (isolated CI) | All CI jobs pass; release gates reviewed. |
-| 11.1 Review/merge | Pending approval | Owner approves exact verified commit; main protected until then. |
+| 11.1 Review/merge | Blocked — security remediation | Historical exposure, protection/licensing review and exact-candidate approval pending; do not merge. |
 | 11.2 Deploy | Pending approval | HTTPS, secrets, real database migration/backup or fresh demo DB; verify hosting. |
 | 11.3 Live tests | Pending | Smoke all roles and workflows, monitoring and rollback. |
 | 11.4 Release/portfolio | Pending | README demo URL, screenshots, versioned release after approval. |
@@ -99,3 +99,6 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 - Run 115 passed six of seven jobs, including full six-collection synthetic backup/restore and 111 additional permission checks. Firefox request-history regression had a navigation race in the existing test: the page deliberately reloads after rejection, while waitForLoadState could resolve on the old document. Follow-up waits for the actual reload before checking history/filter/layout, retaining all assertions. Final evidence recorded below.
 
 - Final verification: [CI run 116](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47790066795) completed successfully at `69b3d76ca20b67e6953975495da95546861d5424`; all seven jobs passed. 116 Node results (112 non-aggregate and four parents): 5 runtime, 2 logging, 2 release-gate tests, 43 backend, 2 deployment, 2 demo backend, 19 per browser, 1 performance, 2 Docker. 75 read and 36 denied-write checks within demo test; six synthetic collections and record/index comparisons after restore passed; existing synthetic backup rehearsal retained. Three engines passed all 34 pages at three viewport widths (306 checks), all role demo walkthroughs, zero reported accessibility/layout issues, and no broken navigation. npm audit reported zero vulnerabilities. Both 500-request catalog workloads passed at concurrency 25, 250 books; unpaginated p95 192 ms/max 303 ms; paginated p95 82 ms/max 93 ms. Firefox reload race from run 115 resolved without weakening assertions. Phase 10 complete within isolated testing scope; no production certification, deployment, merge, release or Phase 11 action. See FINAL_TEST_REPORT.md and RELEASE_REVIEW.md for evidence and production gates.
+
+
+Phase 11.1 review: baseline run 117 verified; security hold remains. See [release review](RELEASE_REVIEW.md) for redacted scope and owner actions. No Phase 11.2 activity.

@@ -43,3 +43,17 @@ The earlier draft PR #1 is historical and does not represent the new feature-com
 - [ ] Explicit separate approvals for merge and deployment; live smoke, rollback readiness, then release/portfolio publication.
 
 No deployment or release performed. No claim of production-ready infrastructure.
+
+
+## Phase 11.1 — release security review (7 December 2026)
+
+**HOLD: owner-side security remediation and release approval outstanding.** Phase 10.4 documentation [run 117](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47790619261) verified application/documentation baseline `d0379bb5aebf2b2c387e2db01640e1e388deeb7d`: seven jobs, 116 passing Node results, zero npm audit findings, three browser engines and synthetic restore. Main was `8e04719b17662f2021fb12f45528da3f0811aa50`; baseline was 77 commits ahead, none behind. Draft PR #1 is not the feature candidate. This review is documentation-only; rerun CI on the resulting commit before approving it.
+
+- [x] Review reachable commit listing (91 baseline commits) and available non-vendored added-line patches for credential-bearing database URLs, private keys and selected common token formats; review historical configuration snapshots. Historical sensitive configuration exposure confirmed. No sensitive values or direct historical file references are reproduced here.
+- [ ] Owner revokes/rotates exposed credentials and invalidates affected sessions; record confirmation privately. Do not attempt authentication with old credentials. Inspect provider access/audit records and restrict network access. Generate distinct new signing secrets privately, never in tracked files or logs.
+- [ ] Complete an independent redacted full-ref Git secret scan, including omitted/truncated historical patches, binary/archived content as applicable and any additional refs. Connector scans are targeted, not exhaustive. Git clone unavailable in this review; secret scanning and Dependabot alert APIs inaccessible. History rewrite, force push and provider changes are not authorized.
+- [ ] Confirm main protection in GitHub settings; branch listing reports protected=false and rulesets empty; detailed protection API forbidden. Configure required review/checks, prohibit force push/deletion, and verify policy before merge.
+- [ ] Confirm repository and asset licensing. GitHub reports no repository license, although package metadata declares ISC. Lockfile lists 108 dependency entries with MIT, MIT-0, Apache-2.0, BSD-2-Clause, BSD-3-Clause or ISC metadata; verify notices/obligations. Third-party image provenance and logo permission not established; replace or document rights for assets, including remote wallpaper reference. No license granted or assets altered by this review.
+- [ ] Final independent security review and actual candidate PR mergeability; review owner business rules and approval. Keep production gates outstanding.
+
+No merge, release, deployment, history rewrite or Phase 11.2 work authorized or performed.
