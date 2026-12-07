@@ -110,8 +110,11 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - name: Generate non-force dependency update candidate
-        run: npm audit fix --package-lock-only --ignore-scripts --no-fund
+      - name: Generate development dependency candidate using Node watch mode
+        run: |
+          npm pkg set 'scripts.dev=node --watch src/index.js'
+          npm uninstall --save-dev nodemon --package-lock-only --ignore-scripts
+          npm audit fix --package-lock-only --ignore-scripts --no-fund
         continue-on-error: true
       - name: Review generated changes
         run: git diff --stat -- package.json package-lock.json
