@@ -1,0 +1,131 @@
+name: Library smoke tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/library_ci?replicaSet=rs0
+      ACCESS_TOKEN_SECRET: ci-only-access-secret-not-for-production
+      REFRESH_TOKEN_SECRET: ci-only-refresh-secret-not-for-production
+      ACCESS_TOKEN_EXPIRY: 15m
+      REFRESH_TOKEN_EXPIRY: 7d
+      PORT: 8000
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start isolated MongoDB replica set
+        run: |
+          docker run -d --name library-mongo -p 127.0.0.1:27017:27017 mongo:7 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 60); do
+            if docker exec library-mongo mongosh --quiet --eval 'db.adminCommand({ping:1}).ok' >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec library-mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"127.0.0.1:27017"}]})'
+          for i in $(seq 1 60); do
+            if docker exec library-mongo mongosh --quiet --eval 'if(!db.hello().isWritablePrimary) quit(1)' >/dev/null 2>&1; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: find src public tests -name '*.js' -o -name '*.mjs' | xargs -r -n1 node --check
+      - run: npm test
+      - run: node --test tests/smoke.test.mjs
+      - run: node --test tests/deployment.test.mjs
+      - name: Rehearse backup and restore with synthetic data
+        run: |
+          docker exec library-mongo mongosh --quiet library_backup_ci --eval 'db.books.insertOne({isbn:"fixture",totalCopies:2,availableCopies:1}); db.books.createIndex({isbn:1},{unique:true}); db.loans.insertOne({isbn:"fixture",status:"issued"})'
+          docker exec library-mongo mongodump --db library_backup_ci --archive=/tmp/library-fixture.archive
+          docker exec library-mongo mongorestore --archive=/tmp/library-fixture.archive --nsFrom='library_backup_ci.*' --nsTo='library_restore_ci.*'
+          docker exec library-mongo mongosh --quiet library_restore_ci --eval 'const b=db.books.findOne({isbn:"fixture"}); if(!b || b.availableCopies!==1 || db.loans.countDocuments({isbn:"fixture",status:"issued"})!==1 || !db.books.getIndexes().some(i=>i.unique && i.key.isbn===1)) quit(1); print("Synthetic backup/restore verified")'
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - if: always()
+        run: npm audit --audit-level=high
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/library_ci?replicaSet=rs0
+      ACCESS_TOKEN_SECRET: ci-only-browser-access-secret
+      REFRESH_TOKEN_SECRET: ci-only-browser-refresh-secret
+      ACCESS_TOKEN_EXPIRY: 15m
+      REFRESH_TOKEN_EXPIRY: 7d
+      PORT: 8000
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start isolated MongoDB replica set
+        run: |
+          docker run -d --name library-mongo -p 127.0.0.1:27017:27017 mongo:7 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 60); do
+            if docker exec library-mongo mongosh --quiet --eval 'db.adminCommand({ping:1}).ok' >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec library-mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"127.0.0.1:27017"}]})'
+          for i in $(seq 1 60); do
+            if docker exec library-mongo mongosh --quiet --eval 'if(!db.hello().isWritablePrimary) quit(1)' >/dev/null 2>&1; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node --test tests/browser.test.mjs
+        env:
+          BROWSER_ENGINE: ${{ matrix.engine }}
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/library_ci?replicaSet=rs0
+      ACCESS_TOKEN_SECRET: ci-only-performance-access-secret
+      REFRESH_TOKEN_SECRET: ci-only-performance-refresh-secret
+      ACCESS_TOKEN_EXPIRY: 15m
+      REFRESH_TOKEN_EXPIRY: 7d
+      PORT: 8000
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start isolated MongoDB replica set
+        run: |
+          docker run -d --name library-mongo -p 127.0.0.1:27017:27017 mongo:7 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 60); do
+            if docker exec library-mongo mongosh --quiet --eval 'db.adminCommand({ping:1}).ok' >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec library-mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"127.0.0.1:27017"}]})'
+          for i in $(seq 1 60); do
+            if docker exec library-mongo mongosh --quiet --eval 'if(!db.hello().isWritablePrimary) quit(1)' >/dev/null 2>&1; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/performance.test.mjs

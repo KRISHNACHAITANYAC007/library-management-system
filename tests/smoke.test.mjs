@@ -1,0 +1,446 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { readdir, readFile } from 'node:fs/promises';
+import { basename } from 'node:path';
+import mongoose from 'mongoose';
+import { User } from '../src/models/user.model.js';
+
+test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout: 90000}, async t => {
+  assert.match(process.env.MONGODB_URI || '', /^mongodb:\/\/127\.0\.0\.1:27017\/library_ci\?replicaSet=rs0$/);
+  const server = spawn(process.execPath, ['src/index.js'], {stdio: 'inherit'});
+  t.after(async () => { server.kill(); await mongoose.disconnect(); });
+  const base = 'http://127.0.0.1:' + (process.env.PORT || 8000);
+  let ready = false;
+  for (let i=0;i<60;i++) {
+    try { if ((await fetch(base)).ok) { ready=true; break; } } catch {}
+    await new Promise(r=>setTimeout(r,500));
+  }
+  assert.ok(ready, 'Server failed to start');
+  await mongoose.connect(process.env.MONGODB_URI);
+  await mongoose.connection.db.admin().ping();
+  const files = (await readdir('public/pages',{recursive:true})).filter(p=>p.endsWith('.html'));
+  assert.equal(files.length,29);
+  const missing = new Set();
+  for (const file of files) {
+    const url = base+'/'+basename(file);
+    const response = await fetch(url);
+    assert.equal(response.status,200,file);
+    assert.match(response.headers.get('content-type'),/text\/html/);
+    const html = await readFile('public/pages/'+file,'utf8');
+    for (const match of html.matchAll(/(?:href|src)=["']([^"']+)["']/gi)) {
+      const target = match[1].trim();
+      if (!/\.(html|css|js|png|jpe?g)(?:\?|$)/i.test(target) || /^(https?:|\/\/)/.test(target) || target.includes('${')) continue;
+      const result = await fetch(new URL(target,url));
+      if (!result.ok) missing.add(target);
+    }
+  }
+  // Known pre-existing missing pages are reported, not silently treated as fixed.
+  const known = new Set();
+  console.log('Broken navigation:', [...missing]);
+  assert.deepEqual([...missing].filter(x=>!known.has(x)),[]);
+  for (const p of ['/assets/css/style.css','/assets/js/script.js','/assets/images/default-book-cover.png','/image%20copy%2016.png']) assert.equal((await fetch(base+p)).status,200,p);
+  const call = async (path,method='GET',body,token,status=200) => {
+    const r=await fetch(base+'/api'+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
+    const raw=await r.text();
+    assert.equal(r.status,status,path+': '+raw);
+    return raw.startsWith('{')?JSON.parse(raw).data:null;
+  };
+  const suffix=Date.now();
+  const password='TestPassword123!';
+  const student={fullName:'CI Student',username:'student'+suffix,email:'student'+suffix+'@example.test',password};
+  await call('/users/register','POST',student,null,201);
+  const session=await call('/users/login','POST',{email:student.email,password});
+  assert.ok(session.accessToken);
+  await call('/books/get-all-books','GET',null,null,401);
+  const book={title:'CI Book',author:'CI Author',isbn_no:String(suffix),branch:'CSE',publish_year:2026,totalCopies:2};
+  await call('/books/add-book','POST',book,session.accessToken,403);
+  const librarian=await User.create({fullName:'CI Librarian',username:'lib'+suffix,email:'lib'+suffix+'@example.test',password,role:'librarian'});
+  const lib=await call('/users/login','POST',{email:librarian.email,password});
+  const added=await call('/books/add-book','POST',book,lib.accessToken,201);
+  assert.equal(added.availableCopies,2);
+  const books=await call('/books/get-all-books','GET',null,session.accessToken);
+  assert.ok(books.some(b=>b._id===added._id));
+  const updated=await call('/books/update-book/'+added._id,'PATCH',{title:'Updated CI Book'},lib.accessToken);
+  assert.equal(updated.title,'Updated CI Book');
+  await call('/users/register','POST',student,null,409);
+  await call('/users/login','POST',{email:student.email,password:'wrong'},null,401);
+  await call('/users/all-users','GET',null,session.accessToken,403);
+  await call('/request/all','GET',null,session.accessToken,403);
+  await call('/books/update-book/not-an-id','PATCH',{title:'Invalid'},lib.accessToken,400);
+  await call('/books/add-book','POST',book,lib.accessToken,409);
+  const issue=await call('/request/create','POST',{bookId:added._id,type:'issue'},session.accessToken);
+  await call('/request/create','POST',{bookId:added._id,type:'issue'},session.accessToken,409);
+  await call('/request/cancel/'+issue._id,'DELETE',null,lib.accessToken,403);
+  await call('/request/handle','PATCH',{reqId:issue._id,status:'approved'},session.accessToken,403);
+  await call('/request/handle','PATCH',{reqId:issue._id,status:'invalid'},lib.accessToken,400);
+  assert.ok((await call('/request/my','GET',null,session.accessToken)).some(r=>r._id===issue._id));
+  await call('/request/handle','PATCH',{reqId:issue._id,status:'approved'},lib.accessToken);
+  assert.equal((await call('/books/get-all-books','GET',null,session.accessToken)).find(b=>b._id===added._id).availableCopies,1);
+  assert.equal((await call('/borrow/my-issued','GET',null,session.accessToken)).length,1);
+  await call('/books/remove-book/'+book.isbn_no,'DELETE',null,lib.accessToken,409);
+  const ret=await call('/request/create','POST',{bookId:added._id,type:'return'},session.accessToken);
+  await call('/request/handle','PATCH',{reqId:ret._id,status:'approved'},lib.accessToken);
+  assert.equal((await call('/books/get-all-books','GET',null,session.accessToken)).find(b=>b._id===added._id).availableCopies,2);
+  assert.equal((await call('/borrow/my-issued','GET',null,session.accessToken)).length,0);
+  const cancel=await call('/request/create','POST',{bookId:added._id,type:'issue'},session.accessToken);
+  await call('/request/cancel/'+cancel._id,'DELETE',null,session.accessToken);
+  const reject=await call('/request/create','POST',{bookId:added._id,type:'issue'},session.accessToken);
+  await call('/request/handle','PATCH',{reqId:reject._id,status:'rejected'},lib.accessToken);
+  assert.equal((await call('/request/my','GET',null,session.accessToken)).length,0);
+  const notifications=await call('/notification/loadNotifications','GET',null,session.accessToken);
+  assert.equal(notifications.length,3);
+  assert.ok(notifications.some(n=>n.message.includes('rejected')));
+  console.log('Extended circulation and authorization checks passed');
+  await t.test('nonexistent book requests are rejected', async () => {
+    await call('/request/create','POST',{bookId:new mongoose.Types.ObjectId().toString(),type:'issue'},session.accessToken,404);
+  });
+  await t.test('invalid due date cannot reduce inventory', async () => {
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-invalid'},lib.accessToken,201);
+    const response=await fetch(base+'/api/borrow/issue',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.accessToken},body:JSON.stringify({bookId:b._id,dueDate:'invalid'})});
+    await response.text();
+    const after=(await call('/books/get-all-books','GET',null,session.accessToken)).find(x=>x._id===b._id);
+    assert.equal(after.availableCopies,2);
+  });
+  await t.test('concurrent approvals issue at most one copy per request', async () => {
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-race'},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    const responses=await Promise.all(Array.from({length:8},()=>fetch(base+'/api/request/handle',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+lib.accessToken},body:JSON.stringify({reqId:req._id,status:'approved'})})));
+    await Promise.all(responses.map(r=>r.text()));
+    const after=(await call('/books/get-all-books','GET',null,session.accessToken)).find(x=>x._id===b._id);
+    assert.equal(after.availableCopies,1);
+  });
+  await t.test('catalog quantities must be whole numbers', async () => {
+    const response=await fetch(base+'/api/books/add-book',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+lib.accessToken},body:JSON.stringify({...book,isbn_no:book.isbn_no+'-fraction',totalCopies:1.5})});
+    await response.text();
+    assert.ok([400,422].includes(response.status),'Fractional book quantities must be rejected');
+  });
+  await t.test('catalog inventory cannot exceed total copies', async () => {
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-quantity'},lib.accessToken,201);
+    const response=await fetch(base+'/api/books/update-book/'+b._id,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+lib.accessToken},body:JSON.stringify({availableCopies:3})});
+    await response.text();
+    const after=(await call('/books/get-all-books','GET',null,session.accessToken)).find(x=>x._id===b._id);
+    assert.ok(after.availableCopies<=after.totalCopies);
+  });
+  await t.test('registration rejects malformed email', async () => {
+    const response=await fetch(base+'/api/users/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:'Validation User',username:'emailcheck'+suffix,email:'not-an-email',password})});
+    await response.text();
+    assert.ok([400,422].includes(response.status));
+  });
+  await t.test('registration rejects missing fields', async () => {
+    const response=await fetch(base+'/api/users/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:'Incomplete'})});
+    await response.text();
+    assert.equal(response.status,400);
+  });
+  await t.test('registration rejects an unacceptably short password', async () => {
+    const response=await fetch(base+'/api/users/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:'Validation User',username:'pwcheck'+suffix,email:'pwcheck'+suffix+'@example.test',password:'a'})});
+    await response.text();
+    assert.ok([400,422].includes(response.status));
+  });
+  await t.test('overdue fine is consistent across staff and member views', async () => {
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-fine'},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    await call('/request/handle','PATCH',{reqId:req._id,status:'approved'},lib.accessToken);
+    const { BorrowRecord }=await import('../src/models/borrowRecord.model.js');
+    await BorrowRecord.updateOne({book:b._id,status:'issued'},{$set:{dueDate:new Date(Date.now()-49*3600000)}});
+    const personal=(await call('/borrow/my-overdue','GET',null,session.accessToken)).find(r=>r.book?._id===b._id);
+    const staff=(await call('/books/overdue-books','GET',null,lib.accessToken)).find(r=>r.book?._id===b._id);
+    assert.ok(personal && staff);
+    assert.equal(personal.fine,staff.fine,'Overdue fine must not depend on which view is opened');
+  });
+  await t.test('API validation errors use a JSON response', async () => {
+    const response=await fetch(base+'/api/users/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:'Incomplete'})});
+    assert.equal(response.status,400);
+    assert.match(response.headers.get('content-type')||'',/application\/json/);
+    const result=await response.json();
+    assert.equal(typeof result.message,'string');
+  });
+  await t.test('normal session refresh and logout lifecycle', async () => {
+    const account={fullName:'Session Test',username:'session'+suffix,email:'session'+suffix+'@example.test',password};
+    await call('/users/register','POST',account,null,201);
+    const initial=await call('/users/login','POST',{email:account.email,password});
+    const refreshed=await call('/users/refresh-token','POST',{refreshToken:initial.refreshToken});
+    assert.ok(refreshed.accessToken && refreshed.refreshToken);
+    await call('/books/get-all-books','GET',null,refreshed.accessToken);
+    await call('/users/logout','POST',{},refreshed.accessToken);
+    await call('/users/refresh-token','POST',{refreshToken:refreshed.refreshToken},null,401);
+  });
+  await t.test('global catalog circulation summaries require staff access', async () => {
+    await call('/books/overdue-books','GET',null,session.accessToken,403);
+    await call('/books/due-soon-books','GET',null,session.accessToken,403);
+    await call('/books/overdue-books','GET',null,lib.accessToken);
+    await call('/books/due-soon-books','GET',null,lib.accessToken);
+  });
+  await t.test('authorized direct issue validates due date before changing stock', async () => {
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-staff-date'},lib.accessToken,201);
+    await call('/borrow/issue','POST',{bookId:b._id,dueDate:'invalid'},lib.accessToken,400);
+    const after=(await call('/books/get-all-books','GET',null,lib.accessToken)).find(x=>x._id===b._id);
+    assert.equal(after.availableCopies,2);
+  });
+  await t.test('admin user list and librarian request list omit credentials', async () => {
+    const admin=await User.create({fullName:'CI Admin',username:'admin'+suffix,email:'admin'+suffix+'@example.test',password,role:'admin'});
+    const adminSession=await call('/users/login','POST',{email:admin.email,password});
+    const users=await call('/users/all-users','GET',null,adminSession.accessToken);
+    assert.ok(users.length>0);
+    for(const user of users) {
+      assert.equal(Object.hasOwn(user,'password'),false);
+      assert.equal(Object.hasOwn(user,'refreshToken'),false);
+    }
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-request-projection'},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    const requests=await call('/request/all','GET',null,lib.accessToken);
+    const user=requests.find(r=>r._id===req._id).user;
+    assert.ok(user);
+    assert.equal(Object.hasOwn(user,'password'),false);
+    assert.equal(Object.hasOwn(user,'refreshToken'),false);
+    await call('/request/cancel/'+req._id,'DELETE',null,session.accessToken);
+  });
+  await t.test('session refresh rotates token and logout revokes access', async () => {
+    const account={fullName:'Rotation Test',username:'rotate'+suffix,email:'rotate'+suffix+'@example.test',password};
+    await call('/users/register','POST',account,null,201);
+    const initial=await call('/users/login','POST',{email:account.email,password});
+    const rotated=await call('/users/refresh-token','POST',{refreshToken:initial.refreshToken});
+    assert.notEqual(rotated.refreshToken,initial.refreshToken);
+    await call('/users/refresh-token','POST',{refreshToken:initial.refreshToken},null,401);
+    await call('/books/get-all-books','GET',null,rotated.accessToken);
+    await call('/users/logout','POST',{},rotated.accessToken);
+    await call('/books/get-all-books','GET',null,rotated.accessToken,401);
+    await call('/users/refresh-token','POST',{refreshToken:rotated.refreshToken},null,401);
+  });
+  await t.test('password change revokes previous session', async () => {
+    const account={fullName:'Password Test',username:'change'+suffix,email:'change'+suffix+'@example.test',password};
+    await call('/users/register','POST',account,null,201);
+    const initial=await call('/users/login','POST',{email:account.email,password});
+    const newPassword='UpdatedPassword123!';
+    await call('/users/change-password','PATCH',{oldPassword:password,newPassword},initial.accessToken);
+    await call('/books/get-all-books','GET',null,initial.accessToken,401);
+    await call('/users/refresh-token','POST',{refreshToken:initial.refreshToken},null,401);
+    const next=await call('/users/login','POST',{email:account.email,password:newPassword});
+    assert.ok(next.accessToken);
+    await call('/books/get-all-books','GET',null,next.accessToken);
+  });
+  await t.test('catalog updates reject unsupported fields', async () => {
+    await call('/books/update-book/'+added._id,'PATCH',{createdAt:'2000-01-01'},lib.accessToken,400);
+    await call('/books/update-book/'+added._id,'PATCH',{title:'Allowed catalog title'},lib.accessToken);
+  });
+  await t.test('authentication throttle limits repeated requests and isolates clients', async () => {
+    const {authRateLimit}=await import('../src/middlewares/authRateLimit.middleware.js');
+    const middleware=authRateLimit({limit:2,windowMs:60000});
+    const invoke=ip=>{let error,called=false;const headers={};middleware({ip},{set:(k,v)=>headers[k]=v},e=>{called=true;error=e;});assert.ok(called);return {error,headers};};
+    assert.equal(invoke('test-client-a').error,undefined);
+    assert.equal(invoke('test-client-a').error,undefined);
+    const blocked=invoke('test-client-a');
+    assert.equal(blocked.error.statusCode,429);
+    assert.ok(Number(blocked.headers['Retry-After'])>0);
+    assert.equal(invoke('test-client-b').error,undefined);
+  });
+  await t.test('circulation transaction rolls back when a later operation fails', async () => {
+    const { transaction, issueLoan }=await import('../src/services/circulation.service.js');
+    const { Book }=await import('../src/models/book.model.js');
+    const { BorrowRecord }=await import('../src/models/borrowRecord.model.js');
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-rollback'},lib.accessToken,201);
+    const owner=await User.findOne({email:student.email});
+    await assert.rejects(transaction(async dbSession=>{
+      await issueLoan({bookId:b._id,userId:owner._id,dueDate:new Date(Date.now()+86400000)},dbSession);
+      throw new Error('simulated downstream failure');
+    }),/simulated downstream failure/);
+    assert.equal((await Book.findById(b._id)).availableCopies,2);
+    assert.equal(await BorrowRecord.countDocuments({book:b._id}),0);
+  });
+  await t.test('circulation service preserves one active loan and returns once', async () => {
+    const { transaction, issueLoan, returnLoan }=await import('../src/services/circulation.service.js');
+    const { Book }=await import('../src/models/book.model.js');
+    const { BorrowRecord }=await import('../src/models/borrowRecord.model.js');
+    const owner=await User.findOne({email:student.email});
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-service'},lib.accessToken,201);
+    const issue=()=>transaction(dbSession=>issueLoan({bookId:b._id,userId:owner._id,dueDate:new Date(Date.now()+86400000)},dbSession));
+    const issued=await Promise.allSettled([issue(),issue()]);
+    assert.equal(issued.filter(x=>x.status==='fulfilled').length,1);
+    assert.equal(await BorrowRecord.countDocuments({book:b._id,status:'issued'}),1);
+    assert.equal((await Book.findById(b._id)).availableCopies,1);
+    const record=await BorrowRecord.findOne({book:b._id,status:'issued'});
+    await call('/borrow/return/'+record._id,'PATCH',{},session.accessToken,403);
+    const settle=()=>transaction(dbSession=>returnLoan({_id:record._id},dbSession));
+    const returns=await Promise.allSettled([settle(),settle()]);
+    assert.equal(returns.filter(x=>x.status==='fulfilled').length,1);
+    assert.equal((await Book.findById(b._id)).availableCopies,2);
+    assert.equal((await BorrowRecord.findById(record._id)).status,'returned');
+  });
+  await t.test('quantity changes reconcile inventory and protect active loans', async () => {
+    const { Book }=await import('../src/models/book.model.js');
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-reconcile'},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    await call('/request/handle','PATCH',{reqId:req._id,status:'approved'},lib.accessToken);
+    await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken,409);
+    await call('/books/update-book/'+b._id,'PATCH',{totalCopies:0},lib.accessToken,409);
+    await Book.updateOne({_id:b._id},{$set:{availableCopies:0}});
+    const updated=await call('/books/update-book/'+b._id,'PATCH',{totalCopies:'3'},lib.accessToken);
+    assert.equal(updated.availableCopies,2);
+    const ret=await call('/request/create','POST',{bookId:b._id,type:'return'},session.accessToken);
+    await call('/request/handle','PATCH',{reqId:ret._id,status:'approved'},lib.accessToken);
+    assert.equal((await Book.findById(b._id)).availableCopies,3);
+  });
+  await t.test('archive preserves history and audit flags stock discrepancy', async () => {
+    const { Book }=await import('../src/models/book.model.js');
+    const { BorrowRecord }=await import('../src/models/borrowRecord.model.js');
+    const { auditInventory }=await import('../src/services/inventoryAudit.service.js');
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-archive'},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    await call('/request/handle','PATCH',{reqId:req._id,status:'approved'},lib.accessToken);
+    const ret=await call('/request/create','POST',{bookId:b._id,type:'return'},session.accessToken);
+    await call('/request/handle','PATCH',{reqId:ret._id,status:'approved'},lib.accessToken);
+    await Book.updateOne({_id:b._id},{$set:{availableCopies:0}});
+    const issues=await auditInventory();
+    assert.ok(issues.some(x=>x.kind==='inventory'&&x.book===b._id));
+    assert.equal((await Book.findById(b._id)).availableCopies,0);
+    await call('/books/remove-book/'+b.isbn_no,'DELETE',null,lib.accessToken);
+    assert.ok(!(await call('/books/get-all-books','GET',null,session.accessToken)).some(x=>x._id===b._id));
+    const history=await BorrowRecord.findOne({book:b._id}).populate('book');
+    assert.ok(history.book.archived);
+    assert.equal(history.book.availableCopies,2);
+    await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken,404);
+  });
+  await t.test('failed approval keeps the pending request and leaves stock unchanged', async () => {
+    const { Book }=await import('../src/models/book.model.js');
+    const { Request }=await import('../src/models/request.model.js');
+    const { Notification }=await import('../src/models/notification.model.js');
+    const { BorrowRecord }=await import('../src/models/borrowRecord.model.js');
+    const owner=await User.findOne({email:student.email});
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-no-stock',totalCopies:0},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    const count=await Notification.countDocuments({user:owner._id});
+    await call('/request/handle','PATCH',{reqId:req._id,status:'approved'},lib.accessToken,400);
+    assert.equal((await Request.findById(req._id)).status,'pending');
+    assert.equal((await Book.findById(b._id)).availableCopies,0);
+    assert.equal(await BorrowRecord.countDocuments({book:b._id}),0);
+    assert.equal(await Notification.countDocuments({user:owner._id}),count);
+    await call('/request/cancel/'+req._id,'DELETE',null,session.accessToken);
+  });
+  await t.test('database enforces a unique pending request and protects pending references', async () => {
+    const { Request }=await import('../src/models/request.model.js');
+    const owner=await User.findOne({email:student.email});
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-pending-index'},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    await assert.rejects(Request.create({user:owner._id,book:b._id,type:'issue',status:'pending'}),e=>e.code===11000);
+    assert.equal(await Request.countDocuments({user:owner._id,book:b._id,status:'pending'}),1);
+    await call('/books/remove-book/'+b.isbn_no,'DELETE',null,lib.accessToken,409);
+    await call('/request/cancel/'+req._id,'DELETE',null,session.accessToken);
+    await call('/books/remove-book/'+b.isbn_no,'DELETE',null,lib.accessToken);
+  });
+  await t.test('admin removal protects circulation history but permits unused account removal', async () => {
+    const { Notification }=await import('../src/models/notification.model.js');
+    const admin=await User.create({fullName:'Removal Admin',username:'removeadmin'+suffix,email:'removeadmin'+suffix+'@example.test',password,role:'admin'});
+    const adminSession=await call('/users/login','POST',{email:admin.email,password});
+    const owner=await User.findOne({email:student.email});
+    await call('/users/remove/'+owner._id,'DELETE',null,adminSession.accessToken,409);
+    assert.ok(await User.exists({_id:owner._id}));
+    const unused=await User.create({fullName:'Unused Account',username:'unused'+suffix,email:'unused'+suffix+'@example.test',password,role:'student'});
+    await Notification.create({user:unused._id,message:'Test notification'});
+    await call('/users/remove/'+unused._id,'DELETE',null,adminSession.accessToken);
+    assert.equal(await User.exists({_id:unused._id}),null);
+    assert.equal(await Notification.countDocuments({user:unused._id}),0);
+  });
+  await t.test('fine policy boundaries and returned history', async () => {
+    const {calculateFine,withLiveFines,dueSoonRange,DAY_MS}=await import('../src/services/fine.service.js');
+    const due=new Date('2026-01-01T00:00:00Z');
+    for(const [offset,expected] of [[-1,0],[0,0],[1,10],[DAY_MS,10],[DAY_MS+1,20],[2*DAY_MS,20]]) {
+      assert.equal(calculateFine(due,new Date(+due+offset)),expected);
+    }
+    const record={status:'returned',dueDate:due,fine:3};
+    assert.equal(withLiveFines([{toJSON:()=>({...record})}],new Date(+due+DAY_MS))[0].fine,3);
+    assert.equal(+dueSoonRange(due).$lte,+due+3*DAY_MS);
+  });
+  await t.test('all overdue views agree without modifying stored fine; return settles amount', async () => {
+    const {BorrowRecord}=await import('../src/models/borrowRecord.model.js');
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-live-fine'},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    await call('/request/handle','PATCH',{reqId:req._id,status:'approved'},lib.accessToken);
+    const record=await BorrowRecord.findOne({book:b._id,status:'issued'});
+    await BorrowRecord.updateOne({_id:record._id},{$set:{dueDate:new Date(Date.now()-49*3600000),fine:0}});
+    for(const [path,token] of [['/borrow/my-overdue',session.accessToken],['/borrow/overdue',lib.accessToken],['/books/overdue-books',lib.accessToken],['/borrow/my-records',session.accessToken],['/borrow/all-records',lib.accessToken]]) {
+      const rows=await call(path,'GET',null,token);
+      assert.equal(rows.find(x=>x._id===String(record._id)).fine,30,path);
+    }
+    assert.equal((await BorrowRecord.findById(record._id)).fine,0);
+    const ret=await call('/request/create','POST',{bookId:b._id,type:'return'},session.accessToken);
+    await call('/request/handle','PATCH',{reqId:ret._id,status:'approved'},lib.accessToken);
+    const settled=await BorrowRecord.findById(record._id);
+    assert.equal(settled.status,'returned');
+    assert.equal(settled.fine,30);
+  });
+  await t.test('API failures have a stable JSON contract', async () => {
+    const check=async(path,options,status)=>{
+      const response=await fetch(base+'/api'+path,options);
+      assert.equal(response.status,status);
+      assert.match(response.headers.get('content-type')||'',/application\/json/);
+      const body=await response.json();
+      assert.equal(body.statusCode,status);
+      assert.equal(body.success,false);
+      assert.equal(body.data,null);
+      assert.equal(typeof body.message,'string');
+      assert.ok(Array.isArray(body.errors));
+      assert.equal(Object.hasOwn(body,'stack'),false);
+    };
+    await check('/missing-endpoint',{},404);
+    await check('/users/register',{method:'POST',headers:{'Content-Type':'application/json'},body:'{'},400);
+    await check('/books/get-all-books',{},401);
+    await check('/users/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:'x'.repeat(17000)})},413);
+    await check('/request/cancel/invalid-id',{method:'DELETE',headers:{Authorization:'Bearer '+session.accessToken}},400);
+  });
+  await t.test('catalog metadata rejects invalid types and ranges', async () => {
+    for(const [i,invalid] of [{title:17},{author:' '},{branch:'invalid'},{publish_year:0},{edition:1.5},{totalCopies:true},{totalCopies:'2e1'}].entries()) {
+      await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-metadata-'+i,...invalid},lib.accessToken,400);
+    }
+    await call('/books/update-book/'+added._id,'PATCH',{},lib.accessToken,400);
+    await call('/books/update-book/'+added._id,'PATCH',{title:42},lib.accessToken,400);
+    const updated=await call('/books/update-book/'+added._id,'PATCH',{edition:'2',publish_year:'2025',totalCopies:'3'},lib.accessToken);
+    assert.equal(updated.edition,2);
+    assert.equal(updated.publish_year,2025);
+    assert.equal(updated.availableCopies,3);
+  });
+  await t.test('account identifiers normalize and reject oversized names', async () => {
+    const account={fullName:'  Normalized User  ',username:'Normalize'+suffix,email:'Normalize'+suffix+'@example.test',password};
+    const registered=await call('/users/register','POST',account,null,201);
+    assert.equal(registered.fullName,'Normalized User');
+    assert.equal(registered.username,account.username.toLowerCase());
+    await call('/users/register','POST',{...account,username:'another'+suffix,email:account.email.toLowerCase()},null,409);
+    await call('/users/register','POST',{...account,fullName:'x'.repeat(121),username:'long'+suffix,email:'long'+suffix+'@example.test'},null,400);
+    const logged=await call('/users/login','POST',{email:' '+account.email.toUpperCase()+' ',password});
+    assert.ok(logged.accessToken);
+  });
+  await t.test('health probes, headers and browser-origin policy',async()=>{
+    for(const path of ['/health/live','/health/ready']){
+      const response=await fetch(base+path);
+      assert.equal(response.status,200);
+      assert.equal(response.headers.get('x-content-type-options'),'nosniff');
+      assert.equal(response.headers.get('x-frame-options'),'DENY');
+      assert.equal(response.headers.get('x-powered-by'),null);
+    }
+    const denied=await fetch(base+'/api/users/logout',{method:'POST',headers:{Authorization:'Bearer '+session.accessToken,Origin:'https://untrusted.example'}});
+    assert.equal(denied.status,403);
+    const current=await fetch(base+'/api/users/me',{headers:{Authorization:'Bearer '+session.accessToken}});
+    assert.equal(current.status,200);
+    assert.equal(current.headers.get('cache-control'),'no-store');
+    const user=(await current.json()).data;
+    for(const key of ['password','refreshToken','sessionId'])assert.equal(Object.hasOwn(user,key),false);
+    const cross=await fetch(base+'/api/request/create',{method:'POST',headers:{Authorization:'Bearer '+session.accessToken,'Sec-Fetch-Site':'cross-site','Content-Type':'application/json'},body:JSON.stringify({bookId:added._id,type:'issue'})});
+    assert.equal(cross.status,403);
+  });
+  // Security expectations: ordinary members must not read other users' records.
+  await t.test('member cannot access global borrowing records', async () => {
+    await call('/borrow/all-records','GET',null,session.accessToken,403);
+  });
+  await t.test('member cannot bypass librarian approval', async () => {
+    await call('/borrow/issue','POST',{bookId:added._id,dueDate:new Date(Date.now()+86400000).toISOString()},session.accessToken,403);
+  });
+  await t.test('librarian records do not disclose credentials', async () => {
+    const records=await call('/borrow/all-records','GET',null,lib.accessToken);
+    for(const record of records) {
+      assert.ok(record.user);
+      assert.equal('password' in record.user,false);
+      assert.equal('refreshToken' in record.user,false);
+    }
+  });
+  await call('/books/remove-book/'+book.isbn_no,'DELETE',null,lib.accessToken);
+  await call('/users/logout','POST',{},session.accessToken);
+});

@@ -4,32 +4,59 @@ import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js"
 import jwt from "jsonwebtoken"
 import mongoose from "mongoose";
+import { randomUUID } from "node:crypto";
+import { cookieOptions } from "../config/runtime.js";
+import { objectBody, textField } from "../utils/validation.js";
+import { transaction, lockUser } from "../services/circulation.service.js";
+import { BorrowRecord } from "../models/borrowRecord.model.js";
+import { Request } from "../models/request.model.js";
+import { Notification } from "../models/notification.model.js";
 
-const generateAccessAndRefreshToken = async(userId) =>{
-    try{
-        const user = await User.findById(userId)
-        const accessToken = user.generateAccessToken()
-        const refreshToken = user.generateRefreshToken()
-
-        user.refreshToken = refreshToken
-        await user.save({ validateBeforeSave : false })
-
-        return {accessToken,refreshToken}
-    }catch(error){
-        throw new ApiError(500,"Something went wrong while generating access and refresh Token")
+const nonemptyString = value => typeof value === "string" && value.trim().length > 0;
+const validateEmail = email => {
+    if (!nonemptyString(email) || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        throw new ApiError(400, "A valid email address is required");
     }
-}
+};
+const validatePassword = password => {
+    if (typeof password !== "string" || password.length < 8 || Buffer.byteLength(password, "utf8") > 72 || !password.trim()) {
+        throw new ApiError(400, "Password must contain at least 8 characters and at most 72 UTF-8 bytes");
+    }
+};
+
+const generateAccessAndRefreshToken = async (userId, previousRefreshToken = null) => {
+    const user = await User.findById(userId);
+    if (!user) throw new ApiError(401, "Invalid session");
+    if (previousRefreshToken === null) {
+        user.sessionId = randomUUID();
+    } else if (!user.sessionId || user.refreshToken !== previousRefreshToken) {
+        throw new ApiError(401, "Refresh token is expired or used");
+    }
+    const accessToken = user.generateAccessToken();
+    const refreshToken = user.generateRefreshToken();
+    const filter = previousRefreshToken === null
+        ? { _id: userId }
+        : { _id: userId, sessionId: user.sessionId, refreshToken: previousRefreshToken };
+    const result = await User.updateOne(filter, { $set: { sessionId: user.sessionId, refreshToken } });
+    if (result.matchedCount !== 1) throw new ApiError(401, "Invalid session");
+    return { accessToken, refreshToken };
+};
 
 const registerUser = asyncHandler(async(req ,res) =>{
 
-    const {fullName, email, username, password } = req.body
+    let {fullName, email, username, password } = objectBody(req.body)
 
     if(
-        [fullName, email, username, password].some((field) => !field || field?.trim() === "")
+        [fullName, email, username, password].some(field => !nonemptyString(field))
     ){
         throw new ApiError(400, "All fields are required")
     }
 
+    validateEmail(email);
+    validatePassword(password);
+    fullName = textField(fullName, "Full name", 120);
+    username = textField(username, "Username", 80).toLowerCase();
+    email = email.trim().toLowerCase();
     const existedUser = await User.findOne({
         $or: [{ username }, { email }]
     })
@@ -54,20 +81,20 @@ const registerUser = asyncHandler(async(req ,res) =>{
     }
 
     return res.status(201).json(
-        new ApiResponse(200, createdUser, "User registered successfully")
+        new ApiResponse(201, createdUser, "User registered successfully")
     )
 })
 
 const loginUser = asyncHandler(
     async(req, res) =>{
 
-        const {email, password} = req.body
+        const {email, password} = objectBody(req.body)
 
-        if(!password || !email) {
+        if(!nonemptyString(password) || !nonemptyString(email)) {
             throw new ApiError(400, "email and password are required")
         }
 
-        const user = await User.findOne( {email} )
+        const user = await User.findOne({ email: email.trim().toLowerCase() })
 
         if(!user){
             throw new ApiError(404, "User does not Exist")
@@ -83,11 +110,7 @@ const loginUser = asyncHandler(
 
         const loggedInUser = await User.findById(user._id).select("-password -refreshToken")
 
-        const options = {
-            httpOnly: true,
-            sameSite: "None",
-            secure: true
-        }
+        const options = cookieOptions()
 
         return res.status(200)
         .cookie("accessToken", accessToken, options)
@@ -107,11 +130,12 @@ const loginUser = asyncHandler(
 
 const logoutUser = asyncHandler(
     async(req , res) =>{
-        await User.findByIdAndUpdate(
-            req.user._id,
+        await User.findOneAndUpdate(
+            { _id: req.user._id, sessionId: req.user.sessionId },
             {
                 $unset:{
-                    refreshToken: 1
+                    refreshToken: 1,
+                    sessionId: 1
                 }
             },
             {
@@ -119,11 +143,7 @@ const logoutUser = asyncHandler(
             }
         )
 
-        const options = {
-            httpOnly: true,
-            sameSite: "None",
-            secure: true
-        }
+        const options = cookieOptions()
 
         return res.status(200)
         .clearCookie("accessToken", options)
@@ -136,7 +156,7 @@ const logoutUser = asyncHandler(
 
 const refreshToken = asyncHandler(
     async(req, res) =>{
-        const incomingRefreshToken = req.cookies.refreshToken || req.body.refreshToken
+        const incomingRefreshToken = req.cookies?.refreshToken || req.body?.refreshToken
 
         if(!incomingRefreshToken){
             throw new ApiError(401,"Unauthorized request")
@@ -154,17 +174,13 @@ const refreshToken = asyncHandler(
                 throw new ApiError(401,"Invalid refresh token")
             }
 
-            if(incomingRefreshToken !== user?.refreshToken){
+            if(incomingRefreshToken !== user?.refreshToken || !user.sessionId || decodedToken.sid !== user.sessionId){
                 throw new ApiError(401, "Refresh token is expired or used")
             }
 
-            const options = {
-                httpOnly: true,
-                sameSite: "None",
-                secure: true
-            }
+            const options = cookieOptions()
 
-            const { accessToken, refreshToken: newRefreshToken } = await generateAccessAndRefreshToken(user._id)
+            const { accessToken, refreshToken: newRefreshToken } = await generateAccessAndRefreshToken(user._id, incomingRefreshToken)
 
             return res.status(200)
             .cookie("accessToken", accessToken, options)
@@ -185,7 +201,9 @@ const refreshToken = asyncHandler(
 
 const changeCurrentPassword = asyncHandler(
     async(req,res) =>{
-        const {oldPassword, newPassword} = req.body
+        const {oldPassword, newPassword} = objectBody(req.body)
+        if (!nonemptyString(oldPassword)) throw new ApiError(400, "Old password is required");
+        validatePassword(newPassword);
 
         const user = await User.findById(req.user?._id)
 
@@ -196,6 +214,8 @@ const changeCurrentPassword = asyncHandler(
         }
 
         user.password = newPassword
+        user.sessionId = undefined;
+        user.refreshToken = undefined;
         await user.save({validateBeforeSave: false})
 
         return res.status(200)
@@ -206,7 +226,7 @@ const changeCurrentPassword = asyncHandler(
 
 const getAllUsers = asyncHandler(
     async(req,res) =>{
-        const users = await User.find()
+        const users = await User.find().select("-password -refreshToken")
 
         if(!users){
             throw new ApiError(404, " Users are not fetched ")
@@ -224,26 +244,36 @@ const getAllUsers = asyncHandler(
 
 
 
-const removeUser = asyncHandler(async(req, res) => {
+const removeUser = asyncHandler(async (req, res) => {
     const { id } = req.params;
-    if (!id) throw new ApiError(400, "User ID is required");
-
-    const user = await User.findByIdAndDelete(id);
-    if (!user) throw new ApiError(404, "User not found");
-
+    if (!mongoose.isObjectIdOrHexString(id)) throw new ApiError(400, "Invalid user ID");
+    await transaction(async session => {
+        await lockUser(id, session);
+        if (await BorrowRecord.exists({ user: id }).session(session) ||
+            await Request.exists({ user: id }).session(session)) {
+            throw new ApiError(409, "User has circulation history or pending requests");
+        }
+        await Notification.deleteMany({ user: id }, { session });
+        await User.deleteOne({ _id: id }, { session });
+    });
     return res.status(200).json(new ApiResponse(200, {}, "User removed successfully"));
 });
 
 const addUser = asyncHandler(async(req, res) => {
-    const {fullName, email, username, password, role } = req.body;
+    let {fullName, email, username, password, role } = objectBody(req.body);
     
     
     const userRole = role || "student";
-    const userHandle = username || email.split("@")[0] + Math.floor(Math.random() * 1000);
-
-    if([fullName, email, password].some((field) => !field || field?.trim() === "")) {
+    if ([fullName, email, password].some(field => !nonemptyString(field))) {
         throw new ApiError(400, "FullName, Email, and Password are required");
     }
+    validateEmail(email);
+    validatePassword(password);
+    if (username !== undefined && !nonemptyString(username)) throw new ApiError(400, "Invalid username");
+    if (!["student", "faculty", "librarian", "admin"].includes(userRole)) throw new ApiError(400, "Invalid role");
+    fullName = textField(fullName, "Full name", 120);
+    email = email.trim().toLowerCase();
+    const userHandle = textField(username || email.split("@")[0].slice(0, 70) + Math.floor(Math.random() * 1000), "Username", 80).toLowerCase();
 
     const existedUser = await User.findOne({ $or: [{ username: userHandle }, { email }] });
     if(existedUser) throw new ApiError(409, "User with this email or username already exists");
@@ -258,7 +288,7 @@ const addUser = asyncHandler(async(req, res) => {
 
     const createdUser = await User.findById(user._id).select("-password -refreshToken");
 
-    return res.status(201).json(new ApiResponse(200, createdUser, "User added successfully"));
+    return res.status(201).json(new ApiResponse(201, createdUser, "User added successfully"));
 });
 
 export {

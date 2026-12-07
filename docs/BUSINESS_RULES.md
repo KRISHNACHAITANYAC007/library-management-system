@@ -1,0 +1,13 @@
+# Library business rules
+
+- Standard approved loan: 10 elapsed 24-hour days.
+- Overdue: an issued loan whose due timestamp is earlier than now.
+- Fine: INR 10 per started 24-hour period after the due timestamp, including partial days. No fine at or before the due timestamp. This follows the former return policy, replacing conflicting staff/member rates. API views compute live fines without database writes; returns settle the fine atomically. Previously returned records retain historical amounts.
+- Due soon: issued loans due from now through the next 72 hours, inclusive.
+- Stock: nonnegative integer copies, reconciled against active loans in a transaction.
+- Existing roles and approval rules remain in effect.
+- No payment processing or fine-based borrowing bans are introduced; the fines UI displays accrued and recorded fines without payment functionality.
+- API errors have statusCode, success, data, message and errors; internal error details are not sent to clients.
+
+- Processed requests are removed from the pending queue; notifications communicate decisions. Persistent request decision history is not implemented.
+- Direct issue/return is librarian-only and scoped to the librarian's own account.

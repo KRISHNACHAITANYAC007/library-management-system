@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Transaction | LMS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <img src="nit-kkr-logo.jpeg" alt="logo" loading="lazy">
+        <img src="image copy 15.png" alt="logo1" >
+        
+
+    </header>
+
+    <nav class="navbar">
+        <div class="user_details">
+        <span><strong>Librarian Name:</strong>krishna</span>
+        <span><strong>Librarian ID:</strong>123456</span>
+    </div>
+        <div class="logout">
+            <a href="login.html">Logout</a>
+        </div>
+    </nav>
+
+    <main class="stu_fac_dashboard">
+        <section class="welcome">
+        <h2>Verify Transactions ✔</h2>
+        <p>Approve or reject book issue and return requests</p>
+    </section>
+
+    
+    <div class="search-container">
+        <form class="search-bar">
+            <select class="branch-select">
+                <option>All Transactions</option>
+                <option>Issue Requests</option>
+                <option>Return Requests</option>
+            </select>
+
+            <input
+                type="text"
+                class="search-input"
+                placeholder="Search by student name or book ID"
+            >
+
+            <button type="submit" class="search-btn">🔍</button>
+        </form>
+    </div>
+
+    
+    <section class="table_of_books">
+        <table class="booktable">
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Student Name</th>
+                    <th>User ID</th>
+                    <th>Book Title</th>
+                    <th>Transaction Type</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="transactions"><tr><td colspan="8">Loading requests…</td></tr></tbody>
+        </table>
+    </section>
+
+
+
+<section class="alerts">
+        <h3>📢 Notifications</h3>
+        <ul id="transactionSummary"><li>Loading requests…</li></ul>
+    </section>
+
+
+    </main>
+
+
+
+
+
+    <footer class="library-footer">
+  <div class="footer-container">
+    <div class="footer-section">
+      <h3>Library Management System</h3>
+      <p>Your digital gateway to knowledge, books, and learning.</p>
+    </div>
+
+    <div class="footer-section">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about_us.html">About Us </a></li>
+        <li><a href="contact-us.html">Contact Us</a></li>
+        <li><a href="help.html">Help</a></li>
+        
+      </ul>
+    </div>
+
+    <div class="footer-section">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Help</a></li>
+        <li><a href="#">Rules</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-section">
+      <h4>Contact</h4>
+      <p>Email: library@lms.com</p>
+      <p>Phone: +91 98765 43210</p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© 2026 Library Management System | All Rights Reserved</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+let pending = [];
+function renderTransactions() {
+    const table=document.getElementById("transactions");
+    const filter=document.querySelector(".branch-select").selectedIndex;
+    const query=document.querySelector(".search-input").value.trim().toLowerCase();
+    table.replaceChildren();
+    const rows=pending.filter(r=>(filter===0 || r.type===(filter===1?"issue":"return")) &&
+        [r.user?.fullName,r.book?.title,r.book?._id].some(x=>String(x??"").toLowerCase().includes(query)));
+    for(const r of rows) {
+        const row=table.insertRow();
+        for(const value of [r._id,r.user?.fullName,r.user?._id,r.book?.title,r.type,new Date(r.createdAt).toLocaleDateString("en-IN"),r.status]) row.insertCell().textContent=value??"—";
+        const actions=row.insertCell();
+        for(const status of ["approved","rejected"]) {
+            const button=document.createElement("button");button.className="button";button.textContent=status==="approved"?"Approve":"Reject";
+            button.addEventListener("click",async()=>{button.disabled=true;try{await RequestService.handleRequest({reqId:r._id,status});await loadTransactions();}catch(error){showPageError(error.message);button.disabled=false;}});
+            actions.append(button);
+        }
+    }
+    if(!rows.length)table.innerHTML='<tr><td colspan="8">No matching requests</td></tr>';
+}
+async function loadTransactions(){
+    try{const {data}=await RequestService.getAllRequests();pending=data.filter(r=>r.status==="pending");document.getElementById("transactionSummary").textContent=pending.length+" pending requests";renderTransactions();}catch(error){showPageError(error.message);}
+}
+document.querySelector(".search-bar").addEventListener("submit",e=>{e.preventDefault();renderTransactions();});
+document.querySelector(".branch-select").addEventListener("change",renderTransactions);
+loadTransactions();
+</script>
+</body>
+</html>

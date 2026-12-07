@@ -4,115 +4,54 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { Book } from "../models/book.model.js";
 import { BorrowRecord } from "../models/borrowRecord.model.js";
 import mongoose from "mongoose";
+import { withLiveFines, dueSoonRange } from "../services/fine.service.js";
+import { Request } from "../models/request.model.js";
+import { transaction, lockBook, reconcileBook } from "../services/circulation.service.js";
+import { validateBook } from "../utils/validation.js";
 
-const addBook = asyncHandler(
-    async(req,res) =>{
-        const {title, author, isbn_no, edition, branch, publish_year, totalCopies} = req.body
+const addBook = asyncHandler(async (req, res) => {
+    const data = validateBook(req.body);
+    if (await Book.exists({ isbn_no: data.isbn_no })) throw new ApiError(409, "Book already exists");
+    const book = await Book.create({ ...data, availableCopies: data.totalCopies });
+    return res.status(201).json(new ApiResponse(201, book, "Book added successfully"));
+});
 
-        if (
-            !title?.trim() ||
-            !author?.trim() ||
-            !isbn_no?.trim() ||
-            !branch?.trim() ||
-            !publish_year ||
-            totalCopies === undefined ||
-            totalCopies === null
-        ) {
-            throw new ApiError(400, "All required fields must be provided")
+const removeBook = asyncHandler(async (req, res) => {
+    const { isbn_no } = req.params;
+    await transaction(async session => {
+        const found = await Book.findOne({ isbn_no, archived: { $ne: true } }).session(session);
+        if (!found) throw new ApiError(404, "Book not found");
+        const book = await lockBook(found._id, session);
+        if (await BorrowRecord.exists({ book: book._id, status: "issued" }).session(session)) {
+            throw new ApiError(409, "Book is currently issued");
         }
-
-        const existedBook = await Book.findOne({ isbn_no })
-
-        if(existedBook) throw new ApiError(409,"Given Book Already Exists");
-
-        const book = await Book.create({
-            title,
-            author,
-            isbn_no,
-            publish_year,
-            edition,
-            branch,
-            totalCopies,
-            availableCopies : totalCopies
-        })
-
-        
-
-
-        return res.status(201).json(
-            new ApiResponse(201, book, "Book Added  successfully")
-        )
-
-    }
-)
-
-const removeBook = asyncHandler(
-    async (req, res) => {
-        const { isbn_no } = req.params
-
-
-        if (!isbn_no) {
-            throw new ApiError(400, "ISBN number is required")
+        if (await Request.exists({ book: book._id, status: "pending" }).session(session)) {
+            throw new ApiError(409, "Book has pending requests");
         }
+        await reconcileBook(book, session);
+        book.archived = true;
+        await book.save({ session });
+    });
+    return res.status(200).json(new ApiResponse(200, {}, "Book removed successfully"));
+});
 
-        const deletedBook = await Book.findOne({ isbn_no })
-
-        if (!deletedBook) {
-            throw new ApiError(404, "Book with given ISBN does not exist")
-        }
-
-        const isIssued = await BorrowRecord.findOne(
-            {
-                book: deletedBook._id,
-                status : "issued"
-            }
-        )
-
-        if(isIssued){
-            throw new ApiError(409, " Book is currently Issued by Some Users")
-        }
-
-        await deletedBook.deleteOne();
-
-        return res.status(200).json(
-            new ApiResponse(200, {}, "Book removed successfully")
-        )
-    }
-)
-
-
-const updateBook = asyncHandler(
-    async(req,res) =>{
-        
-        const bookId = req.params.bookId
-
-        if(!mongoose.Types.ObjectId.isValid(bookId)){
-            throw new ApiError(400, "Invalid book id")
-        }
-
-        const updatedBook = await Book.findByIdAndUpdate(
-            bookId,
-            { $set : req.body},
-            {new: true, runValidators: true}
-        )
-
-        if(!updatedBook) throw new ApiError(404, "Book with given id doesn't exists");
-
-        return res.status(200).json(
-            new ApiResponse(200, updatedBook, "Book updated successfully")
-        )
-            
-        
-
-
-    }
-)
-
-
+const updateBook = asyncHandler(async (req, res) => {
+    const { bookId } = req.params;
+    if (!mongoose.isObjectIdOrHexString(bookId)) throw new ApiError(400, "Invalid book id");
+    const data = validateBook(req.body, true);
+    const updatedBook = await transaction(async session => {
+        const book = await lockBook(bookId, session);
+        const { totalCopies, ...metadata } = data;
+        book.set(metadata);
+        const total = totalCopies === undefined ? book.totalCopies : totalCopies;
+        return reconcileBook(book, session, total);
+    });
+    return res.status(200).json(new ApiResponse(200, updatedBook, "Book updated successfully"));
+});
 
 const getAllBooks = asyncHandler(
     async(req,res) =>{
-        const books = await Book.find()
+        const books = await Book.find({ archived: { $ne: true } })
 
         return res.status(200).json(
             new ApiResponse(200, books, "Books loaded successsfully")
@@ -141,59 +80,17 @@ const getUserBooks = asyncHandler(
 )
 
 
-const getOverdueBooks = asyncHandler(async (req,res)=>{
+const getOverdueBooks = asyncHandler(async (req, res) => {
+    const now = new Date();
+    const records = await BorrowRecord.find({ status: "issued", dueDate: { $lt: now } }).populate("book");
+    return res.status(200).json(new ApiResponse(200, withLiveFines(records, now), "Overdue books fetched successfully"));
+});
 
-    const today = new Date()
-    today.setHours(0,0,0,0)
-
-    const records = await BorrowRecord.find({
-        status: "issued",
-        dueDate: { $lt: today }
-    }).populate("book")
-
-    for(let i=0;i<records.length;i++){
-
-        const dueDate = new Date(records[i].dueDate)
-        dueDate.setHours(0,0,0,0)
-
-        const daysLate = Math.floor(
-            (today - dueDate) / (1000 * 60 * 60 * 24)
-        )
-
-        const fine = daysLate * 3
-
-        records[i].fine = fine
-
-        await records[i].save()
-    }
-
-    return res.status(200).json(
-        new ApiResponse(200, records, "Overdue books fetched successfully")
-    )
-
-})
-
-
-const getDueSoonBooks = asyncHandler(async (req,res)=>{
-
-    const today = new Date()
-
-    const threeDaysLater = new Date()
-    threeDaysLater.setDate(today.getDate() + 3)
-
-    const records = await BorrowRecord.find({
-        status: "issued",
-        dueDate: {
-            $gte: today,
-            $lte: threeDaysLater
-        }
-    }).populate("book")
-
-    return res.status(200).json(
-        new ApiResponse(200, records, "Due soon books fetched successfully")
-    )
-
-})
+const getDueSoonBooks = asyncHandler(async (req, res) => {
+    const now = new Date();
+    const records = await BorrowRecord.find({ status: "issued", dueDate: dueSoonRange(now) }).populate("book");
+    return res.status(200).json(new ApiResponse(200, withLiveFines(records, now), "Due soon books fetched successfully"));
+});
 
 export {
     addBook,

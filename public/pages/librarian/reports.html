@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin | DASHBOARD - LMS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+<img src="nit-kkr-logo.jpeg" alt="logo" loading="lazy">
+<img src="image copy 15.png" alt="logo1">
+</header>
+
+<nav class="navbar">
+<div class="user_details">
+<span><strong>Admin Name:</strong> krishna</span>
+<span><strong>Admin ID:</strong> 123456</span>
+</div>
+
+<div class="logout">
+<a href="login.html">Logout</a>
+</div>
+</nav>
+
+<main class="stu_fac_dashboard">
+
+<section class="welcome">
+<h2>System Overview 📊</h2>
+<p>Overall status and analytics of the Library Management System</p>
+</section>
+
+<section class="works">
+
+<div class="work">
+<h2>Total Users</h2>
+<p id="totalUsers">0</p>
+</div>
+
+<div class="work">
+<h2>Total Librarians</h2>
+<p id="totalLibrarians">0</p>
+</div>
+
+<div class="work">
+<h2>Total Books</h2>
+<p id="totalBooks">0</p>
+</div>
+
+<div class="work">
+<h2>Books Issued</h2>
+<p id="issuedBooks">0</p>
+</div>
+
+<div class="work">
+<h2>Overdue Books</h2>
+<p id="overdueBooks">0</p>
+</div>
+
+<div class="work">
+<h2>Current Overdue Fines</h2>
+<p id="totalFines">₹0</p>
+</div>
+
+</section>
+
+
+<section class="table_of_books">
+
+<h2 style="margin-bottom:15px;">Recent System Activity</h2>
+
+<table class="booktable">
+
+<thead>
+<tr>
+<th>Date</th>
+<th>Activity</th>
+<th>User</th>
+<th>Role</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="activityTable"><tr><td colspan="5">Loading activity…</td></tr></tbody>
+
+</table>
+
+</section>
+
+
+<section class="alerts">
+
+<h3>📢 Notifications</h3>
+
+<ul id="reportAlerts"><li>Loading summary…</li></ul>
+
+</section>
+
+</main>
+
+
+<footer class="library-footer">
+
+<div class="footer-container">
+
+<div class="footer-section">
+<h3>Library Management System</h3>
+<p>Your digital gateway to knowledge, books, and learning.</p>
+</div>
+
+<div class="footer-section">
+<h4>Quick Links</h4>
+<ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="about_us.html">About Us</a></li>
+<li><a href="contact-us.html">Contact Us</a></li>
+<li><a href="help.html">Help</a></li>
+</ul>
+</div>
+
+<div class="footer-section">
+<h4>Support</h4>
+<ul>
+<li><a href="#">Help</a></li>
+<li><a href="#">Rules</a></li>
+<li><a href="#">Contact</a></li>
+</ul>
+</div>
+
+<div class="footer-section">
+<h4>Contact</h4>
+<p>Email: library@lms.com</p>
+<p>Phone: +91 98765 43210</p>
+</div>
+
+</div>
+
+<div class="footer-bottom">
+<p>© 2026 Library Management System | All Rights Reserved</p>
+</div>
+
+</footer>
+
+
+<script src="script.js"></script>
+<script>
+async function loadDashboard() {
+    try {
+        const {data} = await apiFetch("/dashboard/stats");
+        for (const key of ["totalUsers","totalLibrarians","totalBooks","issuedBooks","overdueBooks"]) {
+            document.getElementById(key).textContent = data[key];
+        }
+        document.getElementById("totalFines").textContent = "₹" + data.activeFines;
+        const table = document.getElementById("activityTable");
+        table.replaceChildren();
+        for (const item of data.activity) {
+            const row = table.insertRow();
+            for (const value of [new Date(item.date).toLocaleDateString("en-IN"), item.activity+" — "+item.book,item.user,item.role,item.status]) row.insertCell().textContent = value;
+        }
+        if (!data.activity.length) table.innerHTML='<tr><td colspan="5">No circulation activity yet</td></tr>';
+        const summary = document.createElement("li");
+        summary.textContent = data.pendingRequests + " pending requests";
+        document.getElementById("reportAlerts").replaceChildren(summary);
+    } catch (error) { showPageError(error.message); }
+}
+loadDashboard();
+</script>
+</body>
+</html>

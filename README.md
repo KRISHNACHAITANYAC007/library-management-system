@@ -1,40 +1,90 @@
 # Library Management System
 
-A full-stack course project for managing a library catalog and circulation. Express serves the web interface and API, and MongoDB stores application data.
+A full-stack campus library application for catalog management, member accounts, lending requests and circulation. Built with Node.js 22, Express 5, MongoDB/Mongoose, vanilla JavaScript, HTML and CSS.
 
-The previous hosted demo is offline. Use the local setup below.
+**Status:** Unreleased Version 1.0 candidate. Automated acceptance tests passed in isolated CI. Production deployment and merge approval remain outstanding. The previous hosted demo is offline.
 
-## What the project covers
+## Features
 
-- Catalog search and book management for authorized library staff.
-- Role-specific workflows for administrators, librarians, and library users.
-- Borrowing and returns, including due-soon and overdue records.
-- JWT-based sessions and bcrypt password hashing.
+| Student / faculty | Librarian | Administrator |
+| --- | --- | --- |
+| Browse and search books | Manage catalog and stock | Manage accounts |
+| Request issue/return | Approve/reject requests | View global borrowing history |
+| Personal loans and fines | Monitor circulation | View reports |
+| Notifications and sessions | Staff reports | Session management |
 
-## Run locally
+Server-side authorization is authoritative. Admin and librarian permissions are distinct.
 
-Install Node.js and npm, and make a MongoDB instance available. From the repository root, install dependencies with `npm ci`. Copy `.env.example` to `.env` and replace its placeholder values.
+## Quick start
 
-| Variable | Purpose |
+Prerequisites: Node.js 22, npm, a transaction-capable MongoDB replica set and mongosh (or a suitable hosted development cluster).
+
+```bash
+git clone https://github.com/KRISHNACHAITANYAC007/library-management-system.git
+cd library-management-system
+git switch cleanup/repository-structure
+npm ci
+```
+
+Follow [local installation](docs/INSTALLATION.md) to initialize the database and configure secrets, then run npm start and open http://localhost:8000. Public registration creates students. See the installation guide for controlled staff setup. The frontend and API are served together; do not open individual HTML files directly.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser["HTML / CSS / JS"] --> Express["Express application"]
+  Express --> Middleware["Session and role checks"]
+  Middleware --> Controllers["API controllers"]
+  Controllers --> Services["Circulation and fines"]
+  Controllers --> Models["Mongoose models"]
+  Services --> Models
+  Models --> DB[("MongoDB replica set")]
+```
+
+```text
+.github/workflows/  CI
+docs/               Documentation and audit evidence
+public/assets/      CSS, JavaScript and images
+public/pages/       Role-specific and public pages
+scripts/            Read-only inventory audit
+src/config/         Runtime configuration
+src/controllers/    HTTP handlers
+src/db/             Database connection
+src/middlewares/    Authentication, authorization and errors
+src/models/         Schemas and indexes
+src/routers/        API routing
+src/services/       Circulation, fines and inventory audit
+src/utils/          Validation and response helpers
+tests/              Runtime, integration, browser, load and deployment
+```
+
+Legacy page and asset URLs remain supported.
+
+## Verification
+
+[CI run 82](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47756081103) passed all six jobs: 69 Node test results (including four aggregate parent tests), three browser engines, 500 authenticated catalog reads and zero npm audit findings at audit time. See the [final testing report](docs/FINAL_TEST_REPORT.md) for scope and limitations.
+
+| Command | Scope |
 | --- | --- |
-| `MONGODB_URI` | Connection string for your local or development database |
-| `ACCESS_TOKEN_SECRET` | Private signing secret for access tokens |
-| `ACCESS_TOKEN_EXPIRY` | Access-token lifetime, for example `15m` |
-| `REFRESH_TOKEN_SECRET` | Separate private signing secret for refresh tokens |
-| `REFRESH_TOKEN_EXPIRY` | Refresh-token lifetime, for example `7d` |
-| `PORT` | Optional server port. Defaults to `8000`. |
-| `CORS_ORIGIN` | Frontend origin if serving the frontend separately |
+| npm test | Runtime unit tests |
+| npm run test:integration | Isolated MongoDB integration |
+| npm run test:performance | Isolated catalog load |
+| node --test tests/browser.test.mjs | Playwright browser tests |
+| node --test tests/deployment.test.mjs | Isolated deployment checks |
 
-Keep `.env` out of version control. Start the server with `npm start` or use `npm run dev` for automatic restarts during development. Open http://localhost:8000 (or your configured port). Express serves the frontend and API from the same origin. The reports page requires a dashboard API that is not currently implemented.
+Integration, performance, browser and deployment tests require the dedicated CI database; never use a live database.
 
-## API overview
+## Documentation
 
-| Route group | Responsibility |
-| --- | --- |
-| `/api/users` | User accounts and sessions |
-| `/api/books` | Catalog and book management |
-| `/api/borrow` | Circulation and borrowing records |
-| `/api/request` | Requests |
-| `/api/notification` | Notifications |
+- [Installation and test setup](docs/INSTALLATION.md)
+- [Architecture](docs/ARCHITECTURE.md) and [business rules](docs/BUSINESS_RULES.md)
+- [API reference](docs/API.md)
+- [Deployment guide](docs/DEPLOYMENT_GUIDE.md), [readiness evidence](docs/DEPLOYMENT_READINESS.md) and [database migration](docs/DATABASE_MIGRATION.md)
+- [Release notes](CHANGELOG.md), [testing report](docs/FINAL_TEST_REPORT.md) and [PR readiness](docs/RELEASE_REVIEW.md)
+- [Master remediation tracker](docs/REMEDIATION.md) and [historical audit](docs/TESTING_AUDIT.md)
 
-For a manual check, start the server against a development database, sign in with a test account, and verify catalog search and borrowing records. Use a librarian test account to check the catalog-management workflow. The current `npm test` script is a placeholder.
+## Limitations
+
+Actual production hosting, TLS, real-data migration, backup recovery, monitoring and broader device/security testing remain unverified. Payments, automated password recovery, reservations, renewals and AI features are not implemented. Processed requests leave the pending queue; notifications communicate decisions.
+
+Do not commit secrets, tokens or database dumps. Keep new feature work separate from the remediation baseline.

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fine | LMS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <img src="nit-kkr-logo.jpeg" alt="logo" loading="lazy">
+        <img src="image copy 15.png" alt="logo1" >
+        
+
+    </header>
+
+    <nav class="navbar">
+        <div class="user_details">
+        <span><strong>User Name:</strong>krishna</span>
+        <span><strong>Roll no:</strong>123456</span>
+    </div>
+        <div class="logout">
+            <a href="login.html">Logout</a>
+        </div>
+    </nav>
+
+    <main class="stu_fac_dashboard">
+        <section class="welcome">
+            <h2>Fine Details 🪙</h2>
+            <p>View live and recorded library fines</p>
+        </section>
+
+        <section class="fines">
+        <div class="fine">
+            <h3>Current overdue fines</h3>
+            <p class="fineamt" id="fineTotal">—</p>
+        </div>
+    </section>
+
+
+     <section class="table_of_books">
+            <table class="booktable">
+                <thead>
+                    <tr>
+                        <th>Cover</th>
+                        <th>Book ID</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Edition</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Days Exceeded</th>
+                        <th>Fine Amount(in Rs.)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="fineTable"><tr><td colspan="10">Loading fines…</td></tr></tbody>
+            </table>
+        </section>
+
+    <section class="alerts">
+        <h3> ⚠️Important Notice</h3><br>
+        <ul>
+            <li>Online payment and payment tracking are not available. Contact the librarian to resolve recorded fines.</li>
+            <li>Please contact the librarian for any discrepancy.</li>
+        </ul>
+    </section>
+
+
+    </main>
+
+
+
+
+
+    <footer class="library-footer">
+  <div class="footer-container">
+    <div class="footer-section">
+      <h3>Library Management System</h3>
+      <p>Your digital gateway to knowledge, books, and learning.</p>
+    </div>
+
+    <div class="footer-section">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about_us.html">About Us </a></li>
+        <li><a href="contact-us.html">Contact Us</a></li>
+        <li><a href="help.html">Help</a></li>
+        
+      </ul>
+    </div>
+
+    <div class="footer-section">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Help</a></li>
+        <li><a href="#">Rules</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-section">
+      <h4>Contact</h4>
+      <p>Email: library@lms.com</p>
+      <p>Phone: +91 98765 43210</p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© 2026 Library Management System | All Rights Reserved</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+async function loadFines() {
+    try {
+        const {data: records} = await BorrowService.getMyRecords();
+        const fines = records.filter(r => Number(r.fine) > 0);
+        document.getElementById("fineTotal").textContent = "₹" + fines.filter(r=>r.status==="issued").reduce((sum,r)=>sum+Number(r.fine),0);
+        const table = document.getElementById("fineTable");
+        table.replaceChildren();
+        if (!fines.length) { table.innerHTML = '<tr><td colspan="10">No fines recorded</td></tr>'; return; }
+        for (const r of fines) {
+            const row = table.insertRow();
+            const img = document.createElement("img"); img.className = "book-img"; img.alt = "Book cover";
+            img.src = r.book?.coverImage || "/assets/images/default-book-cover.png";
+            row.insertCell().append(img);
+            for (const value of [r.book?._id,r.book?.title,r.book?.author,r.book?.edition,
+                new Date(r.issueDate).toLocaleDateString("en-IN"),new Date(r.dueDate).toLocaleDateString("en-IN"),
+                Math.max(0,Math.ceil((new Date(r.returnDate || Date.now())-new Date(r.dueDate))/86400000)),
+                "₹"+r.fine,r.status==="issued"?"Accruing":"Recorded at return"]) row.insertCell().textContent = value ?? "—";
+        }
+    } catch (error) { showPageError(error.message); document.getElementById("fineTable").innerHTML='<tr><td colspan="10">Unable to load fines</td></tr>'; }
+}
+loadFines();
+</script>
+</body>
+</html>

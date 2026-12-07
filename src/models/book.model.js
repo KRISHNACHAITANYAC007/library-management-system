@@ -34,13 +34,17 @@ const bookSchema = new Schema(
         totalCopies: {
             type: Number,
             required: true,
-            min: 0
+            min: 0,
+            validate: { validator: Number.isSafeInteger, message: 'Copies must be an integer' }
         },
         availableCopies: {
             type: Number,
             required: true,
-            min: 0
+            min: 0,
+            validate: { validator: Number.isSafeInteger, message: 'Copies must be an integer' }
         },
+        archived: { type: Boolean, default: false, index: true },
+        circulationVersion: { type: Number, default: 0 },
         coverImage: {
             type: String,
             default: ""
