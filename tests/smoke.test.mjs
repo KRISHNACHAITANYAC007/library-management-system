@@ -664,6 +664,7 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     const {Request}=await import('../src/models/request.model.js');
     const {Notification}=await import('../src/models/notification.model.js');
     const {Book}=await import('../src/models/book.model.js');
+    const owner=await User.findOne({email:student.email});
     const a=await User.create({fullName:'Counter Member',username:'counter'+suffix,email:'counter'+suffix+'@example.test',password,role:'faculty'});
     const inactive=await User.create({fullName:'Inactive Counter',username:'inactivecounter'+suffix,email:'inactivecounter'+suffix+'@example.test',password,isActive:false});
     const admin=await User.create({fullName:'Counter Admin',username:'counteradmin'+suffix,email:'counteradmin'+suffix+'@example.test',password,role:'admin'});
