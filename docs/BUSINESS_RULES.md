@@ -12,4 +12,4 @@
 - Processed requests are removed from the pending queue; notifications communicate decisions. Persistent request decision history is not implemented.
 - Direct issue/return is librarian-only and scoped to the librarian's own account.
 
-- Password recovery candidate: 20-minute single-use links, one new link per account per minute, existing sessions revoked on reset. SMTP delivery is opt-in; no production email has been verified.
+- Password recovery (isolated CI verified): 20-minute single-use links, one new link per account per minute, existing sessions revoked on reset. SMTP delivery is opt-in; no production email has been verified.

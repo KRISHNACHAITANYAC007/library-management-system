@@ -4,7 +4,7 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 
 | Task | Status | Acceptance / evidence |
 | --- | --- | --- |
-| 7.1 Secure password recovery | Candidate; CI pending | Responsive request/reset pages, hashed random single-use links, expiry, generic response, throttling, SMTP fixture, password/session revocation, regression tests. |
+| 7.1 Secure password recovery | Complete (isolated CI) | Responsive request/reset pages, hashed random single-use links, expiry, generic response, throttling, SMTP fixture, password/session revocation, regression tests. |
 | 7.2 Edit users | Pending | Validated authorized updates, uniqueness, audit and regressions. |
 | 7.3 Deactivate accounts | Pending | Revoke sessions, protect circulation history, reject inactive access. |
 | 8.1 Request history | Pending | Persistent decisions, ownership, timestamps and staff attribution. |
@@ -28,4 +28,4 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 - 256-bit tokens, SHA-256 digest, 20-minute expiry, atomic consumption and session invalidation; no user-document TTL index.
 - Request accepted before account lookup/email to avoid SMTP timing enumeration. Bounded in-process dispatch is best-effort; failed sends invalidate the token. Shared distributed throttling and durable mail delivery are outside this single-instance demo scope.
 - Recovery disabled by default. No production SMTP credentials, email sending or deployment. Test SMTP is isolated to loopback under NODE_ENV=test.
-- Candidate CI not yet verified. Record exact run and outcomes before marking complete.
+- Verified application commit `e673a657da2de096095cab2bcc2faf12b3cfe0e6` on [CI run 86](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47759449919): all six jobs passed; 74 Node results (70 non-aggregate, four parent results), 31 served pages, zero broken links, zero audit findings, synthetic backup/restore passed. All three engines passed the new 390px recovery test. [Run 85](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47759300454) failed on a scoped admin test reference; follow-up commit corrected it and strengthened fixtures, CSS isolation and runtime validation tests. Production SMTP delivery remains a deployment gate; Phase 7.2 has not begun.
