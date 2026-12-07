@@ -137,7 +137,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 <span><strong>Librarian Name:</strong> ${escapeHtml(user.fullName || user.username)}</span>
                 <span><strong>Librarian ID:</strong> ${user._id.slice(-6).toUpperCase()}</span>
             `;
-            document.querySelector(".welcome h2").textContent = `Welcome, ${user.fullName || user.username} 🙌`;
+            document.querySelector(".welcome h1").textContent = `Welcome, ${user.fullName || user.username} 🙌`;
         }
 
         let allRequests = [];
