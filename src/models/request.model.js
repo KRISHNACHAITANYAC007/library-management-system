@@ -13,7 +13,7 @@ const requestSchema = new Schema({
     },
     type: {
         type: String,
-        enum: ["issue", "return"],
+        enum: ["issue", "return", "renew"],
         required: true
     },
     status : {
@@ -23,6 +23,9 @@ const requestSchema = new Schema({
 
     },
     loan: {type:Schema.Types.ObjectId,ref:"BorrowRecord"},
+    previousDueDate: {type:Date},
+    renewedDueDate: {type:Date},
+    decisionReason: {type:String,maxlength:200},
     bookTitle: {type:String, maxlength:300},
     decidedAt: {type:Date},
     decidedBy: {type:Schema.Types.ObjectId, ref:"User"},

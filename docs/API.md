@@ -106,3 +106,6 @@ Health responses do not use the standard envelope. activity includes up to ten r
 ## Errors
 
 400 invalid data/malformed JSON; 401 missing/invalid session; 403 role/ownership/origin denial; 404 missing resource/API; 409 duplicate/conflicting state; 413 oversized body; 429 throttle; 500 sanitized internal failure. Foreign notification IDs return 404. Use HTTP statuses rather than message strings as the machine contract. No API version prefix or pagination yet.
+
+### Renewals (Phase 8.3)
+POST `/api/request/create` accepts `{bookId,type:"renew",loanId}` for the member's own active loan (student/faculty only). One approved renewal per loan; due date extends by 10 days from its previous due date. Pending renewals and returns are mutually exclusive; cancel the conflicting request first. Overdue, duplicate, stale and already renewed loans are rejected. Approval via existing `/api/request/handle` rechecks eligibility in a transaction; failure leaves the request pending for cancellation or rejection. Physical return cancels a pending renewal atomically and notifies the member. Request history retains loan ID, previousDueDate, renewedDueDate, decision metadata and cancellation reason; loan records expose renewalCount (legacy defaults to zero). No stock mutation on renewal. Existing issue/return contracts unchanged.

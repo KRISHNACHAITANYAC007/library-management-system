@@ -108,3 +108,7 @@ Members see their own pending, approved, rejected and cancelled requests. Librar
 ## Counter circulation (Phase 8.2 verified)
 
 Librarians can issue and return books for active students/faculty at the counter; matching pending requests are resolved atomically. Staff attribution and final fines are retained in borrowing history. [CI run 95](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47762933183) passed all six jobs. See [feature tracker](docs/FEATURE_COMPLETION.md).
+
+## Book renewal (Phase 8.3 candidate)
+
+Members can request one 10-day extension per active, non-overdue loan. Librarians approve or reject through request history. Returns take priority and renewal never alters stock. See [feature tracker](docs/FEATURE_COMPLETION.md) for CI status.

@@ -34,7 +34,7 @@
 
 <section class="welcome">
 <h2>Manage Requests 📩</h2>
-<p>Approve or reject book issue / return requests</p>
+<p>Approve or reject book issue, return and renewal requests</p>
 </section>
 
 <!-- SEARCH BAR -->
@@ -63,6 +63,7 @@
 <th>Requested</th>
 <th>Decision time</th>
 <th>Handled by</th>
+<th>Renewal details</th>
 <th>Action</th>
 </tr>
 </thead>
@@ -70,7 +71,7 @@
 <tbody id="requestTable">
 
 <tr>
-<td colspan="8">Loading...</td>
+<td colspan="9">Loading...</td>
 </tr>
 
 </tbody>
@@ -141,7 +142,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         function renderRequests(reqList) {
             table.innerHTML = "";
             if(reqList.length === 0){
-                table.innerHTML = `<tr><td colspan="8">No Requests Found</td></tr>`;
+                table.innerHTML = `<tr><td colspan="9">No Requests Found</td></tr>`;
                 return;
             }
 
@@ -167,6 +168,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <td>${date}</td>
                     <td>${req.decidedAt ? escapeHtml(new Date(req.decidedAt).toLocaleString("en-IN")) : "—"}</td>
                     <td>${escapeHtml(req.decidedByName || "—")}</td>
+        <td>${req.type==="renew"?escapeHtml(req.renewedDueDate?"New due "+new Date(req.renewedDueDate).toLocaleString("en-IN"):req.decisionReason|| (req.previousDueDate?"Original due "+new Date(req.previousDueDate).toLocaleString("en-IN"):"—")):"—"}</td>
                     <td>${actionButtons}</td>
                 </tr>
                 `;

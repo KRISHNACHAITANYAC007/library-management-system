@@ -9,7 +9,7 @@ import { objectBody } from "../utils/validation.js";
 import { Notification } from "../models/notification.model.js"
 
 
-import { transaction, lockBook, lockUser, issueLoan, returnLoan } from "../services/circulation.service.js";
+import { transaction, lockBook, lockUser, issueLoan, returnLoan, renewLoan } from "../services/circulation.service.js";
 
 function statusFilter(status){
     if(status===undefined) return {};
@@ -18,18 +18,31 @@ function statusFilter(status){
 }
 
 const createRequest = asyncHandler(async (req, res) => {
-    const { bookId, type } = objectBody(req.body);
+    const body = objectBody(req.body);
+    const { bookId, type, loanId } = body;
     const userId = req.user._id;
-    if (!mongoose.isObjectIdOrHexString(bookId) || !["issue", "return"].includes(type)) {
+    if (!mongoose.isObjectIdOrHexString(bookId) || !["issue", "return", "renew"].includes(type)) {
         throw new ApiError(400, "Invalid book or request type");
     }
+    if(type==="renew" && (!mongoose.isObjectIdOrHexString(loanId) || Object.keys(body).some(key=>!["bookId","type","loanId"].includes(key)))) throw new ApiError(400,"Select a valid active loan");
     const request = await transaction(async session => {
         const book = await lockBook(bookId, session);
-        await lockUser(userId, session, {active:true,sessionId:req.user.sessionId});
-        const active = await BorrowRecord.exists({ user: userId, book: bookId, status: "issued" }).session(session);
+        const member=await lockUser(userId, session, {active:true,sessionId:req.user.sessionId});
+        const active = await BorrowRecord.findOne({ user: userId, book: bookId, status: "issued" }).session(session);
         if (type === "issue" && active) throw new ApiError(409, "Book already issued");
         if (type === "return" && !active) throw new ApiError(409, "No active loan to return");
-        const [created] = await Request.create([{ user: userId, book: bookId, type, bookTitle:book.title }], { session });
+        if(type==="renew"){
+            if(!["student","faculty"].includes(member.role)) throw new ApiError(403,"Only members may request renewal");
+            if(!active || String(active._id)!==String(loanId)) throw new ApiError(404,"Active loan not found");
+            if(active.dueDate <= new Date()) throw new ApiError(409,"Overdue books cannot be renewed");
+            if((active.renewalCount||0)>=1) throw new ApiError(409,"Renewal limit reached");
+        }
+        if(type==="return" || type==="renew"){
+            const conflict=await Request.exists({user:userId,book:bookId,status:"pending",type:type==="renew"?"return":"renew"}).session(session);
+            if(conflict) throw new ApiError(409,"Cancel the conflicting pending request first");
+        }
+        const [created] = await Request.create([{ user: userId, book: bookId, type, bookTitle:book.title,
+            ...(type==="renew"?{loan:active._id,previousDueDate:active.dueDate}:{}) }], { session });
         return created;
     });
     return res.status(200).json(new ApiResponse(200, request, "Request created successfully"));
@@ -61,6 +74,10 @@ const handleRequest = asyncHandler(async (req, res) => {
             const record=await returnLoan({ user: request.user, book: request.book }, session,{actor:req.user,source:"request"});
             await Request.updateOne({_id:request._id},{$set:{loan:record._id}},{session});
             message = "Your return request has been approved. Thank you for returning the book.";
+        } else if(request.type==="renew"){
+            const record=await renewLoan(request,session);
+            await Request.updateOne({_id:request._id},{$set:{renewedDueDate:record.dueDate}},{session});
+            message="Your renewal request has been approved. Due date extended by 10 days.";
         } else {
             throw new ApiError(400, "Invalid request type");
         }

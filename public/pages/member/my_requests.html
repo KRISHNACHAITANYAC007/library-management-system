@@ -71,6 +71,7 @@
 <th>Requested</th>
 <th>Decision time</th>
 <th>Handled by</th>
+<th>Renewal details</th>
 <th>Action</th>
 </tr>
 </thead>
@@ -78,7 +79,7 @@
 <tbody id="requestTable">
 
 <tr>
-<td colspan="7">Loading...</td>
+<td colspan="8">Loading...</td>
 </tr>
 
 </tbody>
@@ -160,7 +161,7 @@ console.error(err)
 
 document.getElementById("requestTable").innerHTML = `
 <tr>
-<td colspan="7">Failed to load requests</td>
+<td colspan="8">Failed to load requests</td>
 </tr>
 `
 
@@ -177,7 +178,7 @@ function renderRequests(requests) {
     if(requests.length === 0){
         table.innerHTML = `
         <tr>
-        <td colspan="7" style="text-align:center; padding:20px;">No requests found</td>
+        <td colspan="8" style="text-align:center; padding:20px;">No requests found</td>
         </tr>
         `
         return
@@ -221,6 +222,7 @@ function renderRequests(requests) {
         <td>${date}</td>
         <td>${req.decidedAt ? escapeHtml(new Date(req.decidedAt).toLocaleString("en-IN")) : "—"}</td>
         <td>${escapeHtml(req.decidedByName || "—")}</td>
+        <td>${req.type==="renew"?escapeHtml(req.renewedDueDate?"New due "+new Date(req.renewedDueDate).toLocaleString("en-IN"):req.decisionReason|| (req.previousDueDate?"Original due "+new Date(req.previousDueDate).toLocaleString("en-IN"):"—")):"—"}</td>
 
         <td>${actionBtn}</td>
         `

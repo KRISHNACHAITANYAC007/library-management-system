@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>User Issued Books | LMS</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/assets/css/request-history.css">
 </head>
 
 <body>
@@ -28,7 +29,7 @@
 
 <section class="welcome">
 <h2>Issued Books 📚</h2>
-<p>Books currently issued to you</p>
+<p>Books currently issued to you. One approved renewal adds 10 days to the due date. Overdue books cannot be renewed.</p><p id="loanActionStatus" role="status" aria-live="polite"></p>
 </section>
 
 <!-- SEARCH BAR -->
@@ -43,7 +44,7 @@
 </div>
 </section>
 
-<section class="table_of_books">
+<section class="table_of_books request-history-table" tabindex="0" aria-label="Issued books">
 
 <table class="booktable">
 
@@ -54,6 +55,8 @@
 <th>Title</th>
 <th>Author</th>
 <th>Edition</th>
+<th>Due date</th>
+<th>Renewal</th>
 <th>Action</th>
 </tr>
 </thead>
@@ -97,6 +100,8 @@
 <script>
 
 let allIssuedRecords = [];
+let pendingRequests=[];
+let actionBusy=false;
 
 async function loadIssuedBooks(){
 
@@ -109,10 +114,10 @@ try {
         document.getElementById("userId").textContent = user._id.slice(-6).toUpperCase();
     }
 
-    const response = await BorrowService.getMyIssued()
-    allIssuedRecords = response.data || []
-
-    renderIssuedBooks(allIssuedRecords)
+    const [response,requests] = await Promise.all([BorrowService.getMyIssued(),RequestService.getMyRequests()]);
+    allIssuedRecords = response.data || [];
+    pendingRequests=(requests.data||[]).filter(r=>r.status==="pending");
+    filterIssuedBooks();
 
 } catch(error) {
     console.error(error)
@@ -126,7 +131,7 @@ function renderIssuedBooks(records) {
     tableBody.innerHTML = ""
 
     if (records.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px;">No books found</td></tr>`
+        tableBody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px;">No books found</td></tr>`
         return
     }
 
@@ -134,6 +139,8 @@ function renderIssuedBooks(records) {
 
         const row = document.createElement("tr")
 
+        const pending=pendingRequests.find(r=>r.book?._id===record.book?._id && ["return","renew"].includes(r.type));
+        const renewed=(record.renewalCount||0)>=1, overdue=Date.parse(record.dueDate)<=Date.now();
         row.innerHTML = `
         <td>
         <img src="${escapeHtml(record.book?.coverImage || "image copy 16.png")}" class="book-img">
@@ -144,10 +151,12 @@ function renderIssuedBooks(records) {
         <td>${escapeHtml(record.book?.author)}</td>
         <td>${record.book?.edition}</td>
 
+        <td>${escapeHtml(new Date(record.dueDate).toLocaleString("en-IN"))}</td>
+        <td>${renewed?"Used (1/1)":overdue?"Overdue":pending?.type==="renew"?"Pending":"Available (0/1)"}</td>
         <td>
-        <button class="return-btn" data-book="${record.book?._id}">
-        Request Return
-        </button>
+        <button class="return-btn loan-action" data-type="return" data-book="${record.book?._id}" ${pending||actionBusy?"disabled":""}>Request Return</button>
+        <button class="return-btn loan-action" data-type="renew" data-book="${record.book?._id}" data-loan="${record._id}" ${pending||renewed||overdue||actionBusy?"disabled":""}>Request Renewal</button>
+        ${pending?'<a href="my_requests.html">Manage pending request</a>':""}
         </td>
         `
 
@@ -177,45 +186,19 @@ function filterIssuedBooks() {
 }
 
 function attachReturnEvents(){
-
-const buttons = document.querySelectorAll(".return-btn")
-
-buttons.forEach(btn => {
-btn.addEventListener("click", async function(){
-
-const bookId = this.getAttribute("data-book")
-
-const confirmReturn = confirm("Send return request?")
-if(!confirmReturn) return
-
-try {
-
-const response = await RequestService.createRequest({
-bookId: bookId,
-type: "return"
-})
-
-alert(response.message || "Return request sent")
-
-this.disabled = true
-this.textContent = "Requested"
-
-} catch(error) {
-
-console.error(error)
-
-if(error.message.includes("exists")){
-this.disabled = true
-this.textContent = "Already Requested"
-}
-
-alert(error.message)
-
-}
-
-})
-})
-
+    document.querySelectorAll(".loan-action").forEach(btn=>btn.addEventListener("click",async()=>{
+        if(actionBusy)return;
+        const {book,type,loan}=btn.dataset;
+        if(!confirm(type==="renew"?"Request a 10-day renewal?":"Send return request?"))return;
+        actionBusy=true;filterIssuedBooks();
+        const status=document.getElementById("loanActionStatus");
+        try{
+            const response=await RequestService.createRequest({bookId:book,type,...(type==="renew"?{loanId:loan}:{})});
+            status.textContent=response.message||"Request sent";
+            await loadIssuedBooks();
+        }catch(error){status.textContent=error.message;}
+        finally{actionBusy=false;filterIssuedBooks();}
+    }));
 }
 
 loadIssuedBooks()

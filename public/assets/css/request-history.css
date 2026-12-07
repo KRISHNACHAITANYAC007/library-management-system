@@ -3,3 +3,5 @@
 .request-history-table select {margin:8px; padding:8px; max-width:95%;}
 .request-history-table th,.request-history-table td {overflow-wrap:anywhere;}
 .status-cancelled {color:#565e69; font-weight:600;}
+
+.loan-action {margin:4px;white-space:nowrap;} .loan-action:disabled {opacity:.6;cursor:not-allowed;} .request-history-table td a {display:block;}

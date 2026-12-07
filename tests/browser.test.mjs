@@ -346,5 +346,36 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
       assert.ok((await row.textContent()).includes(librarian.fullName));
     }finally{await p.close();}
   });
+  await t.test('mobile renewal request and librarian approval',async()=>{
+    const account=await User.create({fullName:'Browser Renew Member',username:'renew'+suffix,email:'renew'+suffix+'@example.test',password});
+    const sample=await makeBook('Renew Book '+suffix,'renew'+suffix,1);
+    const initial=await BorrowRecord.create({user:account._id,book:sample._id,dueDate:new Date(Date.now()+86400000*5)});
+    const m=await login(account,'student_faculty_dashboard.html');
+    const p=await login(librarian,'librarian_dashboard.html');
+    try{
+      await m.setViewportSize({width:390,height:844});
+      await m.goto(base+'/getIssued_books.html');
+      const row=m.locator('#booksTableBody tr').filter({hasText:'Renew Book'});
+      await row.getByRole('button',{name:'Request Renewal'}).click();
+      await row.getByText('Pending',{exact:true}).waitFor();
+      assert.equal(await row.getByRole('button',{name:'Request Return'}).isDisabled(),true);
+      await m.goto(base+'/my_requests.html');
+      await m.locator('#requestTable').getByText('renew',{exact:true}).waitFor();
+      await p.setViewportSize({width:390,height:844});
+      await p.getByRole('link',{name:/Renewal Requests/}).click();
+      const staffRow=p.locator('#requestTable tr').filter({hasText:'Renew Book'});
+      await staffRow.getByRole('button',{name:'Approve',exact:true}).click();
+      await staffRow.getByText('approved',{exact:true}).waitFor();
+      assert.ok((await staffRow.textContent()).includes('New due'));
+      await m.goto(base+'/getIssued_books.html');
+      await row.getByText('Used (1/1)',{exact:true}).waitFor();
+      assert.equal(await row.getByRole('button',{name:'Request Renewal'}).isDisabled(),true);
+      assert.equal(await row.getByRole('button',{name:'Request Return'}).isEnabled(),true);
+      const updated=await BorrowRecord.findById(initial._id);
+      assert.equal(+updated.dueDate,+initial.dueDate+86400000*10);
+      assert.equal((await Book.findById(sample._id)).availableCopies,1);
+      assert.ok(await m.locator('.request-history-table').evaluate(el=>el.getBoundingClientRect().width<=innerWidth+2));
+    }finally{await m.close();await p.close();}
+  });
   assert.deepEqual(pageErrors,[],'uncaught browser errors');
 });

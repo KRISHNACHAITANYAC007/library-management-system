@@ -37,6 +37,7 @@
                 <option>All Transactions</option>
                 <option>Issue Requests</option>
                 <option>Return Requests</option>
+                <option>Renewal Requests</option>
             </select>
 
             <input
@@ -130,7 +131,7 @@ function renderTransactions() {
     const filter=document.querySelector(".branch-select").selectedIndex;
     const query=document.querySelector(".search-input").value.trim().toLowerCase();
     table.replaceChildren();
-    const rows=pending.filter(r=>(filter===0 || r.type===(filter===1?"issue":"return")) &&
+    const rows=pending.filter(r=>(filter===0 || r.type===["","issue","return","renew"][filter]) &&
         [r.user?.fullName,r.book?.title,r.book?._id].some(x=>String(x??"").toLowerCase().includes(query)));
     for(const r of rows) {
         const row=table.insertRow();

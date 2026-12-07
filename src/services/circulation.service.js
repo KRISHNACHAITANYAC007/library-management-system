@@ -3,7 +3,9 @@ import { Book } from "../models/book.model.js";
 import { BorrowRecord } from "../models/borrowRecord.model.js";
 import { User } from "../models/user.model.js";
 import { ApiError } from "../utils/ApiError.js";
-import { calculateFine } from "./fine.service.js";
+import { Request } from "../models/request.model.js";
+import { Notification } from "../models/notification.model.js";
+import { calculateFine, DAY_MS, LOAN_DAYS } from "./fine.service.js";
 
 export async function transaction(work) {
     try {
@@ -81,6 +83,28 @@ export async function returnLoan(filter, session, {actor,source,memberOnly=false
         { session, new: true, runValidators: true }
     );
     if (!record) throw new ApiError(409, "Loan already returned");
+    const pending=await Request.findOne({user:initial.user,book:initial.book,type:"renew",status:"pending"}).session(session);
+    if(pending){
+        if(!actor) throw new ApiError(409,"Resolve pending renewal before returning");
+        await Request.updateOne({_id:pending._id,status:"pending"},{$set:{status:"cancelled",decidedAt:new Date(),decidedBy:actor._id,decidedByName:actor.fullName,decidedByRole:actor.role,decisionReason:"Book returned at library"}},{session,runValidators:true});
+        await Notification.create([{user:initial.user,message:"Your pending renewal was cancelled because the book was returned."}],{session});
+    }
     await reconcileBook(book, session);
     return record;
+}
+
+// Approval rechecks eligibility under the same book/member locks as issue and return.
+export async function renewLoan(request,session){
+    await lockBook(request.book,session);
+    const member=await lockUser(request.user,session,{active:true});
+    if(!["student","faculty"].includes(member.role)) throw new ApiError(403,"Only members may renew");
+    const record=await BorrowRecord.findOne({_id:request.loan,user:request.user,book:request.book,status:"issued"}).session(session);
+    if(!record) throw new ApiError(409,"Active loan no longer exists");
+    if(record.dueDate<=new Date()) throw new ApiError(409,"Overdue books cannot be renewed");
+    if((record.renewalCount||0)>=1) throw new ApiError(409,"Renewal limit reached");
+    if(await Request.exists({user:request.user,book:request.book,type:"return",status:"pending"}).session(session))throw new ApiError(409,"Pending return prevents renewal");
+    if(!request.previousDueDate || +request.previousDueDate!==+record.dueDate)throw new ApiError(409,"Loan due date changed");
+    const renewed=await BorrowRecord.findOneAndUpdate({_id:record._id,status:"issued",dueDate:record.dueDate,$or:[{renewalCount:0},{renewalCount:{$exists:false}}]},{$set:{dueDate:new Date(+record.dueDate+LOAN_DAYS*DAY_MS),renewalCount:1}},{session,new:true,runValidators:true});
+    if(!renewed)throw new ApiError(409,"Loan already renewed or changed");
+    return renewed;
 }

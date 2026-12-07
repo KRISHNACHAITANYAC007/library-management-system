@@ -20,6 +20,7 @@ const borrowRecordSchema = new Schema(
         returnedBy: {type:Schema.Types.ObjectId, ref:"User"},
         returnedByName: {type:String,maxlength:120},
         returnSource: {type:String,enum:["request","counter","legacy"]},
+        renewalCount: {type:Number,default:0,min:0,max:1},
         issueDate: {
             type: Date,
             default: Date.now
