@@ -2,8 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
+import mongoose from 'mongoose';
+import { User } from '../src/models/user.model.js';
+import { Book } from '../src/models/book.model.js';
+import { BorrowRecord } from '../src/models/borrowRecord.model.js';
+import { Notification } from '../src/models/notification.model.js';
+import { Request } from '../src/models/request.model.js';
 
-test('browser registration, login and member dashboard', {timeout:90000}, async t => {
+test('browser registration, login and member dashboard', {timeout:180000}, async t => {
   assert.equal(process.env.MONGODB_URI,'mongodb://127.0.0.1:27017/library_ci?replicaSet=rs0');
   const server=spawn(process.execPath,['src/index.js'],{stdio:'inherit'});
   t.after(()=>server.kill());
@@ -41,5 +47,91 @@ test('browser registration, login and member dashboard', {timeout:90000}, async 
   await page.waitForLoadState('networkidle');
   const status=await page.evaluate(async()=> (await fetch('/api/books/get-all-books',{credentials:'include'})).status);
   assert.equal(status,200,'browser cookie session must authorize catalog');
+  await mongoose.connect(process.env.MONGODB_URI);
+  t.after(()=>mongoose.disconnect());
+  const member=await User.findOne({email});
+  const librarian=await User.create({fullName:'Browser Librarian',username:'lib'+suffix,email:'lib'+suffix+'@example.test',password,role:'librarian'});
+  const admin=await User.create({fullName:'Browser Admin',username:'admin'+suffix,email:'admin'+suffix+'@example.test',password,role:'admin'});
+  const makeBook=(title,isbn,availableCopies)=>Book.create({title,author:'Browser Author',edition:2,branch:'CSE',publish_year:2025,isbn_no:isbn,totalCopies:2,availableCopies});
+  const late=await makeBook('Overdue browser book','late'+suffix,1);
+  const soon=await makeBook('Due soon browser book','soon'+suffix,1);
+  const available=await makeBook('Catalog browser book','catalog'+suffix,2);
+  await BorrowRecord.create([{user:member._id,book:late._id,dueDate:new Date(Date.now()-49*3600000)},{user:member._id,book:soon._id,dueDate:new Date(Date.now()+86400000)}]);
+  const note=await Notification.create({user:member._id,message:'Browser test notice'});
+  const foreign=await Notification.create({user:librarian._id,message:'Staff notice'});
+  await t.test('member dashboards and live fines',async()=>{
+    await page.reload();
+    await page.waitForFunction(()=>document.getElementById('fineAmount')?.textContent==='30');
+    assert.equal(await page.locator('#issuedCount').textContent(),'2');
+    assert.equal(await page.locator('#dueSoonCount').textContent(),'1');
+    await page.goto(base+'/stu_fine.html');
+    await page.waitForFunction(()=>document.getElementById('fineTotal')?.textContent==='₹30');
+    assert.match(await page.locator('#fineTable').textContent(),/Overdue browser book/);
+    assert.equal(await page.getByRole('button',{name:'Pay Fine'}).count(),0);
+    await page.goto(base+'/getDueSoonBooks.html');
+    await page.locator('#booksTableBody').getByText('Due soon browser book').waitFor();
+    assert.doesNotMatch(await page.locator('#booksTableBody').textContent(),/Overdue browser book/);
+  });
+  await t.test('catalog edition search and request submission',async()=>{
+    await page.goto(base+'/book_search.html?q=2');
+    await page.locator('#bookContainer').getByText('Catalog browser book').waitFor();
+    await page.locator('#bookSearchInput').fill('2');
+    await page.locator('#bookContainer').getByText('Catalog browser book').waitFor();
+    const card=page.locator('.book').filter({hasText:'Catalog browser book'});
+    const posted=page.waitForResponse(r=>r.url().endsWith('/api/request/create')&&r.request().method()==='POST');
+    await card.getByRole('button',{name:'Request Book'}).click();
+    assert.equal((await posted).status(),200);
+    assert.ok(await Request.exists({user:member._id,book:available._id,status:'pending'}));
+  });
+  await t.test('notification read and report authorization',async()=>{
+    await page.goto(base+'/my_notifications.html');
+    const item=page.locator('.notification').filter({hasText:'Browser test notice'});
+    await item.waitFor();
+    const marked=page.waitForResponse(r=>r.url().endsWith('/api/notification/'+note._id)&&r.request().method()==='PATCH');
+    await item.click();
+    assert.equal((await marked).status(),200);
+    assert.equal((await Notification.findById(note._id)).read,true);
+    const checks=await page.evaluate(async id=>[(await fetch('/api/dashboard/stats')).status,(await fetch('/api/notification/'+id,{method:'PATCH'})).status],String(foreign._id));
+    assert.deepEqual(checks,[403,404]);
+  });
+  const login=async(account,dashboard)=>{
+    const p=await browser.newPage();
+    p.on('pageerror',e=>pageErrors.push(e.message));
+    p.on('dialog',d=>d.accept());
+    await p.goto(base+'/login.html');
+    await p.locator('#email').fill(account.email);
+    await p.locator('#password').fill(password);
+    await p.locator('button[type=submit]').click();
+    await p.waitForURL('**/'+dashboard);
+    return p;
+  };
+  await t.test('librarian approvals and staff reports',async()=>{
+    const p=await login(librarian,'librarian_dashboard.html');
+    await p.goto(base+'/verify_transactions.html');
+    const row=p.locator('#transactions tr').filter({hasText:'Catalog browser book'});
+    await row.getByRole('button',{name:'Approve'}).waitFor();
+    const approved=p.waitForResponse(r=>r.url().endsWith('/api/request/handle')&&r.request().method()==='PATCH');
+    await row.getByRole('button',{name:'Approve'}).click();
+    assert.equal((await approved).status(),200);
+    await p.waitForFunction(()=>document.getElementById('transactionSummary')?.textContent==='0 pending requests');
+    assert.equal((await Book.findById(available._id)).availableCopies,1);
+    await p.goto(base+'/reports.html');
+    await p.waitForFunction(()=>document.getElementById('totalUsers')?.textContent==='3');
+    assert.equal(await p.locator('#issuedBooks').textContent(),'3');
+    assert.equal(await p.locator('#totalFines').textContent(),'₹30');
+    await p.close();
+  });
+  await t.test('admin report and member logout',async()=>{
+    const p=await login(admin,'admin_dashboard.html');
+    await p.goto(base+'/reports.html');
+    await p.waitForFunction(()=>document.getElementById('totalUsers')?.textContent==='3');
+    await p.close();
+    await page.goto(base+'/student_faculty_dashboard.html');
+    await page.locator('.logout a').click();
+    await page.waitForURL('**/login.html');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('currentUser')),null);
+    await page.goto(base+'/stu_fine.html');
+    await page.waitForURL('**/login.html');
+  });
   assert.deepEqual(pageErrors,[],'uncaught browser errors');
 });

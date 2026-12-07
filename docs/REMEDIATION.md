@@ -47,9 +47,10 @@ Run 52 (e393fb68b5839de94d91bbbc09c9965e40326c41): 33 passing subtests and 1 pas
 Business-rule decisions are documented in docs/BUSINESS_RULES.md. No payment implementation or retroactive fine migration.
 
 ## Phase 4 — implementation in progress
-- [ ] Staff reports API, real fine views, navigation and field corrections committed; awaiting CI.
+- [x] Four broken navigation links repaired; CI run 60 confirms no missing local links among 29 pages. Existing backend suite and basic browser passed.
+- [ ] Staff reports API, real fine views and field corrections committed; expanded role-specific browser verification pending.
 - [ ] Server-backed current user, cookie refresh and logout handling committed; awaiting browser verification.
-- [ ] Notification read action and live transaction verification page committed; expanded browser coverage pending.
+- [ ] Notification read action and live transaction verification page committed; expanded browser tests committed for student fine/due-soon/catalog/notification flow, librarian approval/report, admin report and logout. Awaiting CI.
 
 ## Later phases
 - [ ] Existing database migration and physical stock reconciliation: audit and review before release.
