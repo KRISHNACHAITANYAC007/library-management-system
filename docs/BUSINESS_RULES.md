@@ -17,3 +17,5 @@
 - Profile metadata editing: authenticated users may change their own name/username; administrators may edit non-admin profiles. Other admin accounts, email, roles, credentials and account status are not editable through these endpoints. Last editor/time retained; no full audit log or deactivation implementation.
 
 - Reversible account status: administrators can deactivate/reactivate non-admin users only. Active loans and pending requests must be resolved first; returned history is preserved. Status changes revoke sessions and recovery credentials; inactive accounts cannot sign in or obtain reset links. Legacy accounts default to active. No fine-based restriction is introduced.
+
+- Request history: pending requests transition once to approved, rejected or cancelled. Decision time and actor retained, with original book title for new requests. Staff approval/rejection and circulation/notification commit atomically; cancellation is owner-only. Terminal history does not prevent new valid requests or book archival. Previously deleted requests cannot be recovered; existing records without decision metadata show unknown values.

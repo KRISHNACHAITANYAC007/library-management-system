@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MANAGE REQUESTS | LMS</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/assets/css/request-history.css">
 </head>
 
 <body>
@@ -45,9 +46,11 @@
 </form>
 </section>
 
-<section class="table_of_books">
+<section class="table_of_books request-history-table" tabindex="0" aria-label="Request history table">
 
 <h2>All Requests</h2>
+<label for="historyStatus">Status</label>
+<select id="historyStatus"><option value="all">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="cancelled">Cancelled</option></select>
 
 <table class="booktable">
 
@@ -57,7 +60,9 @@
 <th>Book</th>
 <th>Type</th>
 <th>Status</th>
-<th>Date</th>
+<th>Requested</th>
+<th>Decision time</th>
+<th>Handled by</th>
 <th>Action</th>
 </tr>
 </thead>
@@ -65,7 +70,7 @@
 <tbody id="requestTable">
 
 <tr>
-<td colspan="6">Loading...</td>
+<td colspan="8">Loading...</td>
 </tr>
 
 </tbody>
@@ -136,14 +141,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         function renderRequests(reqList) {
             table.innerHTML = "";
             if(reqList.length === 0){
-                table.innerHTML = `<tr><td colspan="6">No Requests Found</td></tr>`;
+                table.innerHTML = `<tr><td colspan="8">No Requests Found</td></tr>`;
                 return;
             }
 
             reqList.forEach(req => {
                 const userName = req.user ? req.user.fullName : "Unknown";
-                const bookTitle = req.book ? req.book.title : "Unknown";
-                const date = new Date(req.createdAt).toLocaleDateString("en-IN");
+                const bookTitle = req.bookTitle || req.book?.title || "Unknown";
+                const date = new Date(req.createdAt).toLocaleString("en-IN");
 
                 let actionButtons = "";
                 if(req.status === "pending"){
@@ -160,6 +165,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <td style="text-transform: capitalize;">${req.type}</td>
                     <td class="status-${req.status}">${req.status}</td>
                     <td>${date}</td>
+                    <td>${req.decidedAt ? escapeHtml(new Date(req.decidedAt).toLocaleString("en-IN")) : "—"}</td>
+                    <td>${escapeHtml(req.decidedByName || "—")}</td>
                     <td>${actionButtons}</td>
                 </tr>
                 `;
@@ -172,13 +179,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         function handleRequestSearch(e) {
             if(e) e.preventDefault();
             const q = document.getElementById("searchRequestsInput").value.toLowerCase();
-            if(!q) {
-                renderRequests(allRequests);
-                return;
-            }
+            const selected=document.getElementById("historyStatus").value;
             const filtered = allRequests.filter(r => {
+                if(selected !== "all" && r.status !== selected) return false;
                 const userName = (r.user ? r.user.fullName : "Unknown").toLowerCase();
-                const bookTitle = (r.book ? r.book.title : "Unknown").toLowerCase();
+                const bookTitle = (r.bookTitle || r.book?.title || "Unknown").toLowerCase();
                 return userName.includes(q) || 
                        bookTitle.includes(q) || 
                        r.type.toLowerCase().includes(q) || 
@@ -189,9 +194,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         document.getElementById("searchRequestsForm").addEventListener("submit", handleRequestSearch);
         document.getElementById("searchRequestsInput").addEventListener("input", handleRequestSearch);
+        document.getElementById("historyStatus").addEventListener("change",handleRequestSearch);
         document.getElementById("resetRequestsBtn").addEventListener("click", () => {
             document.getElementById("searchRequestsInput").value = "";
-            renderRequests(allRequests);
+            document.getElementById("historyStatus").value = "all";
+            handleRequestSearch();
         });
 
         // Check for URL query
@@ -207,7 +214,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     } catch(err){
 
-        console.error(err)
+        showPageError("Unable to load request history: "+err.message)
 
     }
 

@@ -132,7 +132,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const requests = res.data || []
 
         // FILTER RETURN REQUESTS ONLY
-        allReturnRequests = requests.filter(r => r.type === "return")
+        allReturnRequests = requests.filter(r => r.type === "return" && r.status === "pending")
 
         renderReturnRequests(allReturnRequests)
 

@@ -283,5 +283,38 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
       await memberPage.waitForURL('**/student_faculty_dashboard.html');
     }finally{await memberPage.close();await p.close();}
   });
+  await t.test('member and librarian request history on mobile',async()=>{
+    const account=await User.create({fullName:'Browser History Member',username:'history'+suffix,email:'history'+suffix+'@example.test',password});
+    const sample=await makeBook('History <Book> '+suffix,'history-'+suffix,2);
+    const m=await login(account,'student_faculty_dashboard.html');
+    const p=await login(librarian,'librarian_dashboard.html');
+    try{
+      await m.setViewportSize({width:390,height:844});
+      await p.setViewportSize({width:390,height:844});
+      const post=()=>m.evaluate(async id=>{const r=await fetch('/api/request/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bookId:id,type:'issue'})});return r.status;},String(sample._id));
+      assert.equal(await post(),200);
+      await m.goto(base+'/my_requests.html');
+      const mr=m.locator('#requestTable tr').filter({hasText:'History <Book>'});
+      await mr.getByRole('button',{name:'Cancel'}).click();
+      await mr.getByText('cancelled',{exact:true}).waitFor();
+      assert.equal(await mr.getByRole('button',{name:'Cancel'}).count(),0);
+      assert.equal(await post(),200);
+      await p.goto(base+'/manage_requests.html');
+      await p.locator('#historyStatus').selectOption('pending');
+      const pr=p.locator('#requestTable tr').filter({hasText:'History <Book>'});
+      await pr.getByRole('button',{name:'Reject',exact:true}).click();
+      await p.waitForLoadState('domcontentloaded');
+      await p.locator('#historyStatus').selectOption('rejected');
+      await pr.getByText('rejected',{exact:true}).waitFor();
+      assert.equal(await pr.getByRole('button',{name:'Reject',exact:true}).count(),0);
+      await m.reload();
+      await m.locator('#historyStatus').selectOption('rejected');
+      await mr.getByText('rejected',{exact:true}).waitFor();
+      assert.ok((await mr.textContent()).includes(librarian.fullName));
+      for(const view of [m,p])assert.ok(await view.locator('.request-history-table').evaluate(el=>el.getBoundingClientRect().width<=innerWidth+2));
+      await p.goto(base+'/issue_requests.html');
+      await p.locator('#issueRequests').getByText('No Issue Requests Found',{exact:false}).waitFor();
+    }finally{await m.close();await p.close();}
+  });
   assert.deepEqual(pageErrors,[],'uncaught browser errors');
 });

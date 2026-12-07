@@ -90,7 +90,17 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
   await call('/request/cancel/'+cancel._id,'DELETE',null,session.accessToken);
   const reject=await call('/request/create','POST',{bookId:added._id,type:'issue'},session.accessToken);
   await call('/request/handle','PATCH',{reqId:reject._id,status:'rejected'},lib.accessToken);
-  assert.equal((await call('/request/my','GET',null,session.accessToken)).length,0);
+  const history=await call('/request/my','GET',null,session.accessToken);
+  assert.equal(history.length,4);
+  assert.deepEqual(history.map(r=>r.status).sort(),['approved','approved','cancelled','rejected']);
+  assert.ok(history.every(r=>r.decidedAt && r.decidedBy && r.decidedByName));
+  assert.equal(history.find(r=>r._id===issue._id).decidedBy,String(librarian._id));
+  assert.equal(history.find(r=>r._id===cancel._id).decidedByRole,'student');
+  assert.equal((await call('/request/my?status=pending','GET',null,session.accessToken)).length,0);
+  assert.equal((await call('/request/my?status=cancelled','GET',null,session.accessToken)).length,1);
+  await call('/request/my?status=invalid','GET',null,session.accessToken,400);
+  await call('/request/handle','PATCH',{reqId:issue._id,status:'rejected'},lib.accessToken,404);
+  await call('/request/cancel/'+cancel._id,'DELETE',null,session.accessToken,400);
   const notifications=await call('/notification/loadNotifications','GET',null,session.accessToken);
   assert.equal(notifications.length,3);
   assert.ok(notifications.some(n=>n.message.includes('rejected')));
@@ -109,6 +119,8 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-race'},lib.accessToken,201);
     const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
     const responses=await Promise.all(Array.from({length:8},()=>fetch(base+'/api/request/handle',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+lib.accessToken},body:JSON.stringify({reqId:req._id,status:'approved'})})));
+    assert.equal(responses.filter(r=>r.status===200).length,1);
+    assert.equal(responses.filter(r=>r.status===404).length,7);
     await Promise.all(responses.map(r=>r.text()));
     const after=(await call('/books/get-all-books','GET',null,session.accessToken)).find(x=>x._id===b._id);
     assert.equal(after.availableCopies,1);
@@ -595,6 +607,57 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     assert.equal(final.isActive,false);assert.equal(final.sessionId,undefined);assert.equal(final.refreshToken,undefined);
     assert.ok(await BorrowRecord.exists({_id:history._id,status:'returned'}));
     await call('/books/remove-book/'+catalog.isbn_no,'DELETE',null,lib.accessToken);
+  });
+  await t.test('request history survives competing decisions, archival and ownership checks',async()=>{
+    const {Request}=await import('../src/models/request.model.js');
+    const {BorrowRecord}=await import('../src/models/borrowRecord.model.js');
+    const {Notification}=await import('../src/models/notification.model.js');
+    const account=await User.create({fullName:'History Member',username:'history'+suffix,email:'history'+suffix+'@example.test',password});
+    const token=(await call('/users/login','POST',{email:account.email,password})).accessToken;
+    const b=await call('/books/add-book','POST',{...book,title:'History <Book>',isbn_no:book.isbn_no+'-history'},lib.accessToken,201);
+    const headers=t=>({'Content-Type':'application/json',Authorization:'Bearer '+t});
+    const creates=await Promise.all(Array.from({length:4},()=>fetch(base+'/api/request/create',{method:'POST',headers:headers(token),body:JSON.stringify({bookId:b._id,type:'issue'})})));
+    assert.equal(creates.filter(r=>r.status===200).length,1);
+    assert.equal(creates.filter(r=>r.status===409).length,3);
+    const req=(await creates.find(r=>r.status===200).json()).data;
+    await Promise.all(creates.filter(r=>r.status!==200).map(r=>r.text()));
+    await call('/request/cancel/'+req._id,'DELETE',null,session.accessToken,403);
+    const [approve,cancel]=await Promise.all([
+      fetch(base+'/api/request/handle',{method:'PATCH',headers:headers(lib.accessToken),body:JSON.stringify({reqId:req._id,status:'approved'})}),
+      fetch(base+'/api/request/cancel/'+req._id,{method:'DELETE',headers:headers(token)})
+    ]);
+    assert.equal([approve,cancel].filter(r=>r.status===200).length,1);
+    const saved=await Request.findById(req._id);
+    assert.ok(['approved','cancelled'].includes(saved.status));
+    assert.ok(saved.decidedAt);assert.ok(saved.decidedBy);
+    if(saved.status==='approved'){
+        assert.equal(await BorrowRecord.countDocuments({user:account._id,book:b._id,status:'issued'}),1);
+        assert.equal(await Notification.countDocuments({user:account._id}),1);
+        const ret=await call('/request/create','POST',{bookId:b._id,type:'return'},token);
+        await call('/request/handle','PATCH',{reqId:ret._id,status:'approved'},lib.accessToken);
+    }else{
+        assert.equal(await BorrowRecord.countDocuments({user:account._id,book:b._id}),0);
+        assert.equal(await Notification.countDocuments({user:account._id}),0);
+    }
+    await Promise.all([approve.text(),cancel.text()]);
+    const next=await call('/request/create','POST',{bookId:b._id,type:'issue'},token);
+    await call('/request/handle','PATCH',{reqId:next._id,status:'rejected'},lib.accessToken);
+    await call('/books/update-book/'+b._id,'PATCH',{title:'Renamed History Book'},lib.accessToken);
+    await call('/books/remove-book/'+b.isbn_no,'DELETE',null,lib.accessToken);
+    const own=await call('/request/my','GET',null,token);
+    assert.equal(own.find(r=>r._id===req._id).bookTitle,'History <Book>');
+    assert.ok(own.every(r=>r.status!=='pending'));
+    assert.ok(!(await call('/request/my','GET',null,session.accessToken)).some(r=>r._id===req._id));
+    const staff=await call('/request/all?status=rejected','GET',null,lib.accessToken);
+    assert.ok(staff.some(r=>r._id===next._id && r.decidedByName==='CI Librarian'));
+    assert.ok(staff.every(r=>r.status==='rejected' && !('password' in r.user)));
+    await call('/request/all?status=invalid','GET',null,lib.accessToken,400);
+    const admin=await User.create({fullName:'History Admin',username:'historyadmin'+suffix,email:'historyadmin'+suffix+'@example.test',password,role:'admin'});
+    const adminToken=(await call('/users/login','POST',{email:admin.email,password})).accessToken;
+    await call('/users/remove/'+account._id,'DELETE',null,adminToken,409);
+    await call('/users/remove/'+librarian._id,'DELETE',null,adminToken,409);
+    assert.equal((await call('/users/status/'+account._id,'PATCH',{isActive:false},adminToken)).isActive,false);
+    assert.ok(await Request.exists({_id:next._id,status:'rejected'}));
   });
   await call('/books/remove-book/'+book.isbn_no,'DELETE',null,lib.accessToken);
   await call('/users/logout','POST',{},session.accessToken);

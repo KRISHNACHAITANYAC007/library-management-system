@@ -130,7 +130,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const requests = res.data || []
 
         // FILTER ISSUE REQUESTS ONLY
-        allIssueRequests = requests.filter(r => r.type === "issue")
+        allIssueRequests = requests.filter(r => r.type === "issue" && r.status === "pending")
 
         renderIssueRequests(allIssueRequests)
 

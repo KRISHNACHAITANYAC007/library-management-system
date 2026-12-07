@@ -1,0 +1,5 @@
+.request-history-table {max-width:100%; overflow-x:auto; box-sizing:border-box;}
+.request-history-table .booktable {min-width:650px;}
+.request-history-table select {margin:8px; padding:8px; max-width:95%;}
+.request-history-table th,.request-history-table td {overflow-wrap:anywhere;}
+.status-cancelled {color:#565e69; font-weight:600;}

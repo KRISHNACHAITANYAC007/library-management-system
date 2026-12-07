@@ -82,11 +82,11 @@ Loan fields: _id, user, book, issueDate, dueDate, returnDate, status, fine. Read
 | --- | --- | --- | --- | --- |
 | POST | /api/request/create | Auth | bookId, type issue/return; pending request | 200 |
 | GET | /api/request/my | Auth | Own requests, populated books | 200 |
-| DELETE | /api/request/cancel/:reqId | Auth | Cancel own pending request | 200 |
+| DELETE | /api/request/cancel/:reqId | Auth | Mark own pending request cancelled (retain history) | 200 |
 | GET | /api/request/all | Librarian | Requests with safe user/book projections | 200 |
 | PATCH | /api/request/handle | Librarian | reqId, status approved/rejected | 200 |
 
-Processed requests are removed and a notification created. Failed approval preserves the pending request. Issue requires no active loan for that book; return requires an active loan. Approval sets due date server-side.
+Requests are retained with pending, approved, rejected or cancelled status. Approval/rejection and notification creation are atomic with circulation; cancellation retains the record without a staff notification. Terminal decisions cannot be repeated. Failed approval preserves the pending request. Both GET request endpoints accept optional ?status=pending|approved|rejected|cancelled; omitting it returns all history (newest first). Records include bookTitle snapshot, decidedAt, decidedBy, decidedByName and decidedByRole when available. Legacy records may lack metadata; no fabricated historical decisions. Staff attribution excludes credential fields. Issue requires no active loan for that book; return requires an active loan. Approval sets due date server-side.
 
 ## Notifications, reports and health
 

@@ -18,12 +18,21 @@ const requestSchema = new Schema({
     },
     status : {
         type: String,
-        enum:["pending","approved","rejected"],
+        enum:["pending","approved","rejected","cancelled"],
         default: "pending"
 
     },
+    bookTitle: {type:String, maxlength:300},
+    decidedAt: {type:Date},
+    decidedBy: {type:Schema.Types.ObjectId, ref:"User"},
+    decidedByName: {type:String, maxlength:120},
+    decidedByRole: {type:String, enum:["student","faculty","librarian","admin"]}
 },{timestamps : true})
 
 requestSchema.index({ user: 1, book: 1, type: 1 }, { unique: true, partialFilterExpression: { status: "pending" }, name: "unique_pending_request" });
+
+requestSchema.index({user:1,createdAt:-1});
+requestSchema.index({status:1,createdAt:-1});
+requestSchema.index({decidedBy:1});
 
 export const Request = mongoose.model("Request", requestSchema)

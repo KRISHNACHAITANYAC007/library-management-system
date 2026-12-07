@@ -9,6 +9,7 @@
 <title>My Requests | LMS</title>
 
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/assets/css/request-history.css">
 
 </head>
 
@@ -54,9 +55,11 @@
 </section>
 
 
-<section class="table_of_books">
+<section class="table_of_books request-history-table" tabindex="0" aria-label="Request history table">
 
 <h2>My Requests</h2>
+<label for="historyStatus">Status</label>
+<select id="historyStatus"><option value="all">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="cancelled">Cancelled</option></select>
 
 <table class="booktable">
 
@@ -65,7 +68,9 @@
 <th>Book</th>
 <th>Type</th>
 <th>Status</th>
-<th>Date</th>
+<th>Requested</th>
+<th>Decision time</th>
+<th>Handled by</th>
 <th>Action</th>
 </tr>
 </thead>
@@ -73,7 +78,7 @@
 <tbody id="requestTable">
 
 <tr>
-<td colspan="5">Loading...</td>
+<td colspan="7">Loading...</td>
 </tr>
 
 </tbody>
@@ -145,7 +150,7 @@ const res = await RequestService.getMyRequests()
 
 allRequests = res.data || []
 
-renderRequests(allRequests)
+filterRequests()
 
 }
 
@@ -155,7 +160,7 @@ console.error(err)
 
 document.getElementById("requestTable").innerHTML = `
 <tr>
-<td colspan="5">Failed to load requests</td>
+<td colspan="7">Failed to load requests</td>
 </tr>
 `
 
@@ -172,7 +177,7 @@ function renderRequests(requests) {
     if(requests.length === 0){
         table.innerHTML = `
         <tr>
-        <td colspan="5" style="text-align:center; padding:20px;">No requests found</td>
+        <td colspan="7" style="text-align:center; padding:20px;">No requests found</td>
         </tr>
         `
         return
@@ -182,13 +187,13 @@ function renderRequests(requests) {
 
         const row = document.createElement("tr")
 
-        const book = req.book ? req.book.title : "Unknown"
+        const book = req.bookTitle || req.book?.title || "Unknown"
 
         const type = req.type
 
         const status = req.status
 
-        const date = new Date(req.createdAt).toLocaleDateString("en-IN")
+        const date = new Date(req.createdAt).toLocaleString("en-IN")
 
         let actionBtn = "-"
 
@@ -214,6 +219,8 @@ function renderRequests(requests) {
         </td>
 
         <td>${date}</td>
+        <td>${req.decidedAt ? escapeHtml(new Date(req.decidedAt).toLocaleString("en-IN")) : "—"}</td>
+        <td>${escapeHtml(req.decidedByName || "—")}</td>
 
         <td>${actionBtn}</td>
         `
@@ -226,13 +233,10 @@ function renderRequests(requests) {
 function filterRequests() {
     const query = document.getElementById("requestSearchInput").value.trim().toLowerCase();
 
-    if (!query) {
-        renderRequests(allRequests);
-        return;
-    }
-
+    const selected = document.getElementById("historyStatus").value;
     const filtered = allRequests.filter(req => {
-        const book = (req.book ? req.book.title : "").toLowerCase();
+        if(selected !== "all" && req.status !== selected) return false;
+        const book = (req.bookTitle || req.book?.title || "").toLowerCase();
         const type = (req.type || "").toLowerCase();
         const status = (req.status || "").toLowerCase();
         return book.includes(query) || type.includes(query) || status.includes(query);
@@ -285,7 +289,7 @@ acInput.addEventListener("input", function() {
     const suggestions = [];
 
     allRequests.forEach(req => {
-        const bookTitle = req.book ? req.book.title : null;
+        const bookTitle = req.bookTitle || req.book?.title;
         if (bookTitle && bookTitle.toLowerCase().includes(val) && !seen.has(bookTitle.toLowerCase())) {
             seen.add(bookTitle.toLowerCase());
             suggestions.push({ label: bookTitle, sub: `${req.type} - ${req.status}` });
@@ -324,10 +328,13 @@ document.addEventListener("click", function(e) {
     if (!acInput.contains(e.target) && !acList.contains(e.target)) acList.classList.remove("active");
 });
 
+document.getElementById("historyStatus").addEventListener("change",filterRequests);
+
 // Reset button
 document.getElementById("resetBtn").addEventListener("click", () => {
     acInput.value = "";
-    renderRequests(allRequests);
+    document.getElementById("historyStatus").value = "all";
+    filterRequests();
 });
 
 </script>
