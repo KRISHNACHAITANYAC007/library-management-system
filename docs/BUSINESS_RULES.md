@@ -6,5 +6,8 @@
 - Due soon: issued loans due from now through the next 72 hours, inclusive.
 - Stock: nonnegative integer copies, reconciled against active loans in a transaction.
 - Existing roles and approval rules remain in effect.
-- No payment processing or fine-based borrowing bans are introduced; the prototype fines UI is pending Phase 4.
+- No payment processing or fine-based borrowing bans are introduced; the fines UI displays accrued and recorded fines without payment functionality.
 - API errors have statusCode, success, data, message and errors; internal error details are not sent to clients.
+
+- Processed requests are removed from the pending queue; notifications communicate decisions. Persistent request decision history is not implemented.
+- Direct issue/return is librarian-only and scoped to the librarian's own account.

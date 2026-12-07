@@ -71,10 +71,17 @@ Evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/acti
 Verified application commit: d0f05983ba6d35ca25e87cbde26475591e1021bf. Run 78 recorded 69 passing Node test results including four aggregate parent tests (35 backend + 4 runtime + 2 deployment + 27 browser + 1 performance), plus the successful synthetic recovery check and dependency audits.
 - [ ] Actual hosting, TLS, production backup/restore, existing database migration and real traffic capacity remain deployment gates; no deployment performed.
 
-## Later phases
+## Phase 6 — documentation and release review in progress
+- [x] Professional README, repository organization review and installation guide.
+- [x] Architecture, data model, API reference and business rules.
+- [x] Deployment runbook, recovery limitations, unreleased changelog and consolidated test evidence.
+- [x] Draft PR readiness assessment; no tag, merge or deployment.
+- [ ] Final CI on documentation candidate and head verification.
+
+## Outstanding release gates
 - [ ] Existing database migration and physical stock reconciliation: audit and review before release.
 - [ ] Residual UI review: exhaustive visual/device coverage, remaining placeholder/footer review and workflows outside automated scenarios.
 - [ ] Production security follow-up: real TLS/proxy configuration, distributed rate limiting if multi-instance, broader security assessment. Isolated session concurrency/expiry, cookie and origin checks passed.
-- [ ] Release: final CI, documentation and user-approved merge.
+- [ ] Owner review and explicit approval before merge/deployment.
 
 Phases 1–5 are complete against their implemented acceptance tests, not an exhaustive security certification. Run 78 was fully green including the three-engine browser matrix and isolated deployment checks. A committed change is not a verified fix until the corresponding test passes.

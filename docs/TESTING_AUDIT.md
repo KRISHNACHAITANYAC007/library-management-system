@@ -1,7 +1,9 @@
 # Library Management System — testing and remediation audit
 
 Baseline: 9b8fbd3e2ab4e06cf48c4f021b16fefe7e70c04d (cleanup branch), 2026-12-07.
-Latest verified CI: https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47748511853
+Historical baseline CI: https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47748511853
+
+**Historical baseline audit.** Findings describe the pre-remediation state. See [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md) and [REMEDIATION.md](REMEDIATION.md) for current evidence.
 
 ## Runtime-confirmed application defects
 
