@@ -27,6 +27,33 @@ Install Node.js and npm, and make a MongoDB instance available. From the reposit
 
 Keep `.env` out of version control. Start the server with `npm start` or use `npm run dev` for automatic restarts during development. Open http://localhost:8000 (or your configured port). Express serves the frontend and API from the same origin. The reports page requires a dashboard API that is not currently implemented.
 
+## Repository structure
+
+```text
+public/
+  assets/
+    css/          Shared styles
+    js/           Shared API client and frontend helpers
+    images/       Logos, gallery images and book-cover assets
+  pages/
+    home/         Landing page
+    auth/         Login and registration
+    admin/        Administration and user management
+    catalog/      Book search and catalog management
+    circulation/  Borrowing and request workflows
+    librarian/    Librarian dashboard and reports
+    member/       Student/faculty dashboard and personal records
+src/
+  controllers/    Request handlers
+  db/             MongoDB connection
+  middlewares/    Authentication and authorization
+  models/         Mongoose schemas
+  routers/        Express API routes
+  utils/          Shared response and error utilities
+```
+
+Express serves the grouped HTML pages at their original URLs (for example, `/login.html` and `/book_search.html`). Shared assets use `/assets/css/`, `/assets/js/` and `/assets/images/`; existing root-level asset URLs remain supported for compatibility. Start the Express server rather than opening individual HTML files directly.
+
 ## API overview
 
 | Route group | Responsibility |

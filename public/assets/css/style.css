@@ -107,7 +107,7 @@ main{
 
 .hero {
     height: 80vh;
-    background-image: url("image.png"); 
+    background-image: url("/assets/images/background.png"); 
     background-size: cover;
     background-position: center;
     position: relative;
