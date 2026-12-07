@@ -340,6 +340,74 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     assert.equal(await User.exists({_id:unused._id}),null);
     assert.equal(await Notification.countDocuments({user:unused._id}),0);
   });
+  await t.test('fine policy boundaries and returned history', async () => {
+    const {calculateFine,withLiveFines,dueSoonRange,DAY_MS}=await import('../src/services/fine.service.js');
+    const due=new Date('2026-01-01T00:00:00Z');
+    for(const [offset,expected] of [[-1,0],[0,0],[1,10],[DAY_MS,10],[DAY_MS+1,20],[2*DAY_MS,20]]) {
+      assert.equal(calculateFine(due,new Date(+due+offset)),expected);
+    }
+    const record={status:'returned',dueDate:due,fine:3};
+    assert.equal(withLiveFines([{toJSON:()=>({...record})}],new Date(+due+DAY_MS))[0].fine,3);
+    assert.equal(+dueSoonRange(due).$lte,+due+3*DAY_MS);
+  });
+  await t.test('all overdue views agree without modifying stored fine; return settles amount', async () => {
+    const {BorrowRecord}=await import('../src/models/borrowRecord.model.js');
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-live-fine'},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    await call('/request/handle','PATCH',{reqId:req._id,status:'approved'},lib.accessToken);
+    const record=await BorrowRecord.findOne({book:b._id,status:'issued'});
+    await BorrowRecord.updateOne({_id:record._id},{$set:{dueDate:new Date(Date.now()-49*3600000),fine:0}});
+    for(const [path,token] of [['/borrow/my-overdue',session.accessToken],['/borrow/overdue',lib.accessToken],['/books/overdue-books',lib.accessToken],['/borrow/my-records',session.accessToken],['/borrow/all-records',lib.accessToken]]) {
+      const rows=await call(path,'GET',null,token);
+      assert.equal(rows.find(x=>x._id===String(record._id)).fine,30,path);
+    }
+    assert.equal((await BorrowRecord.findById(record._id)).fine,0);
+    const ret=await call('/request/create','POST',{bookId:b._id,type:'return'},session.accessToken);
+    await call('/request/handle','PATCH',{reqId:ret._id,status:'approved'},lib.accessToken);
+    const settled=await BorrowRecord.findById(record._id);
+    assert.equal(settled.status,'returned');
+    assert.equal(settled.fine,30);
+  });
+  await t.test('API failures have a stable JSON contract', async () => {
+    const check=async(path,options,status)=>{
+      const response=await fetch(base+'/api'+path,options);
+      assert.equal(response.status,status);
+      assert.match(response.headers.get('content-type')||'',/application\/json/);
+      const body=await response.json();
+      assert.equal(body.statusCode,status);
+      assert.equal(body.success,false);
+      assert.equal(body.data,null);
+      assert.equal(typeof body.message,'string');
+      assert.ok(Array.isArray(body.errors));
+      assert.equal(Object.hasOwn(body,'stack'),false);
+    };
+    await check('/missing-endpoint',{},404);
+    await check('/users/register',{method:'POST',headers:{'Content-Type':'application/json'},body:'{'},400);
+    await check('/books/get-all-books',{},401);
+    await check('/users/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:'x'.repeat(17000)})},413);
+    await check('/request/cancel/invalid-id',{method:'DELETE',headers:{Authorization:'Bearer '+session.accessToken}},400);
+  });
+  await t.test('catalog metadata rejects invalid types and ranges', async () => {
+    for(const [i,invalid] of [{title:17},{author:' '},{branch:'invalid'},{publish_year:0},{edition:1.5},{totalCopies:true},{totalCopies:'2e1'}].entries()) {
+      await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-metadata-'+i,...invalid},lib.accessToken,400);
+    }
+    await call('/books/update-book/'+added._id,'PATCH',{},lib.accessToken,400);
+    await call('/books/update-book/'+added._id,'PATCH',{title:42},lib.accessToken,400);
+    const updated=await call('/books/update-book/'+added._id,'PATCH',{edition:'2',publish_year:'2025',totalCopies:'3'},lib.accessToken);
+    assert.equal(updated.edition,2);
+    assert.equal(updated.publish_year,2025);
+    assert.equal(updated.availableCopies,3);
+  });
+  await t.test('account identifiers normalize and reject oversized names', async () => {
+    const account={fullName:'  Normalized User  ',username:'Normalize'+suffix,email:'Normalize'+suffix+'@example.test',password};
+    const registered=await call('/users/register','POST',account,null,201);
+    assert.equal(registered.fullName,'Normalized User');
+    assert.equal(registered.username,account.username.toLowerCase());
+    await call('/users/register','POST',{...account,username:'another'+suffix,email:account.email.toLowerCase()},null,409);
+    await call('/users/register','POST',{...account,fullName:'x'.repeat(121),username:'long'+suffix,email:'long'+suffix+'@example.test'},null,400);
+    const logged=await call('/users/login','POST',{email:' '+account.email.toUpperCase()+' ',password});
+    assert.ok(logged.accessToken);
+  });
   // Security expectations: ordinary members must not read other users' records.
   await t.test('member cannot access global borrowing records', async () => {
     await call('/borrow/all-records','GET',null,session.accessToken,403);
