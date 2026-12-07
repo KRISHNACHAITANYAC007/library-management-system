@@ -52,26 +52,29 @@ Business-rule decisions are documented in docs/BUSINESS_RULES.md. No payment imp
 - [x] Staff reports and transaction approval, notification read/ownership, admin report, member logout and protected-page redirect verified.
 - [x] Additional legacy table rendering corrections, ISBN removal event handling and administrator overdue navigation committed. Catalog punctuation/removal regression passed in run 66.
 - [x] Final backend, browser, performance and dependency CI passed on run 66.
-- [ ] Comprehensive mobile/visual review, cross-browser checks, automatic refresh expiry and remaining security review deferred to Phase 5; payment processing and automated password recovery not implemented.
+- [x] Selected mobile layout, three-engine browser checks and access-cookie expiry/refresh verified in Phase 5. Exhaustive visual/device review remains outside the tested scope; payment processing and automated password recovery not implemented.
 
 Evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47753357992
 Run 66 (commit e5a9b856d60dc71b74129bb9f7f735582434fa7c): 33 passing backend subtests plus parent (34 results); six passing browser subtests plus parent (7 results); zero failures. All four CI jobs passed. Production and full npm audits reported zero findings. Performance baseline: 20 requests, concurrency 5, median 14 ms, p95 19 ms, maximum 20 ms. All 25 original audit findings addressed (12 application defects, 9 dependency findings, 4 broken links) within tested scope.
 
-## Phase 5 — implementation in progress
-- [x] Runtime configuration, production-mode headers/cookies, browser origin policy, readiness/liveness and graceful shutdown verified in run 76 (isolated HTTP inspection, not live TLS).
-- [x] Runtime tests 4/4, backend 35/35, health/header/origin integration and audit passed in run 72. Load: 500/500 reads, 25 concurrency, 250 books, p95 164 ms, p99 232 ms, 150 req/s.
-- [x] Responsive CSS: 390px dashboard, fine, due-soon and catalog widths verified on all three engines. Firefox redirect issue resolved. Chromium and Firefox run 76 passed 9/9 each.
-- [ ] WebKit run 76 passed eight individual scenarios including expired-session logout but failed the parent uncaught-error assertion for notification fetch. Added explicit admin notification readiness assertion before leaving dashboard and diagnostic page URL; rerun pending. No error filtering.
-- [x] Expired access-cookie refresh and logout scenario passed on all three engines; isolated production-mode refresh race, shutdown, disconnected readiness and synthetic mongodump/mongorestore rehearsal passed (run 76).
-- [x] Run 76 load: 500/500 authenticated reads, 25 concurrency, 250 books, p50 73 ms, p95 120 ms, p99 168 ms, max 188 ms, 210 req/s.
-- [ ] Final browser matrix rerun on follow-up commit.
-Evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47754548370
-- [ ] Real production infrastructure and data migration remain unverified; no deployment.
+## Phase 5 — scoped isolated verification complete
+- [x] Runtime configuration (4 tests), production-mode headers/cookies, browser origin policy, readiness/liveness and graceful shutdown verified (isolated HTTP inspection, not live TLS).
+- [x] Backend regression: 34 subtests plus parent, all passing; 29 pages, no broken local navigation links. Dependency audits report zero findings.
+- [x] Responsive CSS: dashboard, fine, due-soon and catalog pages fit the 390px viewport on all three engines. Firefox competing redirects resolved.
+- [x] WebKit notification regression: explicit admin notification readiness before navigation and improved error reporting; final uncaught-error assertion passed without filtering.
+- [x] Final browser matrix: Chromium, Firefox and WebKit each passed eight subtests plus parent (27 total results).
+- [x] Expired access-cookie refresh and logout on all three engines; two isolated deployment tests covering production-mode startup, secure cookie flags, HSTS, one-winner refresh race, cross-origin rejection, graceful shutdown and disconnected readiness.
+- [x] Synthetic mongodump/mongorestore rehearsal verified fixture data and unique-index restoration.
+- [x] Final catalog load: 500/500 authenticated reads, 25 concurrency, 250 books, p50 74 ms, p95 122 ms, p99 166 ms, max 186 ms, 207 req/s.
+- [x] All six CI jobs passed on run 78; no remaining regression failures in the tested scope.
+Evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47754790459
+Verified application commit: d0f05983ba6d35ca25e87cbde26475591e1021bf. Run 78 recorded 69 passing Node test results including four aggregate parent tests (35 backend + 4 runtime + 2 deployment + 27 browser + 1 performance), plus the successful synthetic recovery check and dependency audits.
+- [ ] Actual hosting, TLS, production backup/restore, existing database migration and real traffic capacity remain deployment gates; no deployment performed.
 
 ## Later phases
 - [ ] Existing database migration and physical stock reconciliation: audit and review before release.
-- [ ] UI follow-up: responsive and cross-browser checks, remaining placeholder/footer review and complete role-specific workflow coverage.
-- [ ] Security follow-up: session concurrency/expiry, cookie/CSRF and deployment configuration review, distributed rate limiting as appropriate.
+- [ ] Residual UI review: exhaustive visual/device coverage, remaining placeholder/footer review and workflows outside automated scenarios.
+- [ ] Production security follow-up: real TLS/proxy configuration, distributed rate limiting if multi-instance, broader security assessment. Isolated session concurrency/expiry, cookie and origin checks passed.
 - [ ] Release: final CI, documentation and user-approved merge.
 
-Phases 1–4 are complete against their implemented acceptance tests, not an exhaustive security certification. Run 66 was fully green including the expanded Phase 4 browser regression suite. A committed change is not a verified fix until the corresponding test passes.
+Phases 1–5 are complete against their implemented acceptance tests, not an exhaustive security certification. Run 78 was fully green including the three-engine browser matrix and isolated deployment checks. A committed change is not a verified fix until the corresponding test passes.
