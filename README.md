@@ -85,7 +85,7 @@ Integration, performance, browser and deployment tests require the dedicated CI 
 
 ## Limitations
 
-Actual production hosting, TLS, real-data migration, backup recovery, monitoring and broader device/security testing remain unverified. Payments, reservations and AI features are not implemented. Password recovery is verified in isolated Phase 7.1 CI and is disabled until trusted SMTP and origin configuration are provided. Processed requests leave the pending queue but are retained in request history (Phase 8.1 verified). Previously deleted requests cannot be recovered.
+Actual production hosting, TLS, real-data migration, backup recovery, monitoring and broader device/security testing remain unverified. Online payment gateways, reservations and AI features are not implemented. Password recovery is verified in isolated Phase 7.1 CI and is disabled until trusted SMTP and origin configuration are provided. Processed requests leave the pending queue but are retained in request history (Phase 8.1 verified). Previously deleted requests cannot be recovered.
 
 Do not commit secrets, tokens or database dumps. Keep new feature work separate from the remediation baseline.
 
@@ -113,6 +113,6 @@ Librarians can issue and return books for active students/faculty at the counter
 
 Members can request one 10-day extension per active, non-overdue loan. Librarians approve or reject through request history. Returns take priority and renewal never alters stock. [CI run 97](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47763959980) passed all six jobs. See [feature tracker](docs/FEATURE_COMPLETION.md).
 
-## Offline fine settlement (Phase 8.4 candidate)
+## Offline fine settlement (Phase 8.4 verified)
 
-Librarians record full finalized fines received by cash or external UPI; members view outstanding and paid totals and printable receipts. No online money collection. Use synthetic references in demos. See [feature tracker](docs/FEATURE_COMPLETION.md) for verification.
+Librarians record full finalized fines received by cash or external UPI; members view outstanding and paid totals and printable receipts. No online money collection. Use synthetic references in demos. [CI run 99](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47765019183) passed all six jobs. See [feature tracker](docs/FEATURE_COMPLETION.md).
