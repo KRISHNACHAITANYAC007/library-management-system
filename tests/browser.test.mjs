@@ -133,5 +133,21 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
     await page.goto(base+'/stu_fine.html');
     await page.waitForURL('**/login.html');
   });
+  await t.test('catalog punctuation renders literally and removal preserves ISBN',async()=>{
+    const p=await login(librarian,'librarian_dashboard.html');
+    const title='Algorithms <Basics> & Practice';
+    const isbn="edition's-"+suffix;
+    const sample=await makeBook(title,isbn,2);
+    await p.goto(base+'/remove_book.html');
+    const row=p.locator('tr').filter({hasText:title});
+    await row.waitFor();
+    assert.match(await row.textContent(),/Algorithms <Basics> & Practice/);
+    assert.ok((await row.locator('td').nth(1).textContent()).includes(isbn));
+    const removed=p.waitForResponse(r=>r.url().includes('/api/books/remove-book/')&&r.request().method()==='DELETE');
+    await row.getByRole('button',{name:'Remove'}).click();
+    assert.equal((await removed).status(),200);
+    assert.equal((await Book.findById(sample._id)).archived,true);
+    await p.close();
+  });
   assert.deepEqual(pageErrors,[],'uncaught browser errors');
 });

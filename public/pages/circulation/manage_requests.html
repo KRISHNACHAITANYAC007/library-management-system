@@ -98,8 +98,8 @@
 
 <div class="footer-section">
 <h4>Contact</h4>
-<p>Email: library@lms.com</p>
-<p>Phone: +91 98765 43210</p>
+<p>Contact your institution’s library desk</p>
+<p><a href="contact-us.html">Contact information</a></p>
 </div>
 
 </div>
@@ -120,11 +120,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     try {
 
-        const user = JSON.parse(localStorage.getItem("currentUser"));
+        const user = currentUser();
         if (user) {
             // Update username displays
             document.querySelector(".user_details").innerHTML = `
-                <span><strong>Librarian Name:</strong> ${user.fullName || user.username}</span>
+                <span><strong>Librarian Name:</strong> ${escapeHtml(user.fullName || user.username)}</span>
                 <span><strong>Librarian ID:</strong> ${user._id.slice(-6).toUpperCase()}</span>
             `;
             document.querySelector(".welcome h2").textContent = `Welcome, ${user.fullName || user.username} 🙌`;
@@ -155,8 +155,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 table.innerHTML += `
                 <tr>
-                    <td>${userName}</td>
-                    <td>${bookTitle}</td>
+                    <td>${escapeHtml(userName)}</td>
+                    <td>${escapeHtml(bookTitle)}</td>
                     <td style="text-transform: capitalize;">${req.type}</td>
                     <td class="status-${req.status}">${req.status}</td>
                     <td>${date}</td>

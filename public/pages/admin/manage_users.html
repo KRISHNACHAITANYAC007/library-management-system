@@ -125,16 +125,16 @@
 <div class="footer-section">
 <h4>Support</h4>
 <ul>
-<li><a href="#">Help</a></li>
-<li><a href="#">Rules</a></li>
-<li><a href="#">Contact</a></li>
+<li><a href="help.html">Help</a></li>
+<li><a href="help.html">Rules</a></li>
+<li><a href="contact-us.html">Contact</a></li>
 </ul>
 </div>
 
 <div class="footer-section">
 <h4>Contact</h4>
-<p>Email: library@lms.com</p>
-<p>Phone: +91 98765 43210</p>
+<p>Contact your institution’s library desk</p>
+<p><a href="contact-us.html">Contact information</a></p>
 </div>
 
 </div>
@@ -157,11 +157,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     // -------------------------
     // LOAD ADMIN INFO
     // -------------------------
-    const user = JSON.parse(localStorage.getItem("currentUser"))
+    const user = currentUser()
 
     if (user) {
         document.querySelector(".user_details").innerHTML = `
-            <span><strong>Admin Name:</strong> ${user.fullName || user.username}</span>
+            <span><strong>Admin Name:</strong> ${escapeHtml(user.fullName || user.username)}</span>
             <span><strong>Admin ID:</strong> ${user._id.slice(-6).toUpperCase()}</span>
         `
     }
@@ -223,8 +223,8 @@ function renderUsers(users) {
         table.innerHTML += `
         <tr>
             <td>${user._id.slice(-6).toUpperCase()}</td>
-            <td>${user.fullName || user.username}</td>
-            <td>${user.email}</td>
+            <td>${escapeHtml(user.fullName || user.username)}</td>
+            <td>${escapeHtml(user.email)}</td>
             <td>${user.role}</td>
             <td class="status-Ok">${user.isBlocked ? "Blocked" : "Active"}</td>
             <td>
@@ -246,7 +246,7 @@ async function removeUser(id) {
         })
         loadUsers()
     } catch (err) {
-        console.error("Remove failed:", err)
+        showPageError(err.message)
     }
 }
 

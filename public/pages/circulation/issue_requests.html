@@ -99,8 +99,8 @@
 
 <div class="footer-section">
 <h4>Contact</h4>
-<p>Email: library@lms.com</p>
-<p>Phone: +91 98765 43210</p>
+<p>Contact your institution’s library desk</p>
+<p><a href="contact-us.html">Contact information</a></p>
 </div>
 
 </div>
@@ -183,9 +183,9 @@ function renderIssueRequests(requests) {
         table.innerHTML += `
         <tr>
 
-        <td>${user}</td>
+        <td>${escapeHtml(user)}</td>
 
-        <td>${book}</td>
+        <td>${escapeHtml(book)}</td>
 
         <td>${req.type}</td>
 
@@ -284,7 +284,7 @@ acInput.addEventListener("input", function() {
     suggestions.slice(0, 8).forEach(s => {
         const div = document.createElement("div");
         div.className = "autocomplete-item";
-        div.innerHTML = `<span class="item-title">${s.label}</span><span class="item-author">${s.sub}</span>`;
+        div.innerHTML = `<span class="item-title">${escapeHtml(s.label)}</span><span class="item-author">${escapeHtml(s.sub)}</span>`;
         div.addEventListener("click", () => {
             acInput.value = s.label;
             acList.classList.remove("active");

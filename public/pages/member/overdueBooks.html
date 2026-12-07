@@ -82,8 +82,8 @@
 </div>
 <div class="footer-section">
 <h4>Contact</h4>
-<p>Email: library@lms.com</p>
-<p>Phone: +91 98765 43210</p>
+<p>Contact your institution’s library desk</p>
+<p><a href="contact-us.html">Contact information</a></p>
 </div>
 </div>
 <div class="footer-bottom">
@@ -101,7 +101,7 @@ async function loadMyOverdueBooks(){
 
     try {
         // User info
-        const user = JSON.parse(localStorage.getItem("currentUser"));
+        const user = currentUser();
         if (user) {
             document.getElementById("userName").textContent = user.fullName || user.username;
             document.getElementById("userId").textContent = user._id.slice(-6).toUpperCase();
@@ -128,13 +128,13 @@ function renderOverdue(records) {
 
     records.forEach(record => {
 
-        const book = record.book;
+        const book = record.book || {};
         const row = document.createElement("tr");
 
         row.innerHTML = `
             <td>${book._id}</td>
-            <td>${book.title}</td>
-            <td>${book.author}</td>
+            <td>${escapeHtml(book.title)}</td>
+            <td>${escapeHtml(book.author)}</td>
             <td>${new Date(record.dueDate).toLocaleDateString("en-IN")}</td>
             <td>₹${record.fine}</td>
         `;
@@ -153,7 +153,7 @@ function filterOverdue() {
     }
 
     const filtered = allOverdueRecords.filter(record => {
-        const book = record.book;
+        const book = record.book || {};
         const bookId = (book._id || "").toLowerCase();
         const title = (book.title || "").toLowerCase();
         const author = (book.author || "").toLowerCase();
@@ -185,10 +185,10 @@ acInput.addEventListener("input", function() {
     const suggestions = [];
 
     allOverdueRecords.forEach(record => {
-        const book = record.book;
+        const book = record.book || {};
         if (book.title && book.title.toLowerCase().includes(val) && !seen.has("t:" + book.title.toLowerCase())) {
             seen.add("t:" + book.title.toLowerCase());
-            suggestions.push({ label: book.title, sub: `📚 by ${book.author}` });
+            suggestions.push({ label: book.title, sub: `📚 by ${escapeHtml(book.author)}` });
         }
         if (book.author && book.author.toLowerCase().includes(val) && !seen.has("a:" + book.author.toLowerCase())) {
             seen.add("a:" + book.author.toLowerCase());
@@ -201,7 +201,7 @@ acInput.addEventListener("input", function() {
     suggestions.slice(0, 8).forEach(s => {
         const div = document.createElement("div");
         div.className = "autocomplete-item";
-        div.innerHTML = `<span class="item-title">${s.label}</span><span class="item-author">${s.sub}</span>`;
+        div.innerHTML = `<span class="item-title">${escapeHtml(s.label)}</span><span class="item-author">${escapeHtml(s.sub)}</span>`;
         div.addEventListener("click", () => {
             acInput.value = s.label;
             acList.classList.remove("active");

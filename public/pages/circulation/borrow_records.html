@@ -94,14 +94,14 @@
 <ul>
 <li><a href="librarian_dashboard.html">Dashboard</a></li>
 <li><a href="manage_requests.html">Manage Requests</a></li>
-<li><a href="all_overdueBooks.html">Overdue Books</a></li>
+<li id="overdueNav"><a href="all_overdueBooks.html">Overdue Books</a></li>
 </ul>
 </div>
 
 <div class="footer-section">
 <h4>Contact</h4>
-<p>Email: library@lms.com</p>
-<p>Phone: +91 98765 43210</p>
+<p>Contact your institution’s library desk</p>
+<p><a href="contact-us.html">Contact information</a></p>
 </div>
 
 </div>
@@ -122,13 +122,14 @@ let allRecords = [];
 document.addEventListener("DOMContentLoaded", async () => {
 
     try {
-        const user = JSON.parse(localStorage.getItem("currentUser"));
+        const user = await getCurrentUser();
+        if (user.role === "admin") document.getElementById("overdueNav").innerHTML = '<a href="reports.html">Overdue summary</a>';
         if (user) {
             document.querySelector(".user_details").innerHTML = `
                 <span><strong>Librarian Name:</strong> ${escapeHtml(user.fullName || user.username)}</span>
                 <span><strong>Librarian ID:</strong> ${user._id.slice(-6).toUpperCase()}</span>
             `;
-            document.querySelector(".welcome h2").textContent = `Welcome, ${escapeHtml(user.fullName || user.username)} 🙌`;
+            document.querySelector(".welcome h2").textContent = `Welcome, ${user.fullName || user.username} 🙌`;
         }
 
         const res = await BorrowService.getAllBorrowRecords()
@@ -170,8 +171,8 @@ function renderRecords(records) {
 
         table.innerHTML += `
         <tr>
-        <td>${userName}</td>
-        <td>${book}</td>
+        <td>${escapeHtml(userName)}</td>
+        <td>${escapeHtml(book)}</td>
         <td>${issueDate}</td>
         <td>${dueDate}</td>
         <td>${returnDate}</td>

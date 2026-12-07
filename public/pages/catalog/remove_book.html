@@ -110,18 +110,19 @@ function renderBooks(books) {
         const row = document.createElement("tr");
 
         row.innerHTML = `
-        <td><img src="image copy 16.png" class="book-img"></td>
-        <td>${book.isbn_no || "-"}</td>
-        <td>${book.title || "-"}</td>
-        <td>${book.author || "-"}</td>
-        <td>${book.edition || "-"}</td>
-        <td>${book.branch || "-"}</td>
+        <td><img src="${escapeHtml(book.coverImage || "/assets/images/default-book-cover.png")}" class="book-img" alt="Book cover"></td>
+        <td>${escapeHtml(book.isbn_no || "-")}</td>
+        <td>${escapeHtml(book.title || "-")}</td>
+        <td>${escapeHtml(book.author || "-")}</td>
+        <td>${escapeHtml(book.edition || "-")}</td>
+        <td>${escapeHtml(book.branch || "-")}</td>
         <td>${book.availableCopies || 0}/${book.totalCopies || 0}</td>
         <td>
-            <button onclick="deleteBook('${book.isbn_no}')">Remove</button>
+            <button type="button" class="remove-book-action">Remove</button>
         </td>
         `;
 
+        row.querySelector(".remove-book-action").addEventListener("click", () => deleteBook(book.isbn_no));
         tableBody.appendChild(row);
     });
 }
@@ -158,7 +159,7 @@ async function deleteBook(isbn) {
 
     } catch (error) {
         console.error(error);
-        alert("Delete failed");
+        showPageError(error.message);
     }
 }
 </script>
