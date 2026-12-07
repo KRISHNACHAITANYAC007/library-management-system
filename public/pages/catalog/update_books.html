@@ -226,7 +226,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 editionInput.value = targetBook.edition || "";
                 branchSelect.value = (targetBook.branch || "").toUpperCase();
                 yearInput.value = targetBook.publish_year || targetBook.year || "";
-                quantityInput.value = targetBook.totalCopies || targetBook.quantity || "";
+                quantityInput.value = targetBook.totalCopies ?? "";
             }
 
         } else {
@@ -258,7 +258,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 filtered = filtered.filter(b =>
                     (b.title || "").toLowerCase().includes(query) ||
                     (b.author || "").toLowerCase().includes(query) ||
-                    (b.edition || "").toLowerCase().includes(query) ||
+                    String(b.edition ?? "").toLowerCase().includes(query) ||
                     (b._id || "").toLowerCase().includes(query)
                 );
             }
@@ -286,7 +286,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const matches = allBooks.filter(b =>
                 (b.title || "").toLowerCase().includes(val) ||
                 (b.author || "").toLowerCase().includes(val) ||
-                (b.edition || "").toLowerCase().includes(val) ||
+                String(b.edition ?? "").toLowerCase().includes(val) ||
                 (b._id || "").toLowerCase().includes(val)
             ).slice(0, 8);
 
@@ -300,8 +300,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 div.className = "autocomplete-item";
 
                 div.innerHTML = `
-                    <span class="item-title">${b.title}</span>
-                    <span class="item-author">by ${b.author || "Unknown"} · ${b.edition || 'N/A'}</span>
+                    <span class="item-title">${escapeHtml(b.title)}</span>
+                    <span class="item-author">by ${escapeHtml(b.author || "Unknown")} · ${b.edition || 'N/A'}</span>
                 `;
 
                 div.addEventListener("click", () => {
@@ -407,10 +407,10 @@ function renderBooks(books) {
         const row = document.createElement("tr");
 
         row.innerHTML = `
-            <td><img src="${book.bookImage || 'image copy 16.png'}" style="width:50px;"></td>
+            <td><img src="${escapeHtml(book.coverImage || "image copy 16.png")}" style="width:50px;"></td>
             <td>${book._id}</td>
-            <td>${book.title}</td>
-            <td>${book.author}</td>
+            <td>${escapeHtml(book.title)}</td>
+            <td>${escapeHtml(book.author)}</td>
             <td>${book.edition}</td>
             <td>
                 <button class="button">

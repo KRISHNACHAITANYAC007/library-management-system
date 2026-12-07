@@ -133,85 +133,27 @@ placeholder="Search books by name, author, or edition..."
 
 
 
+<script src="script.js"></script>
 <script>
-
-const BASE_URL = "/api/books";
-
-
-async function loadBooks(){
-
-const response = await fetch(`${BASE_URL}/get-all-books`);
-if (!response.ok) throw new Error("Could not load the catalog");
-const { data: books } = await response.json();
-
-const tableBody = document.getElementById("booksTableBody");
-
-tableBody.innerHTML = "";
-
-books.forEach(book => {
-
-const row = document.createElement("tr");
-
-row.innerHTML = `
-
-<td>
-<img src="${book.bookImage || 'image copy 16.png'}" class="book-img">
-</td>
-
-<td>${book._id}</td>
-
-<td>${book.title}</td>
-
-<td>${book.author}</td>
-
-<td>${book.edition}</td>
-
-<td>
-<button class="button">
-<a href="update_books.html?id=${book._id}">
-Edit
-</a>
-</button>
-</td>
-
-<td>
-<button class="button" onclick="deleteBook('${book.isbn_no}')">
-Remove
-</button>
-</td>
-
-`;
-
-tableBody.appendChild(row);
-
-});
-
+async function loadBooks() {
+    try {
+        const {data: books} = await BookService.getAllBooks();
+        const table = document.getElementById("booksTableBody");
+        table.replaceChildren();
+        for (const book of books) {
+            const row = table.insertRow();
+            const img = document.createElement("img"); img.className="book-img"; img.alt="Book cover"; img.src=book.coverImage || "/assets/images/default-book-cover.png";
+            row.insertCell().append(img);
+            for (const value of [book._id,book.title,book.author,book.edition]) row.insertCell().textContent=value ?? "—";
+            const link=document.createElement("a"); link.className="button"; link.href="update_books.html?id="+encodeURIComponent(book._id); link.textContent="Edit"; row.insertCell().append(link);
+            const button=document.createElement("button"); button.className="button"; button.textContent="Remove";
+            button.addEventListener("click",async()=>{if(!confirm("Remove this book?"))return; try{await BookService.removeBook(book.isbn_no);await loadBooks();}catch(error){showPageError(error.message);}});
+            row.insertCell().append(button);
+        }
+        if (!books.length) table.innerHTML='<tr><td colspan="7">No books found</td></tr>';
+    } catch(error){showPageError(error.message);}
 }
-
-
-
-async function deleteBook(isbn){
-
-const confirmDelete = confirm("Are you sure you want to delete this book?");
-
-if(!confirmDelete) return;
-
-const response = await fetch(`${BASE_URL}/remove-book/${encodeURIComponent(isbn)}`,{
-method:"DELETE"
-});
-
-const data = await response.json();
-
-alert(data.message);
-
 loadBooks();
-
-}
-
-
-loadBooks();
-
 </script>
-
 </body>
 </html>

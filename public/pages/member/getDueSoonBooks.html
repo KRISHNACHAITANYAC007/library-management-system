@@ -43,44 +43,26 @@
 
 </main>
 
+<script src="script.js"></script>
 <script>
-
-const BASE_URL = "/api/borrow";
-
-async function loadDueSoonBooks(){
-
-const response = await fetch(`${BASE_URL}/due-soon`);
-const result = await response.json();
-
-const records = result.data;
-
-const tableBody = document.getElementById("booksTableBody");
-tableBody.innerHTML="";
-
-records.forEach(record=>{
-
-const book = record.book;
-
-const row = document.createElement("tr");
-
-row.innerHTML = `
-
-<td>${book._id}</td>
-<td>${book.title}</td>
-<td>${book.author}</td>
-<td>${new Date(record.dueDate).toLocaleDateString()}</td>
-
-`;
-
-tableBody.appendChild(row);
-
-});
-
+async function loadDueSoonBooks() {
+    try {
+        const {data: records} = await BorrowService.getMyDueSoon();
+        const table = document.getElementById("booksTableBody");
+        table.replaceChildren();
+        if (!records.length) {
+            table.innerHTML = '<tr><td colspan="4">No books due soon</td></tr>';
+            return;
+        }
+        for (const record of records) {
+            const row = table.insertRow();
+            for (const value of [record.book?._id, record.book?.title, record.book?.author, new Date(record.dueDate).toLocaleDateString("en-IN")]) {
+                row.insertCell().textContent = value ?? "—";
+            }
+        }
+    } catch (error) { showPageError(error.message); }
 }
-
 loadDueSoonBooks();
-
 </script>
-
 </body>
 </html>

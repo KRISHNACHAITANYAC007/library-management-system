@@ -107,7 +107,7 @@ const BookService = {
     },
 
     removeBook: async (isbn) => {
-        return await apiFetch(`/books/remove-book/${isbn}`, {
+        return await apiFetch(`/books/remove-book/${encodeURIComponent(isbn)}`, {
             method: "DELETE"
         });
     },
@@ -273,6 +273,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (spans.length >= 2) {
                 for (const [span, value] of [[spans[0], user.fullName || user.username], [spans[1], String(user._id).slice(-6).toUpperCase()]]) {
                     const label = span.querySelector("strong")?.textContent || "";
+                    const existing = span.querySelector("span[id]");
+                    if (existing) { existing.textContent = value; continue; }
                     span.replaceChildren();
                     const strong = document.createElement("strong");
                     strong.textContent = label;

@@ -27,13 +27,13 @@
     <main class="stu_fac_dashboard">
         <section class="welcome">
             <h2>Fine Details 🪙</h2>
-            <p>View and clear your pending library fines</p>
+            <p>View live and recorded library fines</p>
         </section>
 
         <section class="fines">
         <div class="fine">
-            <h3>Total Pending Fine</h3>
-            <p class="fineamt">₹50</p>
+            <h3>Current overdue fines</h3>
+            <p class="fineamt" id="fineTotal">—</p>
         </div>
     </section>
 
@@ -51,141 +51,18 @@
                         <th>Due Date</th>
                         <th>Days Exceeded</th>
                         <th>Fine Amount(in Rs.)</th>
-                        <th>Action</th>
+                        <th>Status</th>
                     </tr>
                 </thead>
 
-                <tbody>
-               
-                     <tr>
-                       <td><img src="image copy 16.png" alt="" class="book-img"></td>
-                       <td>B131</td>
-                       <td>Operating System</td>
-                       <td>qwertyuio</td>
-                       <td>10th Edition</td>
-                       <td>05-03-2026</td>
-                       <td>19-03-2026</td>
-                       <td class="finedays" ><h1>3</h1></td>
-                       <td class="finedays"><h1>30</h1></td>
-                       <td><button type="button" class="button">Pay Fine</button></td> 
-                    </tr>
-
-                       <tr>
-                       <td><img src="image copy 16.png" alt="" class="book-img"></td>
-                       <td>B131</td>
-                       <td>Operating System</td>
-                       <td>qwertyuio</td>
-                       <td>10th Edition</td>
-                       <td>05-03-2026</td>
-                       <td>19-03-2026</td>
-                       <td class="finedays" ><h1>3</h1></td>
-                       <td class="finedays"><h1>30</h1></td>
-                       <td><button type="button" class="button">Pay Fine</button></td> 
-                    </tr>
-                       <tr>
-                       <td><img src="image copy 16.png" alt="" class="book-img"></td>
-                       <td>B131</td>
-                       <td>Operating System</td>
-                       <td>qwertyuio</td>
-                       <td>10th Edition</td>
-                       <td>05-03-2026</td>
-                       <td>19-03-2026</td>
-                       <td class="finedays" ><h1>3</h1></td>
-                       <td class="finedays"><h1>30</h1></td>
-                       <td><button type="button" class="button">Pay Fine</button></td> 
-                    </tr>
-                       <tr>
-                       <td><img src="image copy 16.png" alt="" class="book-img"></td>
-                       <td>B131</td>
-                       <td>Operating System</td>
-                       <td>qwertyuio</td>
-                       <td>10th Edition</td>
-                       <td>05-03-2026</td>
-                       <td>19-03-2026</td>
-                       <td class="finedays" ><h1>3</h1></td>
-                       <td class="finedays"><h1>30</h1></td>
-                       <td><button type="button" class="button">Pay Fine</button></td> 
-                    </tr>
-                       <tr>
-                       <td><img src="image copy 16.png" alt="" class="book-img"></td>
-                       <td>B131</td>
-                       <td>Operating System</td>
-                       <td>qwertyuio</td>
-                       <td>10th Edition</td>
-                       <td>05-03-2026</td>
-                       <td>19-03-2026</td>
-                       <td class="finedays" ><h1>3</h1></td>
-                       <td class="finedays"><h1>30</h1></td>
-                       <td><button type="button" class="button">Pay Fine</button></td> 
-                    </tr>
-                       <tr>
-                       <td><img src="image copy 16.png" alt="" class="book-img"></td>
-                       <td>B131</td>
-                       <td>Operating System</td>
-                       <td>qwertyuio</td>
-                       <td>10th Edition</td>
-                       <td>05-03-2026</td>
-                       <td>19-03-2026</td>
-                       <td class="finedays" ><h1>3</h1></td>
-                       <td class="finedays"><h1>30</h1></td>
-                       <td><button type="button" class="button">Pay Fine</button></td> 
-                    </tr>
-                       <tr>
-                       <td><img src="image copy 16.png" alt="" class="book-img"></td>
-                       <td>B131</td>
-                       <td>Operating System</td>
-                       <td>qwertyuio</td>
-                       <td>10th Edition</td>
-                       <td>05-03-2026</td>
-                       <td>19-03-2026</td>
-                       <td class="finedays" ><h1>3</h1></td>
-                       <td class="finedays"><h1>30</h1></td>
-                       <td><button type="button" class="button">Pay Fine</button></td> 
-                    </tr>
-                       <tr>
-                       <td><img src="image copy 16.png" alt="" class="book-img"></td>
-                       <td>B131</td>
-                       <td>Operating System</td>
-                       <td>qwertyuio</td>
-                       <td>10th Edition</td>
-                       <td>05-03-2026</td>
-                       <td>19-03-2026</td>
-                       <td class="finedays" ><h1>3</h1></td>
-                       <td class="finedays"><h1>30</h1></td>
-                       <td><button type="button" class="button">Pay Fine</button></td> 
-                    </tr>
-                       <tr>
-                       <td><img src="image copy 16.png" alt="" class="book-img"></td>
-                       <td>B131</td>
-                       <td>Operating System</td>
-                       <td>qwertyuio</td>
-                       <td>10th Edition</td>
-                       <td>05-03-2026</td>
-                       <td>19-03-2026</td>
-                       <td class="finedays" ><h1>3</h1></td>
-                       <td class="finedays"><h1>30</h1></td>
-                       <td><button type="button" class="button">Pay Fine</button></td> 
-                    </tr>
-                       <tr>
-                       <td><img src="image copy 16.png" alt="" class="book-img"></td>
-                       <td>B131</td>
-                       <td>Operating System</td>
-                       <td>qwertyuio</td>
-                       <td>10th Edition</td>
-                       <td>05-03-2026</td>
-                       <td>19-03-2026</td>
-                       <td class="finedays" ><h1>3</h1></td>
-                       <td class="finedays"><h1>30</h1></td>
-                       <td><button type="button" class="button">Pay Fine</button></td> 
-                    </tr>
-                </tbody>
+                <tbody id="fineTable"><tr><td colspan="10">Loading fines…</td></tr></tbody>
             </table>
         </section>
 
     <section class="alerts">
         <h3> ⚠️Important Notice</h3><br>
         <ul>
-            <li>Borrowing privileges are blocked until fine is cleared.</li>
+            <li>Online payment and payment tracking are not available. Contact the librarian to resolve recorded fines.</li>
             <li>Please contact the librarian for any discrepancy.</li>
         </ul>
     </section>
@@ -236,5 +113,29 @@
   </div>
 </footer>
 
+<script src="script.js"></script>
+<script>
+async function loadFines() {
+    try {
+        const {data: records} = await BorrowService.getMyRecords();
+        const fines = records.filter(r => Number(r.fine) > 0);
+        document.getElementById("fineTotal").textContent = "₹" + fines.filter(r=>r.status==="issued").reduce((sum,r)=>sum+Number(r.fine),0);
+        const table = document.getElementById("fineTable");
+        table.replaceChildren();
+        if (!fines.length) { table.innerHTML = '<tr><td colspan="10">No fines recorded</td></tr>'; return; }
+        for (const r of fines) {
+            const row = table.insertRow();
+            const img = document.createElement("img"); img.className = "book-img"; img.alt = "Book cover";
+            img.src = r.book?.coverImage || "/assets/images/default-book-cover.png";
+            row.insertCell().append(img);
+            for (const value of [r.book?._id,r.book?.title,r.book?.author,r.book?.edition,
+                new Date(r.issueDate).toLocaleDateString("en-IN"),new Date(r.dueDate).toLocaleDateString("en-IN"),
+                Math.max(0,Math.ceil((new Date(r.returnDate || Date.now())-new Date(r.dueDate))/86400000)),
+                "₹"+r.fine,r.status==="issued"?"Accruing":"Recorded at return"]) row.insertCell().textContent = value ?? "—";
+        }
+    } catch (error) { showPageError(error.message); document.getElementById("fineTable").innerHTML='<tr><td colspan="10">Unable to load fines</td></tr>'; }
+}
+loadFines();
+</script>
 </body>
 </html>

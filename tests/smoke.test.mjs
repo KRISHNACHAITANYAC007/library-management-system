@@ -20,7 +20,7 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
   await mongoose.connect(process.env.MONGODB_URI);
   await mongoose.connection.db.admin().ping();
   const files = (await readdir('public/pages',{recursive:true})).filter(p=>p.endsWith('.html'));
-  assert.equal(files.length,26);
+  assert.equal(files.length,29);
   const missing = new Set();
   for (const file of files) {
     const url = base+'/'+basename(file);
@@ -36,7 +36,7 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     }
   }
   // Known pre-existing missing pages are reported, not silently treated as fixed.
-  const known = new Set(['about_us.html','contact-us.html','help.html','overdue_books.html']);
+  const known = new Set();
   console.log('Broken navigation:', [...missing]);
   assert.deepEqual([...missing].filter(x=>!known.has(x)),[]);
   for (const p of ['/assets/css/style.css','/assets/js/script.js','/assets/images/default-book-cover.png','/image%20copy%2016.png']) assert.equal((await fetch(base+p)).status,200,p);

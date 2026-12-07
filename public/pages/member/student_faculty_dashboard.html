@@ -108,7 +108,7 @@ box-shadow:0 2px 8px rgba(0,0,0,0.1);
 
 <div class="work">
 <h2>Fine (₹)</h2>
-<p id="fineAmount">0</p>
+<p id="fineAmount">0</p><a href="stu_fine.html">View fine details</a>
 </div>
 
 <div class="work">
@@ -217,7 +217,7 @@ box-shadow:0 2px 8px rgba(0,0,0,0.1);
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
     try {
-        const user = JSON.parse(localStorage.getItem("currentUser"));
+        const user = await getCurrentUser();
         if (user) {
             document.getElementById("userName").textContent = user.fullName || user.username;
             document.getElementById("userId").textContent = user._id.slice(-6).toUpperCase();
@@ -235,7 +235,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         // Actually, we can just check our own issued records
         const today = new Date();
         const threeDaysLater = new Date();
-        threeDaysLater.setDate(today.getDate() + 3);
+        threeDaysLater.setTime(today.getTime() + 3 * 86400000);
 
         const dueSoonRecords = issuedRecords.filter(r => {
             const due = new Date(r.dueDate);
@@ -244,13 +244,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("dueSoonCount").textContent = dueSoonRecords.length;
 
         // Fine
-        let totalFine = 0;
-        const overdueRecords = issuedRecords.filter(r => new Date(r.dueDate) < today);
-        overdueRecords.forEach(r => {
-            const due = new Date(r.dueDate);
-            const late = Math.floor((today - due) / (1000 * 60 * 60 * 24));
-            totalFine += late * 10; // Backend fine logic might differ slightly
-        });
+        const totalFine = issuedRecords.reduce((sum, r) => sum + (Number(r.fine) || 0), 0);
         document.getElementById("fineAmount").textContent = totalFine;
 
         // Pending Requests
@@ -274,7 +268,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
     } catch (err) {
-        console.error("Dashboard Error:", err);
+        showPageError("Unable to load dashboard: " + err.message);
     }
 });
 

@@ -136,12 +136,12 @@ function renderIssuedBooks(records) {
 
         row.innerHTML = `
         <td>
-        <img src="${record.book?.bookImage || 'image copy 16.png'}" class="book-img">
+        <img src="${escapeHtml(record.book?.coverImage || "image copy 16.png")}" class="book-img">
         </td>
 
         <td>${record.book?._id}</td>
-        <td>${record.book?.title}</td>
-        <td>${record.book?.author}</td>
+        <td>${escapeHtml(record.book?.title)}</td>
+        <td>${escapeHtml(record.book?.author)}</td>
         <td>${record.book?.edition}</td>
 
         <td>
@@ -246,7 +246,7 @@ acInput.addEventListener("input", function() {
     matches.forEach(r => {
         const div = document.createElement("div");
         div.className = "autocomplete-item";
-        div.innerHTML = `<span class="item-title">${r.book?.title}</span><span class="item-author">by ${r.book?.author}</span>`;
+        div.innerHTML = `<span class="item-title">${escapeHtml(r.book?.title)}</span><span class="item-author">by ${escapeHtml(r.book?.author)}</span>`;
         div.addEventListener("click", () => {
             acInput.value = r.book?.title;
             acList.classList.remove("active");
