@@ -3,6 +3,7 @@ import { Book } from "../models/book.model.js";
 import { BorrowRecord } from "../models/borrowRecord.model.js";
 import { User } from "../models/user.model.js";
 import { ApiError } from "../utils/ApiError.js";
+import { calculateFine } from "./fine.service.js";
 
 export async function transaction(work) {
     try {
@@ -67,7 +68,7 @@ export async function returnLoan(filter, session) {
     const book = await lockBook(initial.book, session);
     await lockUser(initial.user, session);
     const returned = new Date();
-    const fine = Math.max(0, Math.ceil((returned - initial.dueDate) / 86400000)) * 10;
+    const fine = calculateFine(initial.dueDate, returned);
     const record = await BorrowRecord.findOneAndUpdate(
         { _id: initial._id, status: "issued" },
         { $set: { status: "returned", returnDate: returned, fine } },

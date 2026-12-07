@@ -4,7 +4,7 @@ import { asyncHandler } from "../utils/asyncHandler.js"
 import { Request } from "../models/request.model.js"
 import mongoose from "mongoose"
 import { BorrowRecord } from "../models/borrowRecord.model.js"
-import { Book } from "../models/book.model.js"
+import { DAY_MS, LOAN_DAYS } from "../services/fine.service.js";
 import { Notification } from "../models/notification.model.js"
 
 
@@ -43,7 +43,7 @@ const handleRequest = asyncHandler(async (req, res) => {
         } else if (request.type === "issue") {
             const { book } = await issueLoan({
                 bookId: request.book, userId: request.user,
-                dueDate: new Date(Date.now() + 10 * 86400000)
+                dueDate: new Date(Date.now() + LOAN_DAYS * DAY_MS)
             }, session);
             message = 'Your request has been approved. The book "' + book.title + '" has been issued.';
         } else if (request.type === "return") {

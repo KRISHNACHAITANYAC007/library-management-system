@@ -4,6 +4,7 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { Book } from "../models/book.model.js";
 import { BorrowRecord } from "../models/borrowRecord.model.js";
 import mongoose from "mongoose";
+import { withLiveFines, dueSoonRange } from "../services/fine.service.js";
 import { Request } from "../models/request.model.js";
 import { transaction, lockBook, reconcileBook } from "../services/circulation.service.js";
 
@@ -116,59 +117,17 @@ const getUserBooks = asyncHandler(
 )
 
 
-const getOverdueBooks = asyncHandler(async (req,res)=>{
+const getOverdueBooks = asyncHandler(async (req, res) => {
+    const now = new Date();
+    const records = await BorrowRecord.find({ status: "issued", dueDate: { $lt: now } }).populate("book");
+    return res.status(200).json(new ApiResponse(200, withLiveFines(records, now), "Overdue books fetched successfully"));
+});
 
-    const today = new Date()
-    today.setHours(0,0,0,0)
-
-    const records = await BorrowRecord.find({
-        status: "issued",
-        dueDate: { $lt: today }
-    }).populate("book")
-
-    for(let i=0;i<records.length;i++){
-
-        const dueDate = new Date(records[i].dueDate)
-        dueDate.setHours(0,0,0,0)
-
-        const daysLate = Math.floor(
-            (today - dueDate) / (1000 * 60 * 60 * 24)
-        )
-
-        const fine = daysLate * 3
-
-        records[i].fine = fine
-
-        await records[i].save()
-    }
-
-    return res.status(200).json(
-        new ApiResponse(200, records, "Overdue books fetched successfully")
-    )
-
-})
-
-
-const getDueSoonBooks = asyncHandler(async (req,res)=>{
-
-    const today = new Date()
-
-    const threeDaysLater = new Date()
-    threeDaysLater.setDate(today.getDate() + 3)
-
-    const records = await BorrowRecord.find({
-        status: "issued",
-        dueDate: {
-            $gte: today,
-            $lte: threeDaysLater
-        }
-    }).populate("book")
-
-    return res.status(200).json(
-        new ApiResponse(200, records, "Due soon books fetched successfully")
-    )
-
-})
+const getDueSoonBooks = asyncHandler(async (req, res) => {
+    const now = new Date();
+    const records = await BorrowRecord.find({ status: "issued", dueDate: dueSoonRange(now) }).populate("book");
+    return res.status(200).json(new ApiResponse(200, withLiveFines(records, now), "Due soon books fetched successfully"));
+});
 
 export {
     addBook,

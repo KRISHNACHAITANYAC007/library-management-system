@@ -3,7 +3,7 @@ import { ApiResponse } from "../utils/ApiResponse.js"
 import { asyncHandler} from "../utils/asyncHandler.js"
 import mongoose from "mongoose"
 import { BorrowRecord } from "../models/borrowRecord.model.js"
-import { Book } from "../models/book.model.js"
+import { withLiveFines, dueSoonRange } from "../services/fine.service.js";
 
 import { transaction, issueLoan, returnLoan } from "../services/circulation.service.js";
 
@@ -31,7 +31,7 @@ const getAllIssuedRecords = asyncHandler(async (req, res) => {
         .populate("book")
 
     return res.status(200).json(
-        new ApiResponse(200, records, "All issued records")
+        new ApiResponse(200, withLiveFines(records), "All issued records")
     )
 })
 
@@ -47,7 +47,7 @@ const getMyIssuedRecords = asyncHandler(async (req, res) => {
         .populate("book")
 
     return res.status(200).json(
-        new ApiResponse(200, records, "All issued records")
+        new ApiResponse(200, withLiveFines(records), "All issued records")
     )
 })
 
@@ -59,7 +59,7 @@ const getMyRecords = asyncHandler(async (req, res) => {
         .populate("book")
 
     return res.status(200).json(
-        new ApiResponse(200, records, "My borrow records")
+        new ApiResponse(200, withLiveFines(records), "My borrow records")
     )
 })
 
@@ -71,7 +71,7 @@ const getAllRecords = asyncHandler(async (req, res) => {
         .populate("book").populate("user", "fullName email username role")
 
     return res.status(200).json(
-        new ApiResponse(200, records, "My borrow records")
+        new ApiResponse(200, withLiveFines(records), "My borrow records")
     )
 })
 
@@ -86,21 +86,9 @@ const getAllOverdueBooks = asyncHandler(async (req, res) => {
     .populate("user", "fullName email")
     .populate("book")
 
-    for (let record of overdue) {
-        const due = new Date(record.dueDate);
-        const late = Math.floor((today - due) / (1000 * 60 * 60 * 24));
-
-        const newFine = late * 10;
-
-        
-        if (record.fine !== newFine) {
-            record.fine = newFine;
-            await record.save();
-        }
-    }
 
     return res.status(200).json(
-        new ApiResponse(200, overdue, "Overdue books")
+        new ApiResponse(200, withLiveFines(overdue, today), "Overdue books")
     )
 })
 
@@ -116,21 +104,9 @@ const getMyOverdueBooks = asyncHandler(async (req, res) => {
     .populate("user", "fullName email")
     .populate("book");
 
-    for (let record of overdue) {
-        const due = new Date(record.dueDate);
-        const late = Math.floor((today - due) / (1000 * 60 * 60 * 24));
-
-        const newFine = late * 10;
-
-        // Update only if changed (avoid unnecessary DB writes)
-        if (record.fine !== newFine) {
-            record.fine = newFine;
-            await record.save();
-        }
-    }
 
     return res.status(200).json(
-        new ApiResponse(200, overdue, "Overdue books")
+        new ApiResponse(200, withLiveFines(overdue, today), "Overdue books")
     );
 });
 
@@ -138,21 +114,16 @@ const getAllDueSoonBooks = asyncHandler(async (req, res) => {
 
     const today = new Date()
 
-    const threeDaysLater = new Date()
-    threeDaysLater.setDate(today.getDate() + 3)
 
     const dueSoon = await BorrowRecord.find({
         status: "issued",
-        dueDate: {
-            $gte: today,
-            $lte: threeDaysLater
-        }
+        dueDate: dueSoonRange(today)
     })
     .populate("user", "fullName email")
     .populate("book")
 
     return res.status(200).json(
-        new ApiResponse(200, dueSoon, "Books due within 3 days")
+        new ApiResponse(200, withLiveFines(dueSoon, today), "Books due within 3 days")
     )
 })
 
@@ -162,22 +133,17 @@ const getMyDueSoonBooks = asyncHandler(async (req, res) => {
 
     const today = new Date()
 
-    const threeDaysLater = new Date()
-    threeDaysLater.setDate(today.getDate() + 3)
 
     const dueSoon = await BorrowRecord.find({
         user : userId,
         status: "issued",
-        dueDate: {
-            $gte: today,
-            $lte: threeDaysLater
-        }
+        dueDate: dueSoonRange(today)
     })
     .populate("user", "fullName email")
     .populate("book")
 
     return res.status(200).json(
-        new ApiResponse(200, dueSoon, "Books due within 3 days")
+        new ApiResponse(200, withLiveFines(dueSoon, today), "Books due within 3 days")
     )
 })
 

@@ -35,6 +35,11 @@ Run 42: 23 passing subtests, 2 failing subtests (fine calculation and API error 
 Final evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47751543999
 Run 44 (commit 9f10bd82245231bfe6c3b658dd1fb13adf0aed97): 26/28 backend subtests passed, including all newly added database checks. Two known Phase 3 failures and one failed parent aggregate; browser, performance and dependency audit jobs passed. Catalog baseline: 20 requests, concurrency 5, median 13 ms, p95 18 ms, maximum 18 ms. 10/12 original defects addressed.
 
+## Phase 3 — implementation pending verification
+- [ ] LOG-01: Shared fine policy (INR 10 per started 24-hour overdue period), read-only live fines, settled historical fines and unified due-soon window.
+- [ ] ERR-01: Central JSON error handling.
+- [ ] Comprehensive catalog and request validation, regression tests and final CI.
+
 ## Later phases
 - [ ] Existing database migration and physical stock reconciliation: audit and review before release.
 - [ ] LOG-01: Consistent fines.
