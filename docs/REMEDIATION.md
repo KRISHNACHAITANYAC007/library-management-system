@@ -9,8 +9,8 @@ Branch: cleanup/repository-structure. Baseline: CI run 24. Main must remain unch
 - [ ] SEC-04: Borrowing and request projections exclude credential fields; user JSON serialization strips password and refresh token. Awaiting CI.
 - [ ] SEC-05: Global user listing excludes credentials. Awaiting targeted regression.
 - [ ] SEC-07: Global overdue and due-soon catalog routes restricted to staff. Awaiting targeted regression.
-- [ ] VAL-03/04: Email and password validation pending.
-- [ ] DEP: Resolve npm audit findings with verified lockfile updates.
+- [ ] VAL-03/04: Email and password validation implemented for registration and staff account creation; password change validates the new password. Awaiting regression.
+- [ ] DEP: CI generates a non-force dependency candidate, audits it and publishes the manifests for review. Actual dependency changes not yet applied.
 - [ ] Session revocation, rate limiting, request-field allowlists and remaining security review pending.
 
 ## Later phases

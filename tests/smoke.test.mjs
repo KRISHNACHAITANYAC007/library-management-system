@@ -165,6 +165,36 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     await call('/users/logout','POST',{},refreshed.accessToken);
     await call('/users/refresh-token','POST',{refreshToken:refreshed.refreshToken},null,401);
   });
+  await t.test('global catalog circulation summaries require staff access', async () => {
+    await call('/books/overdue-books','GET',null,session.accessToken,403);
+    await call('/books/due-soon-books','GET',null,session.accessToken,403);
+    await call('/books/overdue-books','GET',null,lib.accessToken);
+    await call('/books/due-soon-books','GET',null,lib.accessToken);
+  });
+  await t.test('authorized direct issue validates due date before changing stock', async () => {
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-staff-date'},lib.accessToken,201);
+    await call('/borrow/issue','POST',{bookId:b._id,dueDate:'invalid'},lib.accessToken,400);
+    const after=(await call('/books/get-all-books','GET',null,lib.accessToken)).find(x=>x._id===b._id);
+    assert.equal(after.availableCopies,2);
+  });
+  await t.test('admin user list and librarian request list omit credentials', async () => {
+    const admin=await User.create({fullName:'CI Admin',username:'admin'+suffix,email:'admin'+suffix+'@example.test',password,role:'admin'});
+    const adminSession=await call('/users/login','POST',{email:admin.email,password});
+    const users=await call('/users/all-users','GET',null,adminSession.accessToken);
+    assert.ok(users.length>0);
+    for(const user of users) {
+      assert.equal(Object.hasOwn(user,'password'),false);
+      assert.equal(Object.hasOwn(user,'refreshToken'),false);
+    }
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-request-projection'},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    const requests=await call('/request/all','GET',null,lib.accessToken);
+    const user=requests.find(r=>r._id===req._id).user;
+    assert.ok(user);
+    assert.equal(Object.hasOwn(user,'password'),false);
+    assert.equal(Object.hasOwn(user,'refreshToken'),false);
+    await call('/request/cancel/'+req._id,'DELETE',null,session.accessToken);
+  });
   // Security expectations: ordinary members must not read other users' records.
   await t.test('member cannot access global borrowing records', async () => {
     await call('/borrow/all-records','GET',null,session.accessToken,403);

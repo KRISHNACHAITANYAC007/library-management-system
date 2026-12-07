@@ -5,6 +5,18 @@ import { ApiResponse } from "../utils/ApiResponse.js"
 import jwt from "jsonwebtoken"
 import mongoose from "mongoose";
 
+const nonemptyString = value => typeof value === "string" && value.trim().length > 0;
+const validateEmail = email => {
+    if (!nonemptyString(email) || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        throw new ApiError(400, "A valid email address is required");
+    }
+};
+const validatePassword = password => {
+    if (typeof password !== "string" || password.length < 8 || Buffer.byteLength(password, "utf8") > 72 || !password.trim()) {
+        throw new ApiError(400, "Password must contain at least 8 characters and at most 72 UTF-8 bytes");
+    }
+};
+
 const generateAccessAndRefreshToken = async(userId) =>{
     try{
         const user = await User.findById(userId)
@@ -25,11 +37,13 @@ const registerUser = asyncHandler(async(req ,res) =>{
     const {fullName, email, username, password } = req.body
 
     if(
-        [fullName, email, username, password].some((field) => !field || field?.trim() === "")
+        [fullName, email, username, password].some(field => !nonemptyString(field))
     ){
         throw new ApiError(400, "All fields are required")
     }
 
+    validateEmail(email);
+    validatePassword(password);
     const existedUser = await User.findOne({
         $or: [{ username }, { email }]
     })
@@ -63,7 +77,7 @@ const loginUser = asyncHandler(
 
         const {email, password} = req.body
 
-        if(!password || !email) {
+        if(!nonemptyString(password) || !nonemptyString(email)) {
             throw new ApiError(400, "email and password are required")
         }
 
@@ -186,6 +200,8 @@ const refreshToken = asyncHandler(
 const changeCurrentPassword = asyncHandler(
     async(req,res) =>{
         const {oldPassword, newPassword} = req.body
+        if (!nonemptyString(oldPassword)) throw new ApiError(400, "Old password is required");
+        validatePassword(newPassword);
 
         const user = await User.findById(req.user?._id)
 
@@ -239,11 +255,14 @@ const addUser = asyncHandler(async(req, res) => {
     
     
     const userRole = role || "student";
-    const userHandle = username || email.split("@")[0] + Math.floor(Math.random() * 1000);
-
-    if([fullName, email, password].some((field) => !field || field?.trim() === "")) {
+    if ([fullName, email, password].some(field => !nonemptyString(field))) {
         throw new ApiError(400, "FullName, Email, and Password are required");
     }
+    validateEmail(email);
+    validatePassword(password);
+    if (username !== undefined && !nonemptyString(username)) throw new ApiError(400, "Invalid username");
+    if (!["student", "faculty", "librarian", "admin"].includes(userRole)) throw new ApiError(400, "Invalid role");
+    const userHandle = username || email.split("@")[0] + Math.floor(Math.random() * 1000);
 
     const existedUser = await User.findOne({ $or: [{ username: userHandle }, { email }] });
     if(existedUser) throw new ApiError(409, "User with this email or username already exists");
