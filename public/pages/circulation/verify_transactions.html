@@ -56,7 +56,7 @@
                 <tr>
                     <th>Transaction ID</th>
                     <th>Student Name</th>
-                    <th>Roll No</th>
+                    <th>User ID</th>
                     <th>Book Title</th>
                     <th>Transaction Type</th>
                     <th>Date</th>
@@ -65,45 +65,7 @@
                 </tr>
             </thead>
 
-            <tbody>
-                <tr>
-                    <td>T101</td>
-                    <td>Rahul Sharma</td>
-                    <td>221CS101</td>
-                    <td>Operating Systems</td>
-                    <td>Issue</td>
-                    <td>12-03-2026</td>
-                    <td class="status-due">Pending</td>
-                    <td>
-                        <button class="button">Approve</button>
-                        <button class="button">Reject</button>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>T102</td>
-                    <td>Anjali Verma</td>
-                    <td>221EC045</td>
-                    <td>Database Management Systems</td>
-                    <td>Return</td>
-                    <td>11-03-2026</td>
-                    <td class="status-due">Pending</td>
-                    <td>
-                        <button class="button">Verify</button>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>T103</td>
-                    <td>Rohit Kumar</td>
-                    <td>221ME032</td>
-                    <td>Computer Networks</td>
-                    <td>Issue</td>
-                    <td>10-03-2026</td>
-                    <td class="status-Ok">Approved</td>
-                    <td>—</td>
-                </tr>
-            </tbody>
+            <tbody id="transactions"><tr><td colspan="8">Loading requests…</td></tr></tbody>
         </table>
     </section>
 
@@ -111,10 +73,7 @@
 
 <section class="alerts">
         <h3>📢 Notifications</h3>
-        <ul>
-            <li>⚠ 5 pending borrow/return requests</li>
-                <li>✔ All book records updated today</li>
-        </ul>
+        <ul id="transactionSummary"><li>Loading requests…</li></ul>
     </section>
 
 
@@ -163,5 +122,34 @@
   </div>
 </footer>
 
+<script src="script.js"></script>
+<script>
+let pending = [];
+function renderTransactions() {
+    const table=document.getElementById("transactions");
+    const filter=document.querySelector(".branch-select").selectedIndex;
+    const query=document.querySelector(".search-input").value.trim().toLowerCase();
+    table.replaceChildren();
+    const rows=pending.filter(r=>(filter===0 || r.type===(filter===1?"issue":"return")) &&
+        [r.user?.fullName,r.book?.title,r.book?._id].some(x=>String(x??"").toLowerCase().includes(query)));
+    for(const r of rows) {
+        const row=table.insertRow();
+        for(const value of [r._id,r.user?.fullName,r.user?._id,r.book?.title,r.type,new Date(r.createdAt).toLocaleDateString("en-IN"),r.status]) row.insertCell().textContent=value??"—";
+        const actions=row.insertCell();
+        for(const status of ["approved","rejected"]) {
+            const button=document.createElement("button");button.className="button";button.textContent=status==="approved"?"Approve":"Reject";
+            button.addEventListener("click",async()=>{button.disabled=true;try{await RequestService.handleRequest({reqId:r._id,status});await loadTransactions();}catch(error){showPageError(error.message);button.disabled=false;}});
+            actions.append(button);
+        }
+    }
+    if(!rows.length)table.innerHTML='<tr><td colspan="8">No matching requests</td></tr>';
+}
+async function loadTransactions(){
+    try{const {data}=await RequestService.getAllRequests();pending=data.filter(r=>r.status==="pending");document.getElementById("transactionSummary").textContent=pending.length+" pending requests";renderTransactions();}catch(error){showPageError(error.message);}
+}
+document.querySelector(".search-bar").addEventListener("submit",e=>{e.preventDefault();renderTransactions();});
+document.querySelector(".branch-select").addEventListener("change",renderTransactions);
+loadTransactions();
+</script>
 </body>
 </html>

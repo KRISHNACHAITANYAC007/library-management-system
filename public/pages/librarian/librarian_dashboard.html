@@ -60,6 +60,7 @@
 
 <!-- BOOK MANAGEMENT -->
 <section class="actions">
+<a href="reports.html" class="action"><h3>Reports</h3><p>View live library statistics</p></a>
 
 <a href="add_book.html" class="action">
 <h2>Add Book 📚</h2>
@@ -202,14 +203,14 @@
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
     try {
-        const user = JSON.parse(localStorage.getItem("currentUser"));
+        const user = await getCurrentUser().catch(error => { showPageError(error.message); return null; });
         if (user) {
             // Update username displays
             document.querySelector(".user_details").innerHTML = `
-                <span><strong>Librarian Name:</strong> ${user.fullName || user.username}</span>
+                <span><strong>Librarian Name:</strong> ${escapeHtml(user.fullName || user.username)}</span>
                 <span><strong>Librarian ID:</strong> ${user._id.slice(-6).toUpperCase()}</span>
             `;
-            document.querySelector(".welcome h2").textContent = `Welcome, ${user.fullName || user.username} 🙌`;
+            document.querySelector(".welcome h2").textContent = `Welcome, ${escapeHtml(user.fullName || user.username)} 🙌`;
         }
 
         // Fetch Total Books
@@ -254,8 +255,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 recentRequestsBody.innerHTML += `
                     <tr>
-                        <td>${userName}</td>
-                        <td>${bookTitle}</td>
+                        <td>${escapeHtml(userName)}</td>
+                        <td>${escapeHtml(bookTitle)}</td>
                         <td style="text-transform: capitalize;">${req.type}</td>
                         <td class="status-${req.status}">${req.status}</td>
                         <td>${date}</td>
@@ -265,7 +266,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
         }
     } catch (err) {
-        console.error("Librarian Dashboard Error:", err);
+        showPageError(err.message);
     }
 });
 

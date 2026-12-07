@@ -47,9 +47,9 @@ Run 52 (e393fb68b5839de94d91bbbc09c9965e40326c41): 33 passing subtests and 1 pas
 Business-rule decisions are documented in docs/BUSINESS_RULES.md. No payment implementation or retroactive fine migration.
 
 ## Phase 4 — implementation in progress
-- [ ] Staff reports API, real fine views, navigation and field corrections.
-- [ ] Server-backed current user, cookie refresh and logout handling.
-- [ ] Notification read action, browser coverage and final verification.
+- [ ] Staff reports API, real fine views, navigation and field corrections committed; awaiting CI.
+- [ ] Server-backed current user, cookie refresh and logout handling committed; awaiting browser verification.
+- [ ] Notification read action and live transaction verification page committed; expanded browser coverage pending.
 
 ## Later phases
 - [ ] Existing database migration and physical stock reconciliation: audit and review before release.

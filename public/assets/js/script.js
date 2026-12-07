@@ -42,6 +42,7 @@ async function apiFetch(endpoint, options = {}, retry = true) {
     }
 
     if (!response.ok) {
+        if (response.status === 401 && !authEndpoint) { localStorage.removeItem("currentUser"); location.replace("/login.html"); }
         const error = new Error(data.message || "API request failed");
         error.status = response.status;
         throw error;
@@ -219,7 +220,7 @@ const pageRoles = {
     "librarian_dashboard.html": ["librarian"], "add_book.html": ["librarian"], "update_books.html": ["librarian"],
     "remove_book.html": ["librarian"], "manage_book.html": ["librarian"], "issue_requests.html": ["librarian"],
     "return_requests.html": ["librarian"], "manage_requests.html": ["librarian"], "all_overdueBooks.html": ["librarian"],
-    "verify_transactions.html": ["admin", "librarian"], "reports.html": ["admin", "librarian"],
+    "verify_transactions.html": ["librarian"], "reports.html": ["admin", "librarian"],
     "borrow_records.html": ["admin", "librarian"],
     "student_faculty_dashboard.html": ["student", "faculty"], "getIssued_books.html": ["student", "faculty"],
     "getDueSoonBooks.html": ["student", "faculty"], "overdueBooks.html": ["student", "faculty"],

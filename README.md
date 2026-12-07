@@ -25,7 +25,7 @@ Install Node.js 22 and npm, and make a MongoDB replica set (or Atlas cluster) av
 | `PORT` | Optional server port. Defaults to `8000`. |
 | `CORS_ORIGIN` | Frontend origin if serving the frontend separately |
 
-Keep `.env` out of version control. Start the server with `npm start` or use `npm run dev` for automatic restarts during development. Open http://localhost:8000 (or your configured port). Express serves the frontend and API from the same origin. The reports page requires a dashboard API that is not currently implemented.
+Keep `.env` out of version control. Start the server with `npm start` or use `npm run dev` for automatic restarts during development. Open http://localhost:8000 (or your configured port). Express serves the frontend and API from the same origin. The staff reports page uses live circulation statistics. Fine views show accrued and recorded fines; online payment is not implemented.
 
 ## Repository structure
 

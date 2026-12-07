@@ -125,10 +125,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         const user = JSON.parse(localStorage.getItem("currentUser"));
         if (user) {
             document.querySelector(".user_details").innerHTML = `
-                <span><strong>Librarian Name:</strong> ${user.fullName || user.username}</span>
+                <span><strong>Librarian Name:</strong> ${escapeHtml(user.fullName || user.username)}</span>
                 <span><strong>Librarian ID:</strong> ${user._id.slice(-6).toUpperCase()}</span>
             `;
-            document.querySelector(".welcome h2").textContent = `Welcome, ${user.fullName || user.username} 🙌`;
+            document.querySelector(".welcome h2").textContent = `Welcome, ${escapeHtml(user.fullName || user.username)} 🙌`;
         }
 
         const res = await BorrowService.getAllBorrowRecords()
@@ -253,7 +253,7 @@ acInput.addEventListener("input", function() {
     suggestions.slice(0, 8).forEach(s => {
         const div = document.createElement("div");
         div.className = "autocomplete-item";
-        div.innerHTML = `<span class="item-title">${s.label}</span><span class="item-author">${s.sub}</span>`;
+        div.innerHTML = `<span class="item-title">${escapeHtml(s.label)}</span><span class="item-author">${escapeHtml(s.sub)}</span>`;
         div.addEventListener("click", () => {
             acInput.value = s.label;
             acList.classList.remove("active");

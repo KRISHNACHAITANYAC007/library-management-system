@@ -96,11 +96,11 @@ async function loadNotifications(){
         }
 
         div.innerHTML = `
-            <div>${n.message}</div>
+            <div>${escapeHtml(n.message)}</div>
             <div class="time">${new Date(n.createdAt).toLocaleString()}</div>
         `
 
-        div.onclick = () => markAsRead(n._id, div)
+        div.onclick = () => markAsRead(n._id, div).catch(error => showPageError(error.message))
 
         list.appendChild(div)
 
@@ -116,7 +116,7 @@ async function markAsRead(id, element){
     element.classList.remove("unread")
 }
 
-loadNotifications()
+loadNotifications().catch(error => showPageError(error.message))
 
 </script>
 
