@@ -13,7 +13,7 @@ The previous hosted demo is offline. Use the local setup below.
 
 ## Run locally
 
-Install Node.js and npm, and make a MongoDB instance available. From the repository root, install dependencies with `npm ci`. Copy `.env.example` to `.env` and replace its placeholder values.
+Install Node.js 22 and npm, and make a MongoDB replica set (or Atlas cluster) available. Transactions require a replica set; a standalone MongoDB instance is not supported. For local development, start MongoDB with `mongod --replSet rs0 --bind_ip 127.0.0.1` and initialize once using `mongosh --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"127.0.0.1:27017"}]})'`. Use an existing data directory if migrating a backed-up local database. See `docs/DATABASE_MIGRATION.md` before using an existing database. From the repository root, install dependencies with `npm ci`. Copy `.env.example` to `.env` and replace its placeholder values.
 
 | Variable | Purpose |
 | --- | --- |

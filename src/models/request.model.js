@@ -24,4 +24,6 @@ const requestSchema = new Schema({
     },
 },{timestamps : true})
 
+requestSchema.index({ user: 1, book: 1, type: 1 }, { unique: true, partialFilterExpression: { status: "pending" }, name: "unique_pending_request" });
+
 export const Request = mongoose.model("Request", requestSchema)

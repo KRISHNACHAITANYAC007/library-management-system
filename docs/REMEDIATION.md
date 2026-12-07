@@ -22,6 +22,12 @@ Verified on CI runs 35 and 36, commit 2ed3e3336db466ff5ca9aa56d4fae3e9c239e081.
 - Original runtime defects: 7/12 addressed in tested scenarios.
 - Dependency findings: 9 to 0 at audit time; not a guarantee of complete security.
 
+## Phase 2 — implementation pending CI
+- [ ] Transactional request approval/rejection, direct issue/return, stock reconciliation and notification writes.
+- [ ] Unique active loan and pending request indexes; missing-book and invalid request validation.
+- [ ] Historical book archiving, protected user removal and transactional quantity updates.
+- [ ] Replica-set CI, migration guidance, targeted regression and inventory audit.
+
 ## Later phases
 - [ ] DB-01: Concurrent duplicate approvals.
 - [ ] DB-04: Requests for nonexistent books.

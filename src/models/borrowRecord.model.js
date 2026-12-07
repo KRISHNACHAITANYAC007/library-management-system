@@ -41,4 +41,6 @@ const borrowRecordSchema = new Schema(
     {timestamps : true}
 )
 
+borrowRecordSchema.index({ user: 1, book: 1 }, { unique: true, partialFilterExpression: { status: "issued" }, name: "unique_active_loan" });
+
 export const BorrowRecord = mongoose.model("BorrowRecord", borrowRecordSchema)

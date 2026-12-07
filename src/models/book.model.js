@@ -41,6 +41,8 @@ const bookSchema = new Schema(
             required: true,
             min: 0
         },
+        archived: { type: Boolean, default: false, index: true },
+        circulationVersion: { type: Number, default: 0 },
         coverImage: {
             type: String,
             default: ""

@@ -4,6 +4,8 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { Book } from "../models/book.model.js";
 import { BorrowRecord } from "../models/borrowRecord.model.js";
 import mongoose from "mongoose";
+import { Request } from "../models/request.model.js";
+import { transaction, lockBook, reconcileBook } from "../services/circulation.service.js";
 
 const addBook = asyncHandler(
     async(req,res) =>{
@@ -46,77 +48,44 @@ const addBook = asyncHandler(
     }
 )
 
-const removeBook = asyncHandler(
-    async (req, res) => {
-        const { isbn_no } = req.params
-
-
-        if (!isbn_no) {
-            throw new ApiError(400, "ISBN number is required")
+const removeBook = asyncHandler(async (req, res) => {
+    const { isbn_no } = req.params;
+    await transaction(async session => {
+        const found = await Book.findOne({ isbn_no, archived: { $ne: true } }).session(session);
+        if (!found) throw new ApiError(404, "Book not found");
+        const book = await lockBook(found._id, session);
+        if (await BorrowRecord.exists({ book: book._id, status: "issued" }).session(session)) {
+            throw new ApiError(409, "Book is currently issued");
         }
-
-        const deletedBook = await Book.findOne({ isbn_no })
-
-        if (!deletedBook) {
-            throw new ApiError(404, "Book with given ISBN does not exist")
+        if (await Request.exists({ book: book._id, status: "pending" }).session(session)) {
+            throw new ApiError(409, "Book has pending requests");
         }
+        await reconcileBook(book, session);
+        book.archived = true;
+        await book.save({ session });
+    });
+    return res.status(200).json(new ApiResponse(200, {}, "Book removed successfully"));
+});
 
-        const isIssued = await BorrowRecord.findOne(
-            {
-                book: deletedBook._id,
-                status : "issued"
-            }
-        )
-
-        if(isIssued){
-            throw new ApiError(409, " Book is currently Issued by Some Users")
-        }
-
-        await deletedBook.deleteOne();
-
-        return res.status(200).json(
-            new ApiResponse(200, {}, "Book removed successfully")
-        )
-    }
-)
-
-
-const updateBook = asyncHandler(
-    async(req,res) =>{
-        
-        const bookId = req.params.bookId
-
-        if(!mongoose.Types.ObjectId.isValid(bookId)){
-            throw new ApiError(400, "Invalid book id")
-        }
-
-        const allowed = new Set(["title", "author", "isbn_no", "edition", "branch", "publish_year", "totalCopies", "coverImage"]);
-        if (!req.body || Object.keys(req.body).some(key => !allowed.has(key))) {
-            throw new ApiError(400, "Unsupported book update field");
-        }
-        const updatedBook = await Book.findByIdAndUpdate(
-            bookId,
-            { $set : req.body},
-            {new: true, runValidators: true}
-        )
-
-        if(!updatedBook) throw new ApiError(404, "Book with given id doesn't exists");
-
-        return res.status(200).json(
-            new ApiResponse(200, updatedBook, "Book updated successfully")
-        )
-            
-        
-
-
-    }
-)
-
-
+const updateBook = asyncHandler(async (req, res) => {
+    const { bookId } = req.params;
+    if (!mongoose.isObjectIdOrHexString(bookId)) throw new ApiError(400, "Invalid book id");
+    const allowed = new Set(["title", "author", "isbn_no", "edition", "branch", "publish_year", "totalCopies", "coverImage"]);
+    if (!req.body || Object.keys(req.body).some(key => !allowed.has(key))) throw new ApiError(400, "Unsupported book update field");
+    const updatedBook = await transaction(async session => {
+        const book = await lockBook(bookId, session);
+        const { totalCopies, ...metadata } = req.body;
+        book.set(metadata);
+        const total = totalCopies === undefined ? book.totalCopies :
+            (typeof totalCopies === "string" && totalCopies.trim() ? Number(totalCopies) : totalCopies);
+        return reconcileBook(book, session, total);
+    });
+    return res.status(200).json(new ApiResponse(200, updatedBook, "Book updated successfully"));
+});
 
 const getAllBooks = asyncHandler(
     async(req,res) =>{
-        const books = await Book.find()
+        const books = await Book.find({ archived: { $ne: true } })
 
         return res.status(200).json(
             new ApiResponse(200, books, "Books loaded successsfully")

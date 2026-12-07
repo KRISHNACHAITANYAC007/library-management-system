@@ -5,6 +5,10 @@ import { ApiResponse } from "../utils/ApiResponse.js"
 import jwt from "jsonwebtoken"
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
+import { transaction, lockUser } from "../services/circulation.service.js";
+import { BorrowRecord } from "../models/borrowRecord.model.js";
+import { Request } from "../models/request.model.js";
+import { Notification } from "../models/notification.model.js";
 
 const nonemptyString = value => typeof value === "string" && value.trim().length > 0;
 const validateEmail = email => {
@@ -247,13 +251,18 @@ const getAllUsers = asyncHandler(
 
 
 
-const removeUser = asyncHandler(async(req, res) => {
+const removeUser = asyncHandler(async (req, res) => {
     const { id } = req.params;
-    if (!id) throw new ApiError(400, "User ID is required");
-
-    const user = await User.findByIdAndDelete(id);
-    if (!user) throw new ApiError(404, "User not found");
-
+    if (!mongoose.isObjectIdOrHexString(id)) throw new ApiError(400, "Invalid user ID");
+    await transaction(async session => {
+        await lockUser(id, session);
+        if (await BorrowRecord.exists({ user: id }).session(session) ||
+            await Request.exists({ user: id }).session(session)) {
+            throw new ApiError(409, "User has circulation history or pending requests");
+        }
+        await Notification.deleteMany({ user: id }, { session });
+        await User.deleteOne({ _id: id }, { session });
+    });
     return res.status(200).json(new ApiResponse(200, {}, "User removed successfully"));
 });
 

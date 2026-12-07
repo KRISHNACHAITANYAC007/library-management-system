@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 
 test('browser registration, login and member dashboard', {timeout:90000}, async t => {
-  assert.equal(process.env.MONGODB_URI,'mongodb://127.0.0.1:27017/library_ci');
+  assert.equal(process.env.MONGODB_URI,'mongodb://127.0.0.1:27017/library_ci?replicaSet=rs0');
   const server=spawn(process.execPath,['src/index.js'],{stdio:'inherit'});
   t.after(()=>server.kill());
   const base='http://localhost:'+(process.env.PORT||8000);

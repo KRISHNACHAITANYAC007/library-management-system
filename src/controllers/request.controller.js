@@ -8,125 +8,54 @@ import { Book } from "../models/book.model.js"
 import { Notification } from "../models/notification.model.js"
 
 
-const createRequest = asyncHandler(
-    async(req,res) =>{
-        const { bookId, type } = req.body
-        const userId = req.user._id
+import { transaction, lockBook, lockUser, issueLoan, returnLoan } from "../services/circulation.service.js";
 
-        const existedRequest = await Request.findOne({
-            user: userId,
-            book: bookId,
-            type
-        })
-        if(existedRequest) throw new ApiError(409, "Given Request alreay exists ");
-
-        const request = await Request.create({
-            user: userId,
-            book: bookId,
-            type
-        })
-
-        return res.status(200).json(
-            new ApiResponse(200,request, "Request created successfully")
-        )
+const createRequest = asyncHandler(async (req, res) => {
+    const { bookId, type } = req.body;
+    const userId = req.user._id;
+    if (!mongoose.isObjectIdOrHexString(bookId) || !["issue", "return"].includes(type)) {
+        throw new ApiError(400, "Invalid book or request type");
     }
-)
-
+    const request = await transaction(async session => {
+        await lockBook(bookId, session);
+        await lockUser(userId, session);
+        const active = await BorrowRecord.exists({ user: userId, book: bookId, status: "issued" }).session(session);
+        if (type === "issue" && active) throw new ApiError(409, "Book already issued");
+        if (type === "return" && !active) throw new ApiError(409, "No active loan to return");
+        const [created] = await Request.create([{ user: userId, book: bookId, type }], { session });
+        return created;
+    });
+    return res.status(200).json(new ApiResponse(200, request, "Request created successfully"));
+});
 
 const handleRequest = asyncHandler(async (req, res) => {
-
-    const { reqId, status } = req.body
-
-    if (!["approved", "rejected"].includes(status)) {
-        throw new ApiError(400, "Invalid status")
+    const { reqId, status } = req.body;
+    if (!mongoose.isObjectIdOrHexString(reqId) || !["approved", "rejected"].includes(status)) {
+        throw new ApiError(400, "Invalid request or status");
     }
-
-    const request = await Request.findById(reqId)
-
-    if (!request) {
-        throw new ApiError(404, "Request not found")
-    }
-
-    let message = ""
-
-    if (status === "approved") {
-
-        if (request.type === "issue") {
-
-            const bookId = request.book
-            const userId = request.user
-            const dueDate = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000)
-
-            const book = await Book.findOneAndUpdate(
-                { _id: bookId, availableCopies: { $gt: 0 } },
-                { $inc: { availableCopies: -1 } },
-                { new: true }
-            )
-
-            if (!book) {
-                throw new ApiError(400, "Book not available")
-            }
-
-            await BorrowRecord.create({
-                user: userId,
-                book: bookId,
-                dueDate
-            })
-
-            message = `Your request has been approved. The book "${book.title}" has been issued.`
+    await transaction(async session => {
+        const request = await Request.findOneAndDelete({ _id: reqId, status: "pending" }, { session });
+        if (!request) throw new ApiError(404, "Pending request not found");
+        let message;
+        if (status === "rejected") {
+            await lockUser(request.user, session);
+            message = "Your " + request.type + " request has been rejected by the librarian.";
+        } else if (request.type === "issue") {
+            const { book } = await issueLoan({
+                bookId: request.book, userId: request.user,
+                dueDate: new Date(Date.now() + 10 * 86400000)
+            }, session);
+            message = 'Your request has been approved. The book "' + book.title + '" has been issued.';
+        } else if (request.type === "return") {
+            await returnLoan({ user: request.user, book: request.book }, session);
+            message = "Your return request has been approved. Thank you for returning the book.";
+        } else {
+            throw new ApiError(400, "Invalid request type");
         }
-
-        if (request.type === "return") {
-
-            const record = await BorrowRecord.findOne({
-                user: request.user,
-                book: request.book,
-                status: "issued"
-            })
-
-            if (!record) {
-                throw new ApiError(404, "Borrow record not found")
-            }
-
-            record.returnDate = new Date()
-            record.status = "returned"
-
-            if (record.returnDate > record.dueDate) {
-
-                const lateDays = Math.ceil(
-                    (record.returnDate - record.dueDate) / (1000 * 60 * 60 * 24)
-                )
-
-                record.fine = lateDays * 10
-            }
-
-            await record.save()
-
-            await Book.findByIdAndUpdate(
-                record.book,
-                { $inc: { availableCopies: 1 } }
-            )
-
-            message = "Your return request has been approved. Thank you for returning the book."
-        }
-
-    } else {
-
-        message = `Your ${request.type} request has been rejected by the librarian.`
-    }
-
-    await Notification.create({
-        user: request.user,
-        message
-    })
-
-    await Request.findByIdAndDelete(reqId)
-
-    return res.status(200).json(
-        new ApiResponse(200, {}, `Request ${status} successfully`)
-    )
-})
-
+        await Notification.create([{ user: request.user, message }], { session });
+    });
+    return res.status(200).json(new ApiResponse(200, {}, "Request " + status + " successfully"));
+});
 
 const getMyRequests = asyncHandler(
     async (req, res) => {
@@ -187,7 +116,8 @@ const cancelRequest = asyncHandler(
             throw new ApiError(400, "Only pending requests can be cancelled")
         }
 
-        await request.deleteOne()
+        const deleted = await Request.deleteOne({ _id: reqId, user: userId, status: "pending" });
+    if (!deleted.deletedCount) throw new ApiError(409, "Request already processed");
 
         return res.status(200).json(
             new ApiResponse(200, {}, "Request cancelled successfully")

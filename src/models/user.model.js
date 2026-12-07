@@ -36,6 +36,7 @@ const userSchema = new Schema(
             enum: ["admin", "librarian", "student", "faculty"],
             default: "student"
         },
+        circulationVersion: { type: Number, default: 0 },
         sessionId: { type: String },
         refreshToken:{
             type: String

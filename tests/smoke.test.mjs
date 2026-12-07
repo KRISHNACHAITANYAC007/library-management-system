@@ -7,7 +7,7 @@ import mongoose from 'mongoose';
 import { User } from '../src/models/user.model.js';
 
 test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout: 90000}, async t => {
-  assert.match(process.env.MONGODB_URI || '', /^mongodb:\/\/127\.0\.0\.1:27017\/library_ci$/);
+  assert.match(process.env.MONGODB_URI || '', /^mongodb:\/\/127\.0\.0\.1:27017\/library_ci\?replicaSet=rs0$/);
   const server = spawn(process.execPath, ['src/index.js'], {stdio: 'inherit'});
   t.after(async () => { server.kill(); await mongoose.disconnect(); });
   const base = 'http://127.0.0.1:' + (process.env.PORT || 8000);
