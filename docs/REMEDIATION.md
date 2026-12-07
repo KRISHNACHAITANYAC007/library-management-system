@@ -102,4 +102,4 @@ Phase 7.2 documentation CI run 89 passed all six jobs. Phase 7.3 completed in is
 
 Phase 7.3 documentation CI run 91 passed. Phase 8.1 complete within isolated [CI run 92](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47762048298); six jobs passed. Persistent request history and pending-only queues verified. See FEATURE_COMPLETION.md; no merge or deployment.
 
-Phase 8.1 documentation CI run 93 passed. Phase 8.2 candidate tracked in FEATURE_COMPLETION.md; no merge or deployment.
+Phase 8.1 documentation CI run 93 passed. Phase 8.2 complete within isolated [CI run 95](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47762933183); six jobs passed. Counter circulation, matching-request reconciliation and staff attribution verified. See FEATURE_COMPLETION.md; no merge or deployment.
