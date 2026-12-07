@@ -46,16 +46,16 @@ Evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/acti
 Run 52 (e393fb68b5839de94d91bbbc09c9965e40326c41): 33 passing subtests and 1 passing parent, zero failures; all four CI jobs passed; production and full npm audits reported zero findings. Catalog baseline: 20 requests at concurrency 5, median 10 ms, p95 14 ms, maximum 14 ms. All 12 original backend defects addressed in tested scenarios.
 Business-rule decisions are documented in docs/BUSINESS_RULES.md. No payment implementation or retroactive fine migration.
 
-## Phase 4 — final follow-up verification
-- [x] All four broken navigation links repaired; 29 pages served, no missing local links in run 64.
+## Phase 4 — scoped remediation complete
+- [x] All four broken navigation links repaired; 29 pages served, no missing local links in runs 64 and 66.
 - [x] Live member fines/due-soon dashboard, numeric edition search and request submission verified in Chromium.
 - [x] Staff reports and transaction approval, notification read/ownership, admin report, member logout and protected-page redirect verified.
-- [x] All 34 backend test results and six browser test results passed; all four CI jobs green, zero audit findings (run 64).
-- [ ] Additional source-review hardening: escape user/catalog text in remaining legacy tables, use event listeners for ISBN-based removal, handle admin overdue navigation; new punctuation/removal browser test awaiting CI.
-- [ ] Comprehensive mobile/visual review, cross-browser checks, automatic refresh expiry and remaining security review deferred to Phase 5; payment processing and password recovery not implemented.
+- [x] Additional legacy table rendering corrections, ISBN removal event handling and administrator overdue navigation committed. Catalog punctuation/removal regression passed in run 66.
+- [x] Final backend, browser, performance and dependency CI passed on run 66.
+- [ ] Comprehensive mobile/visual review, cross-browser checks, automatic refresh expiry and remaining security review deferred to Phase 5; payment processing and automated password recovery not implemented.
 
-Evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47752977525
-Run 64 (commit 61b869df86e02ca5ec6caa7f580ad32557a509ba): 33 backend subtests + parent; five browser subtests + parent; zero failures. Performance baseline 20 requests, concurrency 5, median 10 ms, p95 14 ms. All 25 original audit findings addressed (12 application, 9 dependency audit, 4 broken links) within tested scope.
+Evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47753357992
+Run 66 (commit e5a9b856d60dc71b74129bb9f7f735582434fa7c): 33 passing backend subtests plus parent (34 results); six passing browser subtests plus parent (7 results); zero failures. All four CI jobs passed. Production and full npm audits reported zero findings. Performance baseline: 20 requests, concurrency 5, median 14 ms, p95 19 ms, maximum 20 ms. All 25 original audit findings addressed (12 application defects, 9 dependency findings, 4 broken links) within tested scope.
 
 ## Later phases
 - [ ] Existing database migration and physical stock reconciliation: audit and review before release.
@@ -63,4 +63,4 @@ Run 64 (commit 61b869df86e02ca5ec6caa7f580ad32557a509ba): 33 backend subtests + 
 - [ ] Security follow-up: session concurrency/expiry, cookie/CSRF and deployment configuration review, distributed rate limiting as appropriate.
 - [ ] Release: final CI, documentation and user-approved merge.
 
-Phases 1–3 are complete against their implemented acceptance tests, not an exhaustive security certification. Run 52 was fully green including the expanded Phase 3 regression suite. A committed change is not a verified fix until the corresponding test passes.
+Phases 1–4 are complete against their implemented acceptance tests, not an exhaustive security certification. Run 66 was fully green including the expanded Phase 4 browser regression suite. A committed change is not a verified fix until the corresponding test passes.
