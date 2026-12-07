@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fine | LMS</title>
     <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/assets/css/fine-payments.css">
 </head>
 <body>
     <header>
@@ -30,15 +31,15 @@
             <p>View live and recorded library fines</p>
         </section>
 
-        <section class="fines">
+        <section class="fines payment-balances">
         <div class="fine">
             <h3>Current overdue fines</h3>
             <p class="fineamt" id="fineTotal">—</p>
-        </div>
+        </div><div class="fine"><h3>Finalized outstanding</h3><p class="fineamt" id="fineOutstanding">—</p></div><div class="fine"><h3>Paid</h3><p class="fineamt" id="finePaid">—</p></div>
     </section>
 
 
-     <section class="table_of_books">
+     <section class="table_of_books payment-scroll" tabindex="0" aria-label="Fine and payment history">
             <table class="booktable">
                 <thead>
                     <tr>
@@ -51,18 +52,19 @@
                         <th>Due Date</th>
                         <th>Days Exceeded</th>
                         <th>Fine Amount(in Rs.)</th>
-                        <th>Status</th>
+                        <th>Status</th><th>Receipt</th>
                     </tr>
                 </thead>
 
-                <tbody id="fineTable"><tr><td colspan="10">Loading fines…</td></tr></tbody>
+                <tbody id="fineTable"><tr><td colspan="11">Loading fines…</td></tr></tbody>
             </table>
         </section>
 
+    <section id="receiptPanel" class="receipt-panel" hidden aria-label="Payment receipt"></section><p id="paymentStatus" role="status" aria-live="polite"></p>
     <section class="alerts">
         <h3> ⚠️Important Notice</h3><br>
         <ul>
-            <li>Online payment and payment tracking are not available. Contact the librarian to resolve recorded fines.</li>
+            <li>Pay finalized fines at the library counter by cash or external UPI. This application only records confirmed offline payments; it does not collect money online.</li>
             <li>Please contact the librarian for any discrepancy.</li>
         </ul>
     </section>
@@ -114,15 +116,18 @@
 </footer>
 
 <script src="script.js"></script>
+<script src="/assets/js/fine-payments.js"></script>
 <script>
 async function loadFines() {
     try {
         const {data: records} = await BorrowService.getMyRecords();
         const fines = records.filter(r => Number(r.fine) > 0);
         document.getElementById("fineTotal").textContent = "₹" + fines.filter(r=>r.status==="issued").reduce((sum,r)=>sum+Number(r.fine),0);
+        document.getElementById("fineOutstanding").textContent="₹"+fines.filter(r=>r.status==="returned"&&!r.payment).reduce((sum,r)=>sum+Number(r.fine),0);
+        document.getElementById("finePaid").textContent="₹"+fines.filter(r=>r.payment).reduce((sum,r)=>sum+Number(r.payment.amount),0);
         const table = document.getElementById("fineTable");
         table.replaceChildren();
-        if (!fines.length) { table.innerHTML = '<tr><td colspan="10">No fines recorded</td></tr>'; return; }
+        if (!fines.length) { table.innerHTML = '<tr><td colspan="11">No fines recorded</td></tr>'; return; }
         for (const r of fines) {
             const row = table.insertRow();
             const img = document.createElement("img"); img.className = "book-img"; img.alt = "Book cover";
@@ -131,9 +136,10 @@ async function loadFines() {
             for (const value of [r.book?._id,r.book?.title,r.book?.author,r.book?.edition,
                 new Date(r.issueDate).toLocaleDateString("en-IN"),new Date(r.dueDate).toLocaleDateString("en-IN"),
                 Math.max(0,Math.ceil((new Date(r.returnDate || Date.now())-new Date(r.dueDate))/86400000)),
-                "₹"+r.fine,r.status==="issued"?"Accruing":"Recorded at return"]) row.insertCell().textContent = value ?? "—";
+                "₹"+r.fine,r.status==="issued"?"Accruing":r.payment?"Paid":"Unpaid"]) row.insertCell().textContent = value ?? "—";
+            const receipt=row.insertCell();if(r.payment)receipt.append(receiptButton(r._id));else receipt.textContent="—";
         }
-    } catch (error) { showPageError(error.message); document.getElementById("fineTable").innerHTML='<tr><td colspan="10">Unable to load fines</td></tr>'; }
+    } catch (error) { showPageError(error.message); document.getElementById("fineTable").innerHTML='<tr><td colspan="11">Unable to load fines</td></tr>'; }
 }
 loadFines();
 </script>

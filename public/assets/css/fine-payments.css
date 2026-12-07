@@ -1,0 +1,12 @@
+.payment-main{max-width:100%;box-sizing:border-box;min-width:0}
+.payment-balances{display:flex;flex-wrap:wrap;gap:12px}
+.payment-balances .fine{flex:1 1 180px;min-width:0;box-sizing:border-box}
+.payment-scroll{max-width:100%;overflow-x:auto;box-sizing:border-box}
+.payment-scroll table{min-width:620px}
+.payment-controls,.receipt-panel{background:white;padding:16px;margin:14px 0;border-radius:8px;box-sizing:border-box;max-width:100%;overflow-wrap:anywhere}
+.payment-controls label{display:block;margin:8px 0}
+.payment-controls input:not([type=checkbox]),.payment-controls select{width:100%;max-width:100%;box-sizing:border-box;padding:8px}
+.payment-controls button,.receipt-panel button{margin:6px}
+.receipt-panel dt{font-weight:600}.receipt-panel dd{margin:0 0 10px}
+[hidden]{display:none!important}
+@media print{body *{visibility:hidden} #receiptPanel,#receiptPanel *{visibility:visible} #receiptPanel{position:absolute;left:0;top:0;width:100%;margin:0;color:black;background:white} #receiptPanel button{display:none}}

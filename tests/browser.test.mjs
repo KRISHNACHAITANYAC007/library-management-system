@@ -377,5 +377,41 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
       assert.ok(await m.locator('.request-history-table').evaluate(el=>el.getBoundingClientRect().width<=innerWidth+2));
     }finally{await m.close();await p.close();}
   });
+  await t.test('mobile offline payment and member receipt',async()=>{
+    const account=await User.create({fullName:'Browser Payment Member',username:'pay'+suffix,email:'pay'+suffix+'@example.test',password});
+    const sample=await makeBook('Payment Book '+suffix,'pay'+suffix,2);
+    const record=await BorrowRecord.create({user:account._id,book:sample._id,status:'returned',dueDate:new Date(Date.now()-86400000*3),returnDate:new Date(),fine:30});
+    const m=await login(account,'student_faculty_dashboard.html');
+    const p=await login(librarian,'librarian_dashboard.html');
+    try{
+      await m.setViewportSize({width:390,height:844});await m.goto(base+'/stu_fine.html');
+      await m.waitForFunction(()=>document.getElementById('fineOutstanding')?.textContent==='₹30');
+      assert.equal(await m.locator('#finePaid').textContent(),'₹0');
+      await p.setViewportSize({width:390,height:844});await p.getByRole('link',{name:/Fine Payments/}).click();
+      await p.locator('#fineSearch').fill('Browser Payment Member');
+      const row=p.locator('#staffFineTable tr').filter({hasText:'Browser Payment Member'});
+      await row.getByRole('button',{name:'Settle fine'}).click();
+      await p.locator('#paymentMethod').selectOption('upi');
+      await p.locator('#paymentReference').fill('000987654321');
+      await p.locator('#paymentConfirmed').check();
+      await p.getByRole('button',{name:'Record payment',exact:true}).click();
+      await p.getByText('Fine payment recorded successfully.',{exact:true}).waitFor();
+      await row.getByText('Paid',{exact:true}).waitFor();
+      assert.ok((await p.locator('#receiptPanel').textContent()).includes('000987654321'));
+      assert.ok(await p.locator('.payment-scroll').evaluate(el=>el.getBoundingClientRect().width<=innerWidth+2));
+      await m.reload();
+      await m.waitForFunction(()=>document.getElementById('finePaid')?.textContent==='₹30');
+      assert.equal(await m.locator('#fineOutstanding').textContent(),'₹0');
+      await m.getByRole('button',{name:'View receipt'}).click();
+      await m.getByRole('heading',{name:'Offline fine payment receipt'}).waitFor();
+      const saved=await BorrowRecord.findById(record._id);
+      assert.ok((await m.locator('#receiptPanel').textContent()).includes(saved.payment.receiptId));
+      await m.evaluate(()=>{window.print=()=>{window.printInvoked=true;};});
+      await m.getByRole('button',{name:'Print receipt'}).click();
+      assert.equal(await m.evaluate(()=>window.printInvoked),true);
+      assert.ok(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+      assert.equal(saved.fine,30);
+    }finally{await m.close();await p.close();}
+  });
   assert.deepEqual(pageErrors,[],'uncaught browser errors');
 });

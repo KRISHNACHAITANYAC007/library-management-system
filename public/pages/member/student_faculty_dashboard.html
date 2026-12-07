@@ -108,7 +108,7 @@ box-shadow:0 2px 8px rgba(0,0,0,0.1);
 </div>
 
 <div class="work">
-<h2>Fine (₹)</h2>
+<h2>Accruing fine (₹)</h2>
 <p id="fineAmount">0</p><a href="stu_fine.html">View fine details</a>
 </div>
 
@@ -147,7 +147,7 @@ box-shadow:0 2px 8px rgba(0,0,0,0.1);
 
 <a href="overdueBooks.html" class="action">
 <h2>Overdue Books ⚠</h2>
-<p>View books with pending fine</p>
+<p>View accruing fines, outstanding balances and receipts</p>
 </a>
 
 <a href="my_notifications.html" class="action">
@@ -163,7 +163,7 @@ box-shadow:0 2px 8px rgba(0,0,0,0.1);
 <h3>📢 Notifications</h3>
 
 <ul id="notificationList">
-<li>✔ No pending fines</li>
+<li>✔ No accruing overdue fines</li>
 <li>⚠ 1 book due in 3 days</li>
 <li>📚 Your request for "Clean Code" is pending</li>
 </ul>
@@ -258,7 +258,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const notifList = document.getElementById("notificationList");
         notifList.innerHTML = "";
         if (totalFine === 0) notifList.innerHTML += "<li>✔ No pending fines</li>";
-        else notifList.innerHTML += `<li>⚠ You have ₹${totalFine} pending fine</li>`;
+        else notifList.innerHTML += `<li>⚠ You have ₹${totalFine} accruing overdue fine</li>`;
 
         if (dueSoonRecords.length > 0) {
             notifList.innerHTML += `<li>⚠ ${dueSoonRecords.length} book(s) due soon</li>`;

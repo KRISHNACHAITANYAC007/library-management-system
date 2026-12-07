@@ -112,3 +112,7 @@ Librarians can issue and return books for active students/faculty at the counter
 ## Book renewal (Phase 8.3 verified)
 
 Members can request one 10-day extension per active, non-overdue loan. Librarians approve or reject through request history. Returns take priority and renewal never alters stock. [CI run 97](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47763959980) passed all six jobs. See [feature tracker](docs/FEATURE_COMPLETION.md).
+
+## Offline fine settlement (Phase 8.4 candidate)
+
+Librarians record full finalized fines received by cash or external UPI; members view outstanding and paid totals and printable receipts. No online money collection. Use synthetic references in demos. See [feature tracker](docs/FEATURE_COMPLETION.md) for verification.

@@ -139,6 +139,9 @@ const BookService = {
 
 
 const BorrowService = {
+    listFines:()=>apiFetch("/borrow/fines"),
+    settleFine:(id,data)=>apiFetch("/borrow/fines/"+encodeURIComponent(id)+"/settle",{method:"POST",body:data}),
+    getReceipt:id=>apiFetch("/borrow/fines/"+encodeURIComponent(id)+"/receipt"),
     counterMembers:()=>apiFetch("/borrow/counter/members"),
     counterIssue:(memberId,bookId)=>apiFetch("/borrow/counter/issue",{method:"POST",body:{memberId,bookId}}),
     counterReturn:(memberId,recordId)=>apiFetch("/borrow/counter/return/"+encodeURIComponent(recordId),{method:"PATCH",body:{memberId}}),
@@ -232,6 +235,7 @@ const pageRoles = {
     "profile.html": ["student","faculty","librarian","admin"],
     "admin_dashboard.html": ["admin"], "add_user.html": ["admin"], "manage_users.html": ["admin"],
     "counter_circulation.html": ["librarian"],
+    "fine_payments.html": ["librarian"],
     "librarian_dashboard.html": ["librarian"], "add_book.html": ["librarian"], "update_books.html": ["librarian"],
     "remove_book.html": ["librarian"], "manage_book.html": ["librarian"], "issue_requests.html": ["librarian"],
     "return_requests.html": ["librarian"], "manage_requests.html": ["librarian"], "all_overdueBooks.html": ["librarian"],

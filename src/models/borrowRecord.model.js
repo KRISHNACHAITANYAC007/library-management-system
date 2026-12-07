@@ -1,5 +1,17 @@
 import mongoose, {Schema} from "mongoose";
 
+const paymentSchema = new Schema({
+    receiptId:{type:String,required:true},
+    amount:{type:Number,required:true,min:0},
+    currency:{type:String,enum:["INR"],required:true},
+    method:{type:String,enum:["cash","upi"],required:true},
+    reference:{type:String,match:/^[0-9]{12}$/},
+    paidAt:{type:Date,required:true},
+    recordedBy:{type:Schema.Types.ObjectId,ref:"User",required:true},
+    recordedByName:{type:String,required:true},
+    memberName:{type:String,required:true},
+    bookTitle:{type:String,required:true}
+},{_id:false});
 const borrowRecordSchema = new Schema(
     {
         user: {
@@ -38,6 +50,7 @@ const borrowRecordSchema = new Schema(
             enum: ["issued", "returned"],
             default: "issued"
         },
+        payment: {type:paymentSchema,default:undefined},
         fine: {
             type: Number,
             default: 0,
@@ -52,5 +65,9 @@ borrowRecordSchema.index({ user: 1, book: 1 }, { unique: true, partialFilterExpr
 
 borrowRecordSchema.index({issuedBy:1});
 borrowRecordSchema.index({returnedBy:1});
+
+borrowRecordSchema.index({"payment.receiptId":1},{unique:true,partialFilterExpression:{"payment.receiptId":{$type:"string"}}});
+borrowRecordSchema.index({"payment.reference":1},{unique:true,partialFilterExpression:{"payment.reference":{$type:"string"}}});
+borrowRecordSchema.index({"payment.recordedBy":1});
 
 export const BorrowRecord = mongoose.model("BorrowRecord", borrowRecordSchema)

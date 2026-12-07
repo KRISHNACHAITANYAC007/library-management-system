@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { listFines, settleFine, getReceipt } from "../controllers/finePayment.controller.js";
 import { listMembers, counterIssue, counterReturn } from "../controllers/counter.controller.js";
 
 import {
@@ -19,6 +20,9 @@ import { verifyStaff } from "../middlewares/staff.middleware.js";
 import { verifyLibrarian } from "../middlewares/librarian.middleware.js";
 
 const router = Router();
+router.get("/fines",verifyJWT,verifyLibrarian,listFines);
+router.post("/fines/:recordId/settle",verifyJWT,verifyLibrarian,settleFine);
+router.get("/fines/:recordId/receipt",verifyJWT,getReceipt);
 router.get('/counter/members',verifyJWT,verifyLibrarian,listMembers);
 router.post('/counter/issue',verifyJWT,verifyLibrarian,counterIssue);
 router.patch('/counter/return/:recordId',verifyJWT,verifyLibrarian,counterReturn);

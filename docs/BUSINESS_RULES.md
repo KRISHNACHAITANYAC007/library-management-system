@@ -6,7 +6,7 @@
 - Due soon: issued loans due from now through the next 72 hours, inclusive.
 - Stock: nonnegative integer copies, reconciled against active loans in a transaction.
 - Existing roles and approval rules remain in effect.
-- No payment processing or fine-based borrowing bans are introduced; the fines UI displays accrued and recorded fines without payment functionality.
+- Offline full settlement of finalized positive fines only; no gateway, refunds, partial payments or fine-based borrowing bans. Cash or externally verified UPI with unique 12-digit reference. Librarian records receipt, amount, time and actor atomically with notification. Original fine remains unchanged. Accruing fines are not payable until return. Legacy finalized fines have no payment record and are shown unpaid until reconciled; no past payments are inferred. Inactive members can settle at the counter.
 - API errors have statusCode, success, data, message and errors; internal error details are not sent to clients.
 
 - Processed requests are removed from the pending queue; notifications communicate decisions. Persistent request decision history is not implemented.
