@@ -122,6 +122,21 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     const after=(await call('/books/get-all-books','GET',null,session.accessToken)).find(x=>x._id===b._id);
     assert.ok(after.availableCopies<=after.totalCopies);
   });
+  await t.test('registration rejects malformed email', async () => {
+    const response=await fetch(base+'/api/users/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:'Validation User',username:'emailcheck'+suffix,email:'not-an-email',password})});
+    await response.text();
+    assert.ok([400,422].includes(response.status));
+  });
+  await t.test('registration rejects missing fields', async () => {
+    const response=await fetch(base+'/api/users/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:'Incomplete'})});
+    await response.text();
+    assert.equal(response.status,400);
+  });
+  await t.test('registration rejects an unacceptably short password', async () => {
+    const response=await fetch(base+'/api/users/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:'Validation User',username:'pwcheck'+suffix,email:'pwcheck'+suffix+'@example.test',password:'a'})});
+    await response.text();
+    assert.ok([400,422].includes(response.status));
+  });
   // Security expectations: ordinary members must not read other users' records.
   await t.test('member cannot access global borrowing records', async () => {
     await call('/borrow/all-records','GET',null,session.accessToken,403);
