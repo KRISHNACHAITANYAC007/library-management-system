@@ -46,6 +46,11 @@ Evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/acti
 Run 52 (e393fb68b5839de94d91bbbc09c9965e40326c41): 33 passing subtests and 1 passing parent, zero failures; all four CI jobs passed; production and full npm audits reported zero findings. Catalog baseline: 20 requests at concurrency 5, median 10 ms, p95 14 ms, maximum 14 ms. All 12 original backend defects addressed in tested scenarios.
 Business-rule decisions are documented in docs/BUSINESS_RULES.md. No payment implementation or retroactive fine migration.
 
+## Phase 4 — implementation in progress
+- [ ] Staff reports API, real fine views, navigation and field corrections.
+- [ ] Server-backed current user, cookie refresh and logout handling.
+- [ ] Notification read action, browser coverage and final verification.
+
 ## Later phases
 - [ ] Existing database migration and physical stock reconciliation: audit and review before release.
 - [ ] UI: Four broken navigation links, reports API, field mappings, full role-specific browser workflows including logout.

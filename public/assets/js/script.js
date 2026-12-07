@@ -3,7 +3,8 @@
 const API_URL = `/api`;
 
 
-async function apiFetch(endpoint, options = {}) {
+let refreshInFlight;
+async function apiFetch(endpoint, options = {}, retry = true) {
     const url = `${API_URL}${endpoint}`;
 
     const config = {
@@ -21,6 +22,16 @@ async function apiFetch(endpoint, options = {}) {
 
     const response = await fetch(url, config);
 
+    const authEndpoint = ["/users/login", "/users/register", "/users/refresh-token", "/users/logout"].includes(endpoint);
+    if (response.status === 401 && retry && !authEndpoint) {
+        if (!refreshInFlight) refreshInFlight = apiFetch("/users/refresh-token", { method: "POST" }, false).finally(() => { refreshInFlight = null; });
+        try { await refreshInFlight; } catch {
+            localStorage.removeItem("currentUser");
+            location.replace("/login.html");
+            throw new Error("Session expired. Please sign in.");
+        }
+        return apiFetch(endpoint, options, false);
+    }
     const text = await response.text();
 
     let data;
@@ -31,7 +42,9 @@ async function apiFetch(endpoint, options = {}) {
     }
 
     if (!response.ok) {
-        throw new Error(data.message || "API request failed");
+        const error = new Error(data.message || "API request failed");
+        error.status = response.status;
+        throw error;
     }
 
     return data;
@@ -189,34 +202,84 @@ const NotificationService = {
 }
 
 
-function getRoleFromPath() {
-    const path = window.location.pathname;
-    if (path.includes("admin")) return "admin";
-    if (path.includes("librarian")) return "librarian";
-    if (path.includes("student") || path.includes("faculty")) return "student"; 
-    return null;
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 }
 
+function currentUser() {
+    try { return JSON.parse(localStorage.getItem("currentUser")); } catch { return null; }
+}
+
+function dashboardFor(role) {
+    return role === "admin" ? "admin_dashboard.html" : role === "librarian" ? "librarian_dashboard.html" : "student_faculty_dashboard.html";
+}
+
+const pageRoles = {
+    "admin_dashboard.html": ["admin"], "add_user.html": ["admin"], "manage_users.html": ["admin"],
+    "librarian_dashboard.html": ["librarian"], "add_book.html": ["librarian"], "update_books.html": ["librarian"],
+    "remove_book.html": ["librarian"], "manage_book.html": ["librarian"], "issue_requests.html": ["librarian"],
+    "return_requests.html": ["librarian"], "manage_requests.html": ["librarian"], "all_overdueBooks.html": ["librarian"],
+    "verify_transactions.html": ["admin", "librarian"], "reports.html": ["admin", "librarian"],
+    "borrow_records.html": ["admin", "librarian"],
+    "student_faculty_dashboard.html": ["student", "faculty"], "getIssued_books.html": ["student", "faculty"],
+    "getDueSoonBooks.html": ["student", "faculty"], "overdueBooks.html": ["student", "faculty"],
+    "stu_fine.html": ["student", "faculty"], "my_requests.html": ["student", "faculty"],
+    "book_search.html": ["student", "faculty", "admin", "librarian"], "my_notifications.html": ["student", "faculty", "admin", "librarian"]
+};
+let userPromise;
+function getCurrentUser() {
+    if (!userPromise) userPromise = apiFetch("/users/me").then(({data}) => {
+        localStorage.setItem("currentUser", JSON.stringify(data));
+        return data;
+    });
+    return userPromise;
+}
+
+function showPageError(message) {
+    let status = document.getElementById("pageError");
+    if (!status) {
+        status = document.createElement("p");
+        status.id = "pageError";
+        status.setAttribute("role", "alert");
+        (document.querySelector("main") || document.body).prepend(status);
+    }
+    status.textContent = message;
+}
 
 async function handleLogout(e) {
-    if(e) e.preventDefault();
+    if (e) e.preventDefault();
     try {
         await UserService.logout();
-    } catch(err) {
-        console.error("Logout failed", err);
-    } finally {
-        localStorage.removeItem("currentUser");
-        window.location.href = "login.html";
+    } catch (error) {
+        if (error.status !== 401) {
+            showPageError("Logout failed. Please retry.");
+            return;
+        }
     }
+    localStorage.removeItem("currentUser");
+    location.replace("/login.html");
 }
 
-
-document.addEventListener('DOMContentLoaded', () => {
-   
-    const logoutBtns = document.querySelectorAll('.logout a, #logout-btn');
-    logoutBtns.forEach(btn => {
-        if(btn.textContent.toLowerCase().includes('logout')) {
-            btn.addEventListener('click', handleLogout);
+document.addEventListener("DOMContentLoaded", async () => {
+    document.querySelectorAll(".logout a, #logout-btn").forEach(btn => btn.addEventListener("click", handleLogout));
+    const roles = pageRoles[location.pathname.split("/").pop()];
+    if (!roles) return;
+    try {
+        const user = await getCurrentUser();
+        if (!roles.includes(user.role)) { location.replace("/" + dashboardFor(user.role)); return; }
+        const details = document.querySelector(".user_details");
+        if (details) {
+            const spans = details.querySelectorAll(":scope > span");
+            if (spans.length >= 2) {
+                for (const [span, value] of [[spans[0], user.fullName || user.username], [spans[1], String(user._id).slice(-6).toUpperCase()]]) {
+                    const label = span.querySelector("strong")?.textContent || "";
+                    span.replaceChildren();
+                    const strong = document.createElement("strong");
+                    strong.textContent = label;
+                    span.append(strong, " " + value);
+                }
+            }
         }
-    });
+    } catch (error) { showPageError(error.message); }
 });
+window.addEventListener("pageshow", event => { if (event.persisted && pageRoles[location.pathname.split("/").pop()]) location.reload(); });

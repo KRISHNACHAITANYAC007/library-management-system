@@ -1,7 +1,7 @@
 import { asyncHandler } from "../utils/asyncHandler.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
 import { ApiError } from "../utils/ApiError.js"
-import { User } from "../models/user.model.js";
+import mongoose from "mongoose";
 import { Notification } from "../models/notification.model.js"
 
 
@@ -24,6 +24,13 @@ const loadNotifications = asyncHandler(async (req, res) => {
     )
 })
 
-export{
-    loadNotifications
-}
+const markAsRead = asyncHandler(async (req, res) => {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) throw new ApiError(400, "Invalid notification id");
+    const notification = await Notification.findOneAndUpdate(
+        { _id: req.params.id, user: req.user._id }, { $set: { read: true } }, { new: true }
+    );
+    if (!notification) throw new ApiError(404, "Notification not found");
+    res.json(new ApiResponse(200, notification, "Notification marked as read"));
+});
+
+export { loadNotifications, markAsRead }

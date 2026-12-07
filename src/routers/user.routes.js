@@ -15,6 +15,11 @@ import { verifyAdmin } from "../middlewares/admin.middleware.js";
 import { authRateLimit } from "../middlewares/authRateLimit.middleware.js";
 
 const router = Router();
+router.get("/me", verifyJWT, (req, res) => {
+    const { _id, fullName, username, email, role } = req.user;
+    res.set("Cache-Control", "no-store");
+    res.json({ statusCode: 200, success: true, data: { _id, fullName, username, email, role }, message: "Current user" });
+});
 
 router.route("/register").post(authRateLimit(), registerUser);
 router.route("/login").post(authRateLimit(), loginUser);
