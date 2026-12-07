@@ -29,13 +29,15 @@ export async function lockBook(bookId, session) {
     return book;
 }
 
-export async function lockUser(userId, session) {
+export async function lockUser(userId, session, {active=false, sessionId} = {}) {
     const user = await User.findOneAndUpdate(
         { _id: userId },
         { $inc: { circulationVersion: 1 } },
         { session, new: true }
-    ).select("_id");
+    ).select("_id role isActive sessionId");
     if (!user) throw new ApiError(404, "User not found");
+    if (active && user.isActive === false) throw new ApiError(403, "Account is inactive");
+    if (sessionId !== undefined && user.sessionId !== sessionId) throw new ApiError(401, "Invalid session");
     return user;
 }
 
@@ -49,9 +51,9 @@ export async function reconcileBook(book, session, total = book.totalCopies) {
     return book;
 }
 
-export async function issueLoan({ bookId, userId, dueDate }, session) {
+export async function issueLoan({ bookId, userId, dueDate, sessionId }, session) {
     const book = await lockBook(bookId, session);
-    await lockUser(userId, session);
+    await lockUser(userId, session, {active:true,sessionId});
     if (await BorrowRecord.exists({ user: userId, book: bookId, status: "issued" }).session(session)) {
         throw new ApiError(409, "User already has this book issued");
     }

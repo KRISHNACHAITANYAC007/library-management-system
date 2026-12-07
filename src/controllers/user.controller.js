@@ -25,9 +25,9 @@ export const validatePassword = password => {
     }
 };
 
-const generateAccessAndRefreshToken = async (userId, previousRefreshToken = null, expectedPasswordHash = null) => {
+const generateAccessAndRefreshToken = async (userId, previousRefreshToken = null, expectedPasswordHash = null, expectedAccountVersion = null) => {
     const user = await User.findById(userId);
-    if (!user || (expectedPasswordHash !== null && user.password !== expectedPasswordHash)) throw new ApiError(401, "Invalid session");
+    if (!user || user.isActive === false || (expectedPasswordHash !== null && user.password !== expectedPasswordHash) || (expectedAccountVersion !== null && user.accountVersion !== expectedAccountVersion)) throw new ApiError(401, "Invalid session");
     if (previousRefreshToken === null) {
         user.sessionId = randomUUID();
     } else if (!user.sessionId || user.refreshToken !== previousRefreshToken) {
@@ -36,8 +36,8 @@ const generateAccessAndRefreshToken = async (userId, previousRefreshToken = null
     const accessToken = user.generateAccessToken();
     const refreshToken = user.generateRefreshToken();
     const filter = previousRefreshToken === null
-        ? { _id: userId, password: expectedPasswordHash }
-        : { _id: userId, sessionId: user.sessionId, refreshToken: previousRefreshToken };
+        ? { _id: userId, password: expectedPasswordHash, isActive: {$ne:false}, accountVersion: expectedAccountVersion === 0 ? {$in:[0,null]} : expectedAccountVersion }
+        : { _id: userId, isActive: {$ne:false}, sessionId: user.sessionId, refreshToken: previousRefreshToken };
     const result = await User.updateOne(filter, { $set: { sessionId: user.sessionId, refreshToken } });
     if (result.matchedCount !== 1) throw new ApiError(401, "Invalid session");
     return { accessToken, refreshToken };
@@ -103,11 +103,11 @@ const loginUser = asyncHandler(
 
         const isPasswordValid = await user.isPasswordCorrect(password)
 
-        if(!isPasswordValid){
+        if(!isPasswordValid || user.isActive === false){
             throw new ApiError(401, "Invalid Credentials")
         }
 
-        const {accessToken, refreshToken} = await generateAccessAndRefreshToken(user._id, null, user.password)
+        const {accessToken, refreshToken} = await generateAccessAndRefreshToken(user._id, null, user.password, user.accountVersion)
 
         const loggedInUser = await User.findById(user._id).select("-password -refreshToken")
 
@@ -175,7 +175,7 @@ const refreshToken = asyncHandler(
                 throw new ApiError(401,"Invalid refresh token")
             }
 
-            if(incomingRefreshToken !== user?.refreshToken || !user.sessionId || decodedToken.sid !== user.sessionId){
+            if(user.isActive === false || incomingRefreshToken !== user?.refreshToken || !user.sessionId || decodedToken.sid !== user.sessionId){
                 throw new ApiError(401, "Refresh token is expired or used")
             }
 
@@ -216,7 +216,7 @@ const changeCurrentPassword = asyncHandler(
 
         const hash = await bcrypt.hash(newPassword, 10);
         const result = await User.updateOne(
-            { _id: user._id, password: user.password, sessionId: req.user.sessionId },
+            { _id: user._id, isActive: {$ne:false}, password: user.password, sessionId: req.user.sessionId },
             { $set: { password: hash }, $unset: { sessionId: 1, refreshToken: 1, resetTokenHash: 1, resetTokenExpiresAt: 1, resetRequestedAt: 1 } }
         );
         if (result.matchedCount !== 1) throw new ApiError(401, "Invalid session");
@@ -251,7 +251,9 @@ const removeUser = asyncHandler(async (req, res) => {
     const { id } = req.params;
     if (!mongoose.isObjectIdOrHexString(id)) throw new ApiError(400, "Invalid user ID");
     await transaction(async session => {
-        await lockUser(id, session);
+        const target = await lockUser(id, session);
+        if (target.role === "admin") throw new ApiError(403, "Administrator accounts are protected");
+        if (target.isActive === false) throw new ApiError(409, "Deactivated accounts must be retained");
         if (await BorrowRecord.exists({ user: id }).session(session) ||
             await Request.exists({ user: id }).session(session)) {
             throw new ApiError(409, "User has circulation history or pending requests");

@@ -48,7 +48,7 @@
 
 <section class="welcome">
 <h2>Manage Users 👥</h2>
-<p>View, edit, remove, or add users</p>
+<p>View, edit, deactivate, reactivate, or add users</p>
 </section>
 
 
@@ -166,6 +166,7 @@
 
 let allUsers = []
 let editingId = null
+let statusInFlight = false
 
 document.addEventListener("DOMContentLoaded", async () => {
 
@@ -188,6 +189,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("userTable").addEventListener("click", event => {
         const button = event.target.closest("button[data-edit-id]");
         if (button) openUserEdit(button.dataset.editId);
+        const statusButton = event.target.closest("button[data-status-id]");
+        if (statusButton) changeUserStatus(statusButton.dataset.statusId);
     });
     document.getElementById("cancelUserEdit").addEventListener("click", closeUserEdit);
     document.getElementById("userEditForm").addEventListener("submit", saveUserEdit);
@@ -247,12 +250,10 @@ function renderUsers(users) {
             <td>${escapeHtml(user.fullName || user.username)}</td>
             <td>${escapeHtml(user.email)}</td>
             <td>${user.role}</td>
-            <td class="status-Ok">${user.isBlocked ? "Blocked" : "Active"}</td>
+            <td class="${user.isActive === false ? "status-inactive" : "status-Ok"}">${user.isActive === false ? "Inactive" : "Active"}</td>
             <td>
                 <button type="button" data-edit-id="${escapeHtml(user._id)}" class="button size">Edit</button>
-                <button onclick="removeUser('${user._id}')" class="button size">
-                    Remove
-                </button>
+                <button type="button" data-status-id="${escapeHtml(user._id)}" class="button size">${user.isActive === false ? "Reactivate" : "Deactivate"}</button>
             </td>
         </tr>
         `
@@ -300,6 +301,28 @@ async function saveUserEdit(event) {
     } catch(error) {
         if (editingId === id) status.textContent = error.message;
     } finally { button.disabled = false; cancel.disabled = false; }
+}
+
+async function changeUserStatus(id) {
+    if(statusInFlight) return;
+    const user=allUsers.find(item=>item._id===id && item.role!=="admin");
+    if(!user) return;
+    const next=user.isActive===false;
+    if(!confirm(next?"Reactivate this account?":"Deactivate this account? Existing sessions will be revoked. Resolve outstanding loans and requests first.")) return;
+    statusInFlight=true;
+    const status=document.getElementById("userListStatus");
+    status.textContent="Updating account…";
+    document.querySelectorAll("button[data-status-id]").forEach(button=>button.disabled=true);
+    try{
+        const {data,message}=await UserService.changeStatus(id,next);
+        allUsers=allUsers.map(item=>item._id===id?{...item,...data}:item);
+        handleSearch();
+        status.textContent=message;
+    }catch(error){status.textContent=error.message;}
+    finally{
+        statusInFlight=false;
+        document.querySelectorAll("button[data-status-id]").forEach(button=>button.disabled=false);
+    }
 }
 
 async function removeUser(id) {

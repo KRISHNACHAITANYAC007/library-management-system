@@ -24,7 +24,8 @@ Access: Public = no access token; Auth = signed-in role, personal resources scop
 | GET | /api/users/me | Auth | _id, fullName, username, email, role | 200 |
 | PATCH | /api/users/me | Auth | fullName and/or username; safe profile | 200 |
 | PATCH | /api/users/update/:id | Admin | fullName and/or username of non-admin user; safe profile | 200 |
-| GET | /api/users/all-users | Admin | Safe user list | 200 |
+| GET | /api/users/all-users | Admin | Safe user list including isActive | 200 |
+| PATCH | /api/users/status/:id | Admin | isActive (boolean); safe account status | 200 |
 | POST | /api/users/add | Admin | fullName, email, password, role; optional username | 201 |
 | DELETE | /api/users/remove/:id | Admin | User ObjectId; blocks circulation history/pending requests | 200 |
 | PATCH | /api/users/change-password | Auth | oldPassword, newPassword; revokes session | 200 |
@@ -32,6 +33,8 @@ Access: Public = no access token; Auth = signed-in role, personal resources scop
 Names max 120 characters, usernames max 80, email max 254; passwords min 8 characters and max 72 UTF-8 bytes. Roles: student, faculty, librarian, admin. Register/login/refresh are independently throttled. Login currently returns 404 for unknown account and 401 for incorrect password.
 
 Profile editing accepts only `fullName` (120 characters maximum) and `username` (80 characters maximum, normalized lowercase). Empty edits, unknown fields, role/email/password/session/deactivation changes are rejected (400). Duplicate usernames return 409, including concurrent claims. Administrators can edit non-admin accounts; admin profiles are self-edit only. Email remains read-only because it is the sign-in and recovery identity. The last editor ID and timestamp are recorded internally without exposing credentials or audit metadata. Existing sessions remain valid for metadata-only changes; subsequent reads reflect the new name and username.
+
+Account status: only administrators can deactivate/reactivate non-admin accounts using a strict boolean body. Repeating the current state is idempotent. Outstanding issued loans or pending requests prevent deactivation (409); resolve them first. Returned loans, notifications and user references remain intact. Existing documents without isActive are active by default. Deactivation and reactivation revoke access/refresh/reset tokens; inactive sign-in and protected API calls return 401, recovery requests retain the generic 202 response without sending a link. Invalid/used reset links return 400. Protected admin targets return 403; missing targets return 404. Legacy removal remains available only for active non-admin accounts without circulation references; the UI favors reversible deactivation. Account status version and last actor/time are private metadata.
 
 ## Password recovery
 

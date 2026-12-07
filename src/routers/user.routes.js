@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { changeAccountStatus } from "../controllers/accountStatus.controller.js";
 import { editOwnProfile, editMemberProfile } from "../controllers/profile.controller.js";
 import { requestPasswordReset, resetPassword } from "../controllers/passwordRecovery.controller.js";
 import {
@@ -25,6 +26,7 @@ router.get("/me", verifyJWT, (req, res) => {
 
 router.patch("/me", verifyJWT, editOwnProfile);
 router.patch("/update/:id", verifyJWT, verifyAdmin, editMemberProfile);
+router.patch("/status/:id", verifyJWT, verifyAdmin, changeAccountStatus);
 
 router.route("/register").post(authRateLimit(), registerUser);
 router.route("/login").post(authRateLimit(), loginUser);

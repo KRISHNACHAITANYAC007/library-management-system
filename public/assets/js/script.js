@@ -90,6 +90,7 @@ const UserService = {
 
     updateProfile: async (data) => apiFetch("/users/me", {method:"PATCH",body:data}),
     updateUser: async (id,data) => apiFetch("/users/update/"+encodeURIComponent(id), {method:"PATCH",body:data}),
+    changeStatus: async (id,isActive) => apiFetch("/users/status/"+encodeURIComponent(id),{method:"PATCH",body:{isActive}}),
     loadAllUsers : async() => {
         return await apiFetch("/users/all-users")
     }

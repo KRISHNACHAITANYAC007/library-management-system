@@ -257,5 +257,31 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
       await p.waitForURL('**/student_faculty_dashboard.html');
     } finally { await p.close(); }
   });
+  await t.test('admin deactivates and reactivates an account on mobile',async()=>{
+    const account=await User.create({fullName:'Browser Status Member',username:'status'+suffix,email:'status'+suffix+'@example.test',password});
+    const p=await login(admin,'admin_dashboard.html');
+    const memberPage=await login(account,'student_faculty_dashboard.html');
+    try{
+      await p.setViewportSize({width:390,height:844});
+      await p.goto(base+'/manage_users.html');
+      const row=p.locator('#userTable tr').filter({hasText:'Browser Status Member'});
+      await row.getByRole('button',{name:'Deactivate',exact:true}).click();
+      await row.getByRole('button',{name:'Reactivate',exact:true}).waitFor();
+      assert.equal(await row.locator('td').nth(4).textContent(),'Inactive');
+      assert.ok(await p.locator('.user-edit-scroll').evaluate(el=>el.getBoundingClientRect().width<=innerWidth+2));
+      await memberPage.goto(base+'/profile.html');
+      await memberPage.waitForURL('**/login.html');
+      await memberPage.locator('#email').fill(account.email);
+      await memberPage.locator('#password').fill(password);
+      const denied=memberPage.waitForResponse(r=>r.url().endsWith('/api/users/login'));
+      await memberPage.getByRole('button',{name:'Log In'}).click();
+      assert.equal((await denied).status(),401);
+      await row.getByRole('button',{name:'Reactivate',exact:true}).click();
+      await row.getByRole('button',{name:'Deactivate',exact:true}).waitFor();
+      assert.equal(await row.locator('td').nth(4).textContent(),'Active');
+      await memberPage.getByRole('button',{name:'Log In'}).click();
+      await memberPage.waitForURL('**/student_faculty_dashboard.html');
+    }finally{await memberPage.close();await p.close();}
+  });
   assert.deepEqual(pageErrors,[],'uncaught browser errors');
 });

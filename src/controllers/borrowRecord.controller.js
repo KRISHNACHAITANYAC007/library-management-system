@@ -6,7 +6,7 @@ import { BorrowRecord } from "../models/borrowRecord.model.js"
 import { withLiveFines, dueSoonRange } from "../services/fine.service.js";
 import { objectBody } from "../utils/validation.js";
 
-import { transaction, issueLoan, returnLoan } from "../services/circulation.service.js";
+import { transaction, lockUser, issueLoan, returnLoan } from "../services/circulation.service.js";
 
 const issueBook = asyncHandler(async (req, res) => {
     const { bookId, dueDate } = objectBody(req.body);
@@ -14,14 +14,17 @@ const issueBook = asyncHandler(async (req, res) => {
     if (typeof dueDate !== "string" || !Number.isFinite(Date.parse(dueDate)) || Date.parse(dueDate) <= Date.now()) {
         throw new ApiError(400, "A valid future due date is required");
     }
-    const { record } = await transaction(session => issueLoan({ bookId, userId: req.user._id, dueDate }, session));
+    const { record } = await transaction(session => issueLoan({ bookId, userId: req.user._id, dueDate, sessionId:req.user.sessionId }, session));
     return res.status(201).json(new ApiResponse(201, record, "Book issued successfully"));
 });
 
 const returnBook = asyncHandler(async (req, res) => {
     const { recordId } = req.params;
     if (!mongoose.isObjectIdOrHexString(recordId)) throw new ApiError(400, "Invalid record id");
-    const record = await transaction(session => returnLoan({ _id: recordId, user: req.user._id }, session));
+    const record = await transaction(async session => {
+        await lockUser(req.user._id,session,{active:true,sessionId:req.user.sessionId});
+        return returnLoan({ _id: recordId, user: req.user._id }, session);
+    });
     return res.status(200).json(new ApiResponse(200, record, "Book returned successfully"));
 });
 

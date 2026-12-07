@@ -37,6 +37,10 @@ const userSchema = new Schema(
             default: "student"
         },
         circulationVersion: { type: Number, default: 0 },
+        isActive: { type: Boolean, default: true },
+        accountVersion: { type: Number, default: 0 },
+        accountStatusChangedAt: { type: Date, select: false },
+        accountStatusChangedBy: { type: Schema.Types.ObjectId, ref: "User", select: false },
         profileUpdatedAt: { type: Date, select: false },
         profileUpdatedBy: { type: Schema.Types.ObjectId, ref: "User", select: false },
         sessionId: { type: String },
@@ -61,6 +65,9 @@ userSchema.set("toJSON", {
         delete ret.resetRequestedAt;
         delete ret.profileUpdatedAt;
         delete ret.profileUpdatedBy;
+        delete ret.accountVersion;
+        delete ret.accountStatusChangedAt;
+        delete ret.accountStatusChangedBy;
         return ret;
     }
 });

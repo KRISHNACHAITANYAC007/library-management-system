@@ -473,9 +473,6 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     await call('/users/refresh-token','POST',{refreshToken:old.refreshToken},null,401);
     await call('/users/login','POST',{email:account.email,password},null,401);
     assert.ok((await call('/users/login','POST',{email:account.email,password:'NewPassword123!'})).accessToken);
-    assert.equal((await post('forgot-password',{email:'missing0@example.test'})).status,202);
-    assert.equal((await post('forgot-password',{email:'missing1@example.test'})).status,202);
-    assert.equal((await post('forgot-password',{email:account.email})).status,429);
     assert.equal(mail.messages.length,2);
   });
   await t.test('profile edits enforce ownership, admin scope, normalized uniqueness and protected fields',async()=>{
@@ -520,6 +517,84 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     await Promise.all(results.map(r=>r.text()));
     const cross=await fetch(base+'/api/users/me',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+aToken,Origin:'https://foreign.example'},body:JSON.stringify({fullName:'No'})});
     assert.equal(cross.status,403);
+  });
+  await t.test('account status revokes credentials, preserves history and serializes circulation',async()=>{
+    const {BorrowRecord}=await import('../src/models/borrowRecord.model.js');
+    const {Request}=await import('../src/models/request.model.js');
+    const a=await User.create({fullName:'Status Member',username:'status'+suffix,email:'status'+suffix+'@example.test',password});
+    const admin=await User.create({fullName:'Status Admin',username:'statusadmin'+suffix,email:'statusadmin'+suffix+'@example.test',password,role:'admin'});
+    const adminToken=(await call('/users/login','POST',{email:admin.email,password})).accessToken;
+    const old=await call('/users/login','POST',{email:a.email,password});
+    const endpoint='/users/status/'+a._id;
+    const change=(isActive,token=adminToken,status=200)=>call(endpoint,'PATCH',{isActive},token,status);
+    const post=async(path,body)=>fetch(base+'/api/users/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    await change(false,null,401);
+    await change(false,old.accessToken,403);
+    await change(false,lib.accessToken,403);
+    await call('/users/status/'+admin._id,'PATCH',{isActive:false},adminToken,403);
+    await call('/users/remove/'+admin._id,'DELETE',null,adminToken,403);
+    await call('/users/status/not-an-id','PATCH',{isActive:false},adminToken,400);
+    await call('/users/status/'+new mongoose.Types.ObjectId(),'PATCH',{isActive:false},adminToken,404);
+    for(const invalid of [{},{isActive:'false'},{isActive:false,role:'admin'}])await call(endpoint,'PATCH',invalid,adminToken,400);
+    const catalog=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-status'},lib.accessToken,201);
+    const pending=await call('/request/create','POST',{bookId:catalog._id,type:'issue'},old.accessToken);
+    await change(false,adminToken,409);
+    await call('/request/handle','PATCH',{reqId:pending._id,status:'approved'},lib.accessToken);
+    await change(false,adminToken,409);
+    const returning=await call('/request/create','POST',{bookId:catalog._id,type:'return'},old.accessToken);
+    await call('/request/handle','PATCH',{reqId:returning._id,status:'approved'},lib.accessToken);
+    const history=await BorrowRecord.findOne({user:a._id,book:catalog._id});
+    assert.equal(history.status,'returned');
+    assert.equal((await post('forgot-password',{email:a.email})).status,202);
+    const resetToken=await mail.token(2);
+    assert.equal((await change(false)).isActive,false);
+    assert.equal((await change(false)).isActive,false);
+    const inactive=await User.findById(a._id).select('+resetTokenHash +resetTokenExpiresAt +resetRequestedAt +accountStatusChangedBy');
+    assert.equal(inactive.isActive,false);assert.equal(inactive.accountVersion,1);
+    assert.equal(inactive.accountStatusChangedBy.toString(),admin._id.toString());
+    for(const field of ['sessionId','refreshToken','resetTokenHash','resetTokenExpiresAt','resetRequestedAt'])assert.equal(inactive[field],undefined);
+    assert.ok(await BorrowRecord.exists({_id:history._id,status:'returned'}));
+    await call('/users/remove/'+a._id,'DELETE',null,adminToken,409);
+    await call('/users/me','GET',null,old.accessToken,401);
+    await call('/users/me','PATCH',{fullName:'Denied'},old.accessToken,401);
+    await call('/books/get-all-books','GET',null,old.accessToken,401);
+    await call('/request/create','POST',{bookId:catalog._id,type:'issue'},old.accessToken,401);
+    await call('/users/refresh-token','POST',{refreshToken:old.refreshToken},null,401);
+    await call('/users/login','POST',{email:a.email,password},null,401);
+    assert.equal((await post('reset-password',{token:resetToken,newPassword:'OtherPassword123!'})).status,400);
+    const suppressed=await post('forgot-password',{email:a.email});
+    assert.equal(suppressed.status,202);
+    assert.equal((await suppressed.json()).data,null);
+    await new Promise(r=>setTimeout(r,300));
+    assert.equal(mail.messages.length,3);
+    assert.equal((await post('forgot-password',{email:a.email})).status,429);
+    assert.equal((await change(true)).isActive,true);
+    await call('/users/me','GET',null,old.accessToken,401);
+    await call('/users/refresh-token','POST',{refreshToken:old.refreshToken},null,401);
+    assert.equal((await post('reset-password',{token:resetToken,newPassword:'OtherPassword123!'})).status,400);
+    const fresh=await call('/users/login','POST',{email:a.email,password});
+    assert.equal((await User.findById(a._id)).accountVersion,2);
+    const headers=token=>({'Content-Type':'application/json',Authorization:'Bearer '+token});
+    const [disable,request]=await Promise.all([
+      fetch(base+'/api'+endpoint,{method:'PATCH',headers:headers(adminToken),body:JSON.stringify({isActive:false})}),
+      fetch(base+'/api/request/create',{method:'POST',headers:headers(fresh.accessToken),body:JSON.stringify({bookId:catalog._id,type:'issue'})})
+    ]);
+    const state=await User.findById(a._id);
+    const req=await Request.findOne({user:a._id,book:catalog._id,status:'pending'});
+    if(state.isActive===false){assert.equal(disable.status,200);assert.ok([401,403].includes(request.status));assert.equal(req,null);}
+    else {assert.equal(disable.status,409);assert.equal(request.status,200);assert.ok(req);await call('/request/handle','PATCH',{reqId:req._id,status:'rejected'},lib.accessToken);await change(false);}
+    await Promise.all([disable.text(),request.text()]);
+    assert.equal((await User.findById(a._id)).isActive,false);
+    await change(true);
+    const loginRace=fetch(base+'/api/users/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:a.email,password})});
+    const [loginResult]=await Promise.all([loginRace,change(false)]);
+    assert.ok([200,401].includes(loginResult.status));
+    const loginBody=await loginResult.json();
+    if(loginResult.status===200)await call('/users/me','GET',null,loginBody.data.accessToken,401);
+    const final=await User.findById(a._id);
+    assert.equal(final.isActive,false);assert.equal(final.sessionId,undefined);assert.equal(final.refreshToken,undefined);
+    assert.ok(await BorrowRecord.exists({_id:history._id,status:'returned'}));
+    await call('/books/remove-book/'+catalog.isbn_no,'DELETE',null,lib.accessToken);
   });
   await call('/books/remove-book/'+book.isbn_no,'DELETE',null,lib.accessToken);
   await call('/users/logout','POST',{},session.accessToken);

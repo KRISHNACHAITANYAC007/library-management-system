@@ -6,7 +6,7 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 | --- | --- | --- |
 | 7.1 Secure password recovery | Complete (isolated CI) | Responsive request/reset pages, hashed random single-use links, expiry, generic response, throttling, SMTP fixture, password/session revocation, regression tests. |
 | 7.2 Edit users | Complete (isolated CI) | Validated authorized updates, uniqueness, audit and regressions. |
-| 7.3 Deactivate accounts | Pending | Revoke sessions, protect circulation history, reject inactive access. |
+| 7.3 Deactivate accounts | Candidate; CI pending | Revoke sessions, protect circulation history, reject inactive access. |
 | 8.1 Request history | Pending | Persistent decisions, ownership, timestamps and staff attribution. |
 | 8.2 Staff-assisted circulation | Pending | Authorized issue/return for members, atomic stock and references. |
 | 8.3 Renewals | Pending | Defined renewal rule, approval, dates, conflicts and tests. |
@@ -35,3 +35,9 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 - Self-profile editing for all four roles, admin-only editing of non-admin profiles; only name and username accepted. Email is read-only because it is the login/recovery identity; verified address changes are deliberately outside this small project scope. Role, credentials, and deactivation fields are protected. Unique index resolves competing claims; last editor and timestamp retained internally (not a full audit history).
 - Responsive profile page and admin edit panel; shared frontend service; no new dependencies. Regression tests cover ownership, collisions, field allowlist, audit metadata and mobile flows. Phase 7.3 not started.
 - Phase 7.1 documentation [CI run 87](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47759698189) passed all six jobs. Phase 7.2 verified on [CI run 88](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47760171551), application commit `17bc75c6c5e1e0357ccc41c2d0fcf30b0dbaa799`: six jobs passed, 78 Node test results (74 non-aggregate, four parents), 32 served pages, zero broken links, all three browser engines passed mobile own-profile/admin edit and password recovery, synthetic backup/restore passed. Phase 7.3 remains pending.
+
+## Phase 7.3 decisions and evidence
+
+- Admin-only reversible account status; existing records without isActive remain active. Protect administrators from status changes and legacy deletion; deactivated accounts retained. Deactivation requires no issued loans or pending requests, preventing stranded inventory and obligations. Returned loans and notifications remain intact.
+- Revoke session and reset credentials atomically on status changes; account version prevents login attempts spanning deactivation/reactivation from creating a session. Password recovery remains generic for inactive accounts. Circulation user write locks serialize request/issue races; direct API access checked by existing middleware. Already-authorized non-circulation requests may finish; no global request cancellation or distributed session infrastructure introduced.
+- Responsive Manage Users controls; no dependencies. Phase 7.2 documentation [CI run 89](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47760436550) passed. Phase 7.3 candidate CI pending; no Phase 8 work.

@@ -22,7 +22,7 @@ async function issueReset(email, config) {
     const now = new Date();
     const digest = hashToken(token);
     const user = await User.findOneAndUpdate(
-        {email, $or: [{resetRequestedAt: {$exists: false}}, {resetRequestedAt: {$lte: new Date(+now - 60_000)}}]},
+        {email, isActive: {$ne:false}, $or: [{resetRequestedAt: {$exists: false}}, {resetRequestedAt: {$lte: new Date(+now - 60_000)}}]},
         {$set: {resetTokenHash: digest, resetTokenExpiresAt: new Date(+now + lifetimeMs), resetRequestedAt: now}},
         {new: true, projection: {email: 1}}
     );
@@ -59,7 +59,7 @@ export const resetPassword = asyncHandler(async (req,res) => {
     const hash = await bcrypt.hash(newPassword,10);
     // Atomic compare-and-consume: concurrent submissions have exactly one winner.
     const result = await User.updateOne(
-        {resetTokenHash: digest, resetTokenExpiresAt: {$gt: new Date()}},
+        {isActive: {$ne:false}, resetTokenHash: digest, resetTokenExpiresAt: {$gt: new Date()}},
         {$set: {password: hash}, $unset: {resetTokenHash:1, resetTokenExpiresAt:1, resetRequestedAt:1, sessionId:1, refreshToken:1}}
     );
     if (result.matchedCount !== 1) throw new ApiError(400, invalidMessage);

@@ -13,3 +13,6 @@
 .user-edit-panel button { cursor: pointer; }
 .user-edit-panel button:disabled { opacity: .6; cursor: not-allowed; }
 .user-edit-scroll { overflow-x: auto; max-width: 100%; }
+
+.status-inactive { color: #8a2431; font-weight: 600; }
+.user-edit-scroll .button { margin: 2px; white-space: nowrap; }

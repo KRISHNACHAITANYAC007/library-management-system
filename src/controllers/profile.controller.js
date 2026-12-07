@@ -25,7 +25,7 @@ async function updateProfile(req,res,adminEdit) {
     const id = adminEdit ? req.params.id : req.user._id;
     if (!mongoose.isObjectIdOrHexString(id)) throw new ApiError(400,"Invalid user ID");
     // Other administrators are not editable here; every admin can edit their own profile.
-    const filter = adminEdit ? {_id:id,role:{$ne:"admin"}} : {_id:id,sessionId:req.user.sessionId};
+    const filter = adminEdit ? {_id:id,role:{$ne:"admin"}} : {_id:id,isActive:{$ne:false},sessionId:req.user.sessionId};
     if (adminEdit && !(await User.exists({_id:id}))) throw new ApiError(404,"User not found");
     if (adminEdit && !(await User.exists(filter))) throw new ApiError(403,"Administrator profiles may only be edited by their owners");
     // Unique indexes resolve competing username claims atomically; error middleware maps 11000 to 409.

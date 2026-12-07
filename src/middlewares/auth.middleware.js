@@ -15,7 +15,7 @@ export const verifyJWT = asyncHandler(async(req,res, next) =>{
 
         const user = await User.findById(decodedToken?._id).select("-password -refreshToken")
 
-        if(!user || !user.sessionId || decodedToken.sid !== user.sessionId){
+        if(!user || user.isActive === false || !user.sessionId || decodedToken.sid !== user.sessionId){
             throw new ApiError(401, "Invalid Access Token")
         }
 
