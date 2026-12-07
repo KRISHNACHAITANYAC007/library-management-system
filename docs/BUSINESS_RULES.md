@@ -15,3 +15,5 @@
 - Password recovery (isolated CI verified): 20-minute single-use links, one new link per account per minute, existing sessions revoked on reset. SMTP delivery is opt-in; no production email has been verified.
 
 - Profile metadata editing: authenticated users may change their own name/username; administrators may edit non-admin profiles. Other admin accounts, email, roles, credentials and account status are not editable through these endpoints. Last editor/time retained; no full audit log or deactivation implementation.
+
+- Reversible account status: administrators can deactivate/reactivate non-admin users only. Active loans and pending requests must be resolved first; returned history is preserved. Status changes revoke sessions and recovery credentials; inactive accounts cannot sign in or obtain reset links. Legacy accounts default to active. No fine-based restriction is introduced.

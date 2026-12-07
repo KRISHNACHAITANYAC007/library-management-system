@@ -96,3 +96,7 @@ Enable `PASSWORD_RECOVERY_ENABLED=1` and configure `PUBLIC_ORIGIN`, `SMTP_HOST`,
 ## Profile editing (Phase 7.2 verified)
 
 All roles can edit their own name and username; administrators can edit non-admin accounts from Manage Users. Email (sign-in and recovery identity), roles and credentials are read-only in these flows. [CI run 88](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47760171551) passed all six jobs. See [feature tracker](docs/FEATURE_COMPLETION.md).
+
+## Account status (Phase 7.3 verified)
+
+Manage Users supports deactivation/reactivation of non-admin accounts. Outstanding loans and requests must be resolved before deactivation. Historical loans and notifications are retained; session/reset tokens are revoked. [CI run 90](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47761251763) passed all six jobs. See [feature tracker](docs/FEATURE_COMPLETION.md).

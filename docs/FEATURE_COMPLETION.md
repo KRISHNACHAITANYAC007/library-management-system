@@ -6,7 +6,7 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 | --- | --- | --- |
 | 7.1 Secure password recovery | Complete (isolated CI) | Responsive request/reset pages, hashed random single-use links, expiry, generic response, throttling, SMTP fixture, password/session revocation, regression tests. |
 | 7.2 Edit users | Complete (isolated CI) | Validated authorized updates, uniqueness, audit and regressions. |
-| 7.3 Deactivate accounts | Candidate; CI pending | Revoke sessions, protect circulation history, reject inactive access. |
+| 7.3 Deactivate accounts | Complete (isolated CI) | Revoke sessions, protect circulation history, reject inactive access. |
 | 8.1 Request history | Pending | Persistent decisions, ownership, timestamps and staff attribution. |
 | 8.2 Staff-assisted circulation | Pending | Authorized issue/return for members, atomic stock and references. |
 | 8.3 Renewals | Pending | Defined renewal rule, approval, dates, conflicts and tests. |
@@ -40,4 +40,4 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 
 - Admin-only reversible account status; existing records without isActive remain active. Protect administrators from status changes and legacy deletion; deactivated accounts retained. Deactivation requires no issued loans or pending requests, preventing stranded inventory and obligations. Returned loans and notifications remain intact.
 - Revoke session and reset credentials atomically on status changes; account version prevents login attempts spanning deactivation/reactivation from creating a session. Password recovery remains generic for inactive accounts. Circulation user write locks serialize request/issue races; direct API access checked by existing middleware. Already-authorized non-circulation requests may finish; no global request cancellation or distributed session infrastructure introduced.
-- Responsive Manage Users controls; no dependencies. Phase 7.2 documentation [CI run 89](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47760436550) passed. Phase 7.3 candidate CI pending; no Phase 8 work.
+- Responsive Manage Users controls; no dependencies. Phase 7.2 documentation [CI run 89](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47760436550) passed. Phase 7.3 verified on [CI run 90](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47761251763), application commit `3db62f2a39cee7058efaf4deb2c66bcde8eec0af`: six jobs passed, 82 Node test results (78 non-aggregate, four parents), 32 served pages, zero broken links, zero dependency audit findings, all three engines passed mobile account status, profile and recovery tests. Synthetic backup/restore passed. Phase 7 is complete within isolated CI scope; Phase 8 remains pending.

@@ -98,4 +98,4 @@ Phase 7.1 completed in isolated CI on `feature/completion`: [run 86](https://git
 
 Phase 7.1 documentation-only run 87 passed all six jobs. Phase 7.2 completed in isolated [CI run 88](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47760171551), all six jobs passed. See FEATURE_COMPLETION.md for scope and evidence; no merge or deployment.
 
-Phase 7.2 documentation CI run 89 passed all six jobs. Phase 7.3 candidate tracked in FEATURE_COMPLETION.md; no merge or deployment.
+Phase 7.2 documentation CI run 89 passed all six jobs. Phase 7.3 completed in isolated [CI run 90](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47761251763), all six jobs passed. Phase 7 complete within tested scope; Phase 8 pending. See FEATURE_COMPLETION.md; no merge or deployment.
