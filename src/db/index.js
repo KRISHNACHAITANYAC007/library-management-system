@@ -5,21 +5,16 @@ import { User } from "../models/user.model.js";
 import { Request } from "../models/request.model.js";
 import { BorrowRecord } from "../models/borrowRecord.model.js";
 import { Notification } from "../models/notification.model.js";
-
-dotenv.config()
-
-const connectDB = async ()=>{
-    try{
-        const connectionInstance = await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 })
-        const hello = await mongoose.connection.db.admin().command({ hello: 1 });
-        if (!hello.setName && hello.msg !== "isdbgrid") throw new Error("MongoDB replica set or sharded cluster required for atomic circulation");
-        await Promise.all([Book, User, Request, BorrowRecord, Notification].map(model => model.init()));
-        console.log(`Mongo DB Connected Succefully || Db Host : ${connectionInstance.connection.host}`)
-
-    }catch(error){
-        console.error("MongoDB connection failed:", error.name)
-        process.exit(1);
-    }
-}
-
-export default connectDB
+import {writeLog} from "../utils/logger.js";
+dotenv.config({quiet:true});
+const connectDB=async()=>{
+    mongoose.connection.on("connected",()=>writeLog("database.connected"));
+    mongoose.connection.on("disconnected",()=>writeLog("database.disconnected",{level:"warn"}));
+    mongoose.connection.on("error",()=>writeLog("database.error",{level:"error",reason:"database_error"}));
+    await mongoose.connect(process.env.MONGODB_URI,{serverSelectionTimeoutMS:10000});
+    const hello=await mongoose.connection.db.admin().command({hello:1});
+    if(!hello.setName&&hello.msg!=="isdbgrid")throw new Error("MongoDB replica set or sharded cluster required");
+    await Promise.all([Book,User,Request,BorrowRecord,Notification].map(model=>model.init()));
+    writeLog("database.initialized");
+};
+export default connectDB;

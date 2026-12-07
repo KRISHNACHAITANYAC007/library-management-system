@@ -1,4 +1,5 @@
 import { randomBytes, createHash } from "node:crypto";
+import {writeLog} from "../utils/logger.js";
 import bcrypt from "bcrypt";
 import { User } from "../models/user.model.js";
 import { ApiError } from "../utils/ApiError.js";
@@ -17,7 +18,7 @@ let active = 0;
 
 // Bound work and respond before looking up the account or contacting SMTP.
 // At most one new token per account per minute, independent of requesting IP.
-async function issueReset(email, config) {
+async function issueReset(email, config, requestId) {
     const token = randomBytes(32).toString("hex");
     const now = new Date();
     const digest = hashToken(token);
@@ -31,7 +32,7 @@ async function issueReset(email, config) {
     catch {
         // A later request may already have replaced this token: invalidate only this one.
         await User.updateOne({_id: user._id, resetTokenHash: digest}, {$unset: {resetTokenHash: 1, resetTokenExpiresAt: 1, resetRequestedAt: 1}});
-        console.error("Password recovery email delivery failed");
+        writeLog("recovery.delivery_failed",{level:"error",requestId});
     }
 }
 
@@ -42,9 +43,10 @@ export const requestPasswordReset = asyncHandler(async (req,res) => {
     if (!config) return res.status(503).json({statusCode:503,success:false,data:null,message:"Password recovery unavailable; contact library staff",errors:[]});
     if (active >= 16) throw new ApiError(429, "Please retry later");
     active++;
+    const requestId=req.requestId;
     setImmediate(() => {
-        issueReset(email.trim().toLowerCase(),config)
-            .catch(() => console.error("Password recovery request failed"))
+        issueReset(email.trim().toLowerCase(),config,requestId)
+            .catch(() => writeLog("recovery.dispatch_failed",{level:"error",requestId}))
             .finally(() => { active--; });
     });
     return res.status(202).json(new ApiResponse(202, null, genericMessage));

@@ -52,11 +52,32 @@ test('isolated Compose lifecycle, configuration security and persistent transact
     assert.equal((await call('/books/detail/'+book._id,'GET',null,token)).availableCopies,0);
     assert.equal((await call('/borrow/my-issued','GET',null,token)).length,1);
     await call('/request/handle','PATCH',{reqId:req._id,status:'approved'},staff,404);
-    compose('restart','mongo');
+    // A real database outage leaves liveness healthy and readiness unavailable.
+    compose('stop','mongo');
+    let unavailable=false;
+    for(let i=0;i<30;i++){
+        try{const r=await fetch(base+'/health/ready',{signal:AbortSignal.timeout(4000)});if(r.status===503){unavailable=true;break;}}catch{}
+        await new Promise(r=>setTimeout(r,500));
+    }
+    assert.ok(unavailable,'readiness must fail during database outage');
+    assert.equal((await fetch(base+'/health/live',{signal:AbortSignal.timeout(3000)})).status,200);
+    compose('start','mongo');
     await ready();
     assert.equal((await call('/books/detail/'+book._id,'GET',null,token)).availableCopies,0);
+    const rejected=await fetch(base+'/api/users/login?probe=PRIVATE_LOG_QUERY',{method:'POST',headers:{'Content-Type':'application/json','X-Request-ID':'PRIVATE_LOG_HEADER',Cookie:'fixture=PRIVATE_LOG_COOKIE'},body:JSON.stringify({email:member.email,password:'PRIVATE_LOG_PASSWORD'})});
+    assert.equal(rejected.status,401);
+    const id=rejected.headers.get('x-request-id');assert.match(id,/^[0-9a-f-]{36}$/);
     compose('stop','app');
     assert.equal(inspect(app).State.ExitCode,0,'graceful application stop');
+    const raw=compose('logs','--no-color','--no-log-prefix','app');
+    for(const secret of [password,member.email,member.fullName,member.username,librarian.email,librarian.fullName,librarian.username,token,staff,book._id,req._id,'PRIVATE_LOG_'])assert.ok(!raw.includes(secret),'container logs expose sensitive fixture data');
+    const logs=raw.split('\n').filter(l=>l.startsWith('{')).map(l=>JSON.parse(l));
+    assert.ok(logs.some(l=>l.event==='auth.operation'&&l.requestId===id&&l.outcome==='denied'));
+    assert.ok(logs.some(l=>l.event==='circulation.committed'&&l.operation==='approved'));
+    assert.ok(logs.some(l=>l.event==='health.readiness'&&l.outcome==='unavailable'));
+    assert.ok(logs.filter(l=>l.event==='health.readiness'&&l.outcome==='ready').length>=2);
+    assert.ok(logs.some(l=>l.event==='server.shutdown_started'));
+    assert.ok(logs.some(l=>l.event==='server.shutdown_completed'));
     compose('down'); // deliberately retain named volumes
     compose('up','-d','--wait','--wait-timeout','120');
     await ready();

@@ -38,6 +38,7 @@ jobs:
       - run: npm ci
       - run: find src public tests -name '*.js' -o -name '*.mjs' | xargs -r -n1 node --check
       - run: npm test
+      - run: node --test tests/logging.test.mjs
       - run: node --test tests/smoke.test.mjs
       - run: node --test tests/deployment.test.mjs
       - name: Rehearse backup and restore with synthetic data

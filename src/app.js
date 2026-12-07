@@ -4,7 +4,8 @@ import cors from "cors"
 import dotenv from "dotenv"
 import { fileURLToPath } from "node:url"
 import path from "node:path"
-import mongoose from "mongoose"
+import {requestLogging} from "./utils/logger.js"
+import {live,ready} from "./services/health.service.js"
 import { allowedOrigins, enforceBrowserOrigin } from "./config/runtime.js"
 
 import userRouter from "./routers/user.routes.js"
@@ -16,11 +17,12 @@ import dashboardRouter from "./routers/dashboard.routes.js"
 import { apiNotFound, errorHandler } from "./middlewares/error.middleware.js"
 
 dotenv.config({
-    path: "./.env"
+    path: "./.env", quiet: true
 })
 
 const app = express()
 app.disable("x-powered-by")
+app.use(requestLogging)
 if (process.env.TRUST_PROXY === "1") app.set("trust proxy", 1)
 app.use((req,res,next)=>{
     res.set({"X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"strict-origin-when-cross-origin"});
@@ -95,14 +97,8 @@ for (const group of ["css", "js", "images"]) {
 }
 app.use(cookieParser())
 
-app.get("/health/live", (req,res)=>res.json({status:"ok"}))
-app.get("/health/ready", async (req,res)=>{
-    try {
-        if (mongoose.connection.readyState !== 1) throw new Error("Database unavailable");
-        await mongoose.connection.db.admin().command({ping:1});
-        res.json({status:"ready"});
-    } catch { res.status(503).json({status:"unavailable"}); }
-})
+app.get("/health/live",live)
+app.get("/health/ready",ready)
 app.use("/api", (req,res,next)=>{res.set("Cache-Control","no-store");next();}, enforceBrowserOrigin)
 app.use("/api/users", userRouter)
 app.use("/api/books", bookRouter)

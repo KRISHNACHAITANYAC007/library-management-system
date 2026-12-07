@@ -1,4 +1,5 @@
 import { ApiError } from "../utils/ApiError.js"
+import {writeLog} from "../utils/logger.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
 import { asyncHandler } from "../utils/asyncHandler.js"
 import { Request } from "../models/request.model.js"
@@ -45,6 +46,7 @@ const createRequest = asyncHandler(async (req, res) => {
             ...(type==="renew"?{loan:active._id,previousDueDate:active.dueDate}:{}) }], { session });
         return created;
     });
+    writeLog("circulation.committed",{requestId:req.requestId,operation:type+"_requested",outcome:"success"});
     return res.status(200).json(new ApiResponse(200, request, "Request created successfully"));
 });
 
@@ -83,6 +85,7 @@ const handleRequest = asyncHandler(async (req, res) => {
         }
         await Notification.create([{ user: request.user, message }], { session });
     });
+    writeLog("circulation.committed",{requestId:req.requestId,operation:status,outcome:"success"});
     return res.status(200).json(new ApiResponse(200, {}, "Request " + status + " successfully"));
 });
 

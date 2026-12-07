@@ -130,3 +130,7 @@ Shared responsive styling, keyboard navigation, form labels, page landmarks and 
 See [deployment guide](docs/DEPLOYMENT_GUIDE.md) for local Compose setup, persistent volumes and secret configuration. The local database is for development and isolated CI only, not production. The application image defaults to production; no live deployment has been performed.
 
 [CI run 108](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47781277248) passed all seven jobs, including isolated Docker lifecycle and circulation persistence checks.
+
+## Operational logging (Phase 10.2 candidate)
+
+Structured JSON logs, request correlation IDs, sanitized operation outcomes, database readiness and shutdown events. See [deployment guide](docs/DEPLOYMENT_GUIDE.md) and [feature tracker](docs/FEATURE_COMPLETION.md) for scope and verification.

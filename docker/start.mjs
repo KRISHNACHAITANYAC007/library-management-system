@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import {writeLog} from '../src/utils/logger.js';
 // Resolve secrets before importing application modules (some read env during import).
 try {
     for (const key of ['MONGODB_URI','ACCESS_TOKEN_SECRET','REFRESH_TOKEN_SECRET','SMTP_PASSWORD']) {
@@ -15,6 +16,6 @@ try {
     }
     await import('../src/index.js');
 } catch (error) {
-    console.error('Container startup failed:', error.message);
+    writeLog('container.startup_failed',{level:'error',reason:'secret_configuration'});
     process.exit(1);
 }
