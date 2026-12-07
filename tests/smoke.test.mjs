@@ -23,7 +23,7 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
   await mongoose.connect(process.env.MONGODB_URI);
   await mongoose.connection.db.admin().ping();
   const files = (await readdir('public/pages',{recursive:true})).filter(p=>p.endsWith('.html'));
-  assert.equal(files.length,31);
+  assert.equal(files.length,32);
   const missing = new Set();
   for (const file of files) {
     const url = base+'/'+basename(file);
@@ -477,6 +477,49 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     assert.equal((await post('forgot-password',{email:'missing1@example.test'})).status,202);
     assert.equal((await post('forgot-password',{email:account.email})).status,429);
     assert.equal(mail.messages.length,2);
+  });
+  await t.test('profile edits enforce ownership, admin scope, normalized uniqueness and protected fields',async()=>{
+    const a=await User.create({fullName:'Profile A',username:'profilea'+suffix,email:'profilea'+suffix+'@example.test',password});
+    const b=await User.create({fullName:'Profile B',username:'profileb'+suffix,email:'profileb'+suffix+'@example.test',password,role:'faculty'});
+    const admin=await User.create({fullName:'Profile Admin',username:'profileadmin'+suffix,email:'profileadmin'+suffix+'@example.test',password,role:'admin'});
+    const otherAdmin=await User.create({fullName:'Other Admin',username:'otherprofileadmin'+suffix,email:'otherprofileadmin'+suffix+'@example.test',password,role:'admin'});
+    const aSession=await call('/users/login','POST',{email:a.email,password});
+    const adminSession=await call('/users/login','POST',{email:admin.email,password});
+    const aToken=aSession.accessToken, adminToken=adminSession.accessToken;
+    const updated=await call('/users/me','PATCH',{fullName:'  Updated A  ',username:'  Changed'+suffix+'  '},aToken);
+    assert.equal(updated.fullName,'Updated A');
+    assert.equal(updated.username,'changed'+suffix);
+    assert.equal(updated.email,a.email);assert.equal(updated.role,'student');
+    assert.deepEqual(Object.keys(updated).sort(),['_id','email','fullName','role','username']);
+    const me=await call('/users/me','GET',null,aToken);
+    assert.equal(me.username,updated.username);
+    assert.equal((await User.findById(a._id).select('+profileUpdatedAt +profileUpdatedBy')).profileUpdatedBy.toString(),a._id.toString());
+    await call('/users/me','PATCH',{fullName:'Unauthorized'},null,401);
+    await call('/users/update/'+b._id,'PATCH',{fullName:'Forbidden'},aToken,403);
+    await call('/users/update/'+b._id,'PATCH',{fullName:'Forbidden'},lib.accessToken,403);
+    await call('/users/update/'+otherAdmin._id,'PATCH',{fullName:'Forbidden'},adminToken,403);
+    await call('/users/update/not-an-id','PATCH',{fullName:'Invalid'},adminToken,400);
+    await call('/users/update/'+new mongoose.Types.ObjectId(),'PATCH',{fullName:'Missing'},adminToken,404);
+    for(const invalid of [{},{fullName:' '},{fullName:'x'.repeat(121)},{username:10},{username:'x'.repeat(81)},{role:'admin'},{email:'other@example.test'},{password:'Invalid123!'},{sessionId:'forged'},{resetTokenHash:'forged'},{isBlocked:true},{_id:String(b._id)},{$set:{role:'admin'}}]){
+      await call('/users/me','PATCH',invalid,aToken,400);
+      await call('/users/update/'+b._id,'PATCH',invalid,adminToken,400);
+    }
+    await call('/users/me','PATCH',{username:b.username.toUpperCase()},aToken,409);
+    await call('/users/update/'+b._id,'PATCH',{username:updated.username},adminToken,409);
+    const edited=await call('/users/update/'+b._id,'PATCH',{fullName:'Faculty Updated'},adminToken);
+    assert.equal(edited.fullName,'Faculty Updated');assert.equal(edited.role,'faculty');
+    const stored=await User.findById(b._id).select('+profileUpdatedAt +profileUpdatedBy');
+    assert.equal(stored.profileUpdatedBy.toString(),admin._id.toString());
+    assert.ok(stored.profileUpdatedAt instanceof Date);
+    assert.ok(await stored.isPasswordCorrect(password));assert.equal(stored.email,b.email);
+    assert.equal((await call('/users/me','PATCH',{fullName:'Admin Self'},adminToken)).fullName,'Admin Self');
+    const attempt=target=>fetch(base+'/api/users/update/'+target,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+adminToken},body:JSON.stringify({username:'raceprofile'+suffix})});
+    const results=await Promise.all([attempt(a._id),attempt(b._id)]);
+    assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+    assert.equal(await User.countDocuments({username:'raceprofile'+suffix}),1);
+    await Promise.all(results.map(r=>r.text()));
+    const cross=await fetch(base+'/api/users/me',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+aToken,Origin:'https://foreign.example'},body:JSON.stringify({fullName:'No'})});
+    assert.equal(cross.status,403);
   });
   await call('/books/remove-book/'+book.isbn_no,'DELETE',null,lib.accessToken);
   await call('/users/logout','POST',{},session.accessToken);

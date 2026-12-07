@@ -193,6 +193,42 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
     assert.equal((await User.findById(member._id)).sessionId,undefined);
     await p.close();
   });
+  await t.test('mobile own profile and administrator edit',async()=>{
+    const memberPage=await login({email},'student_faculty_dashboard.html');
+    try{
+      await memberPage.setViewportSize({width:390,height:844});
+      await memberPage.getByRole('link',{name:'My profile'}).click();
+      await memberPage.waitForURL('**/profile.html');
+      await memberPage.locator('#profileName').fill('Browser Edited Member');
+      await memberPage.locator('#profileUsername').fill('browseredited'+suffix);
+      assert.equal(await memberPage.locator('#profileEmail').getAttribute('readonly'),'');
+      assert.equal(await memberPage.locator('#profileRole').getAttribute('readonly'),'');
+      await memberPage.getByRole('button',{name:'Save profile'}).click();
+      await memberPage.getByText('Profile updated successfully.',{exact:true}).waitFor();
+      assert.ok(await memberPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+      await memberPage.getByRole('link',{name:'Back to dashboard'}).click();
+      await memberPage.waitForFunction(()=>document.getElementById('welcomeName')?.textContent==='Browser Edited Member');
+      const denied=await memberPage.evaluate(async id=>(await fetch('/api/users/update/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:'Denied'})})).status,String(librarian._id));
+      assert.equal(denied,403);
+    }finally{await memberPage.close();}
+    const p=await login(admin,'admin_dashboard.html');
+    try{
+      await p.goto(base+'/manage_users.html');
+      const row=p.locator('#userTable tr').filter({hasText:'Browser Edited Member'});
+      await row.getByRole('button',{name:'Edit',exact:true}).click();
+      await p.locator('#editFullName').fill('Admin Edited Member');
+      assert.equal(await p.locator('#editRole').getAttribute('readonly'),'');
+      await p.getByRole('button',{name:'Save changes'}).click();
+      await p.getByText('User profile updated successfully.',{exact:true}).waitFor();
+      await p.locator('#userTable').getByText('Admin Edited Member',{exact:true}).waitFor();
+      assert.equal((await User.findById(member._id)).fullName,'Admin Edited Member');
+      await p.setViewportSize({width:390,height:844});
+      await p.locator('#userTable tr').filter({hasText:'Admin Edited Member'}).getByRole('button',{name:'Edit',exact:true}).click();
+      assert.ok(await p.locator('#userEditPanel').evaluate(el=>el.getBoundingClientRect().width<=innerWidth));
+      await p.getByRole('button',{name:'Cancel',exact:true}).click();
+      assert.equal(await p.locator('#userEditPanel').isVisible(),false);
+    }finally{await p.close();}
+  });
   await t.test('mobile password recovery through isolated email',async()=>{
     const p=await browser.newPage({viewport:{width:390,height:844}});
     p.on('pageerror',e=>pageErrors.push(e.message));

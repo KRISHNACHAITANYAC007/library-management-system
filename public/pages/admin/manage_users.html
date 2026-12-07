@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Manage Users | LMS</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/assets/css/profile.css">
 
 <style>
 .add-user-btn{
@@ -47,7 +48,7 @@
 
 <section class="welcome">
 <h2>Manage Users 👥</h2>
-<p>View, remove, or add users</p>
+<p>View, edit, remove, or add users</p>
 </section>
 
 
@@ -66,12 +67,25 @@
 
 <button type="submit" class="dashboard-search-btn">🔍 Search</button>
 <button type="button" class="dashboard-reset-btn" id="resetUsersBtn" title="Reset">✕</button>
-<button class="add-user-btn" onclick="window.location.href='add_user.html'">Add User</button>
+<button type="button" class="add-user-btn" onclick="window.location.href='add_user.html'">Add User</button>
 </form>
 
 </section>
 
-<section class="table_of_books">
+<section id="userEditPanel" class="user-edit-panel" hidden aria-labelledby="userEditHeading">
+<h3 id="userEditHeading">Edit user</h3>
+<form id="userEditForm">
+<label for="editFullName">Full name</label><input id="editFullName" maxlength="120" required>
+<label for="editUsername">Username</label><input id="editUsername" maxlength="80" required>
+<label for="editEmail">Email address</label><input id="editEmail" readonly>
+<label for="editRole">Role</label><input id="editRole" readonly>
+<p>Email, role and credentials are protected.</p>
+<div class="edit-actions"><button type="submit" class="button">Save changes</button><button type="button" id="cancelUserEdit" class="button">Cancel</button></div>
+</form>
+<p id="userEditStatus" role="status" aria-live="polite"></p>
+</section>
+<p id="userListStatus" role="status" aria-live="polite"></p>
+<section class="table_of_books user-edit-scroll">
 
 <table class="booktable">
 
@@ -151,6 +165,7 @@
 <script>
 
 let allUsers = []
+let editingId = null
 
 document.addEventListener("DOMContentLoaded", async () => {
 
@@ -169,7 +184,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     // -------------------------
     // LOAD USERS
     // -------------------------
-    loadUsers()
+    await loadUsers()
+    document.getElementById("userTable").addEventListener("click", event => {
+        const button = event.target.closest("button[data-edit-id]");
+        if (button) openUserEdit(button.dataset.editId);
+    });
+    document.getElementById("cancelUserEdit").addEventListener("click", closeUserEdit);
+    document.getElementById("userEditForm").addEventListener("submit", saveUserEdit);
 
     // -------------------------
     // SEARCH HANDLER
@@ -205,7 +226,7 @@ async function loadUsers() {
             renderUsers(allUsers)
         }
     } catch (err) {
-        console.error("Error loading users:", err)
+        showPageError("Unable to load users: " + err.message)
     }
 }
 
@@ -213,13 +234,13 @@ function renderUsers(users) {
     const table = document.getElementById("userTable")
     table.innerHTML = ""
 
+    users = users.filter(user => user.role !== "admin");
     if (users.length === 0) {
         table.innerHTML = `<tr><td colspan="6">No users found</td></tr>`
         return
     }
 
     users.forEach(user => {
-        if(user.role == "admin") return
         table.innerHTML += `
         <tr>
             <td>${user._id.slice(-6).toUpperCase()}</td>
@@ -228,6 +249,7 @@ function renderUsers(users) {
             <td>${user.role}</td>
             <td class="status-Ok">${user.isBlocked ? "Blocked" : "Active"}</td>
             <td>
+                <button type="button" data-edit-id="${escapeHtml(user._id)}" class="button size">Edit</button>
                 <button onclick="removeUser('${user._id}')" class="button size">
                     Remove
                 </button>
@@ -235,6 +257,49 @@ function renderUsers(users) {
         </tr>
         `
     })
+}
+
+function openUserEdit(id) {
+    const user = allUsers.find(candidate => candidate._id === id && candidate.role !== "admin");
+    if (!user) return;
+    editingId = id;
+    for (const [key,field] of [["fullName","editFullName"],["username","editUsername"],["email","editEmail"],["role","editRole"]]) {
+        document.getElementById(field).value = user[key] || "";
+    }
+    document.getElementById("userEditStatus").textContent = "";
+    document.getElementById("userListStatus").textContent = "";
+    document.getElementById("userEditPanel").hidden = false;
+    document.getElementById("editFullName").focus();
+}
+
+function closeUserEdit() {
+    const oldId = editingId;
+    editingId = null;
+    document.getElementById("userEditPanel").hidden = true;
+    [...document.querySelectorAll("button[data-edit-id]")].find(button => button.dataset.editId === oldId)?.focus();
+}
+
+async function saveUserEdit(event) {
+    event.preventDefault();
+    const id = editingId;
+    if (!id) return;
+    const status = document.getElementById("userEditStatus");
+    const button = event.currentTarget.querySelector("button[type=submit]");
+    const cancel = document.getElementById("cancelUserEdit");
+    button.disabled = true; cancel.disabled = true;
+    status.textContent = "Saving…";
+    try {
+        const {data} = await UserService.updateUser(id,{
+            fullName:document.getElementById("editFullName").value,
+            username:document.getElementById("editUsername").value
+        });
+        allUsers = allUsers.map(user => user._id === id ? {...user,...data} : user);
+        handleSearch();
+        if (editingId === id) closeUserEdit();
+        document.getElementById("userListStatus").textContent = "User profile updated successfully.";
+    } catch(error) {
+        if (editingId === id) status.textContent = error.message;
+    } finally { button.disabled = false; cancel.disabled = false; }
 }
 
 async function removeUser(id) {

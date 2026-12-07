@@ -5,7 +5,7 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 | Task | Status | Acceptance / evidence |
 | --- | --- | --- |
 | 7.1 Secure password recovery | Complete (isolated CI) | Responsive request/reset pages, hashed random single-use links, expiry, generic response, throttling, SMTP fixture, password/session revocation, regression tests. |
-| 7.2 Edit users | Pending | Validated authorized updates, uniqueness, audit and regressions. |
+| 7.2 Edit users | Candidate; CI pending | Validated authorized updates, uniqueness, audit and regressions. |
 | 7.3 Deactivate accounts | Pending | Revoke sessions, protect circulation history, reject inactive access. |
 | 8.1 Request history | Pending | Persistent decisions, ownership, timestamps and staff attribution. |
 | 8.2 Staff-assisted circulation | Pending | Authorized issue/return for members, atomic stock and references. |
@@ -29,3 +29,9 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 - Request accepted before account lookup/email to avoid SMTP timing enumeration. Bounded in-process dispatch is best-effort; failed sends invalidate the token. Shared distributed throttling and durable mail delivery are outside this single-instance demo scope.
 - Recovery disabled by default. No production SMTP credentials, email sending or deployment. Test SMTP is isolated to loopback under NODE_ENV=test.
 - Verified application commit `e673a657da2de096095cab2bcc2faf12b3cfe0e6` on [CI run 86](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47759449919): all six jobs passed; 74 Node results (70 non-aggregate, four parent results), 31 served pages, zero broken links, zero audit findings, synthetic backup/restore passed. All three engines passed the new 390px recovery test. [Run 85](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47759300454) failed on a scoped admin test reference; follow-up commit corrected it and strengthened fixtures, CSS isolation and runtime validation tests. Production SMTP delivery remains a deployment gate; Phase 7.2 has not begun.
+
+## Phase 7.2 decisions and evidence
+
+- Self-profile editing for all four roles, admin-only editing of non-admin profiles; only name and username accepted. Email is read-only because it is the login/recovery identity; verified address changes are deliberately outside this small project scope. Role, credentials, and deactivation fields are protected. Unique index resolves competing claims; last editor and timestamp retained internally (not a full audit history).
+- Responsive profile page and admin edit panel; shared frontend service; no new dependencies. Regression tests cover ownership, collisions, field allowlist, audit metadata and mobile flows. Phase 7.3 not started.
+- Phase 7.1 documentation [CI run 87](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47759698189) passed all six jobs. Phase 7.2 candidate CI pending.

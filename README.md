@@ -92,3 +92,7 @@ Do not commit secrets, tokens or database dumps. Keep new feature work separate 
 ## Password recovery (Phase 7.1 verified)
 
 Enable `PASSWORD_RECOVERY_ENABLED=1` and configure `PUBLIC_ORIGIN`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` privately. Production uses HTTPS links and authenticated SMTP over TLS. No real email is sent by CI; an isolated loopback fixture receives synthetic messages. See [feature completion tracker](docs/FEATURE_COMPLETION.md). [CI run 86](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47759449919) passed all six jobs. Actual delivery and deployment remain gates.
+
+## Profile editing (Phase 7.2 candidate)
+
+All roles can edit their own name and username; administrators can edit non-admin accounts from Manage Users. Email (sign-in and recovery identity), roles and credentials are read-only in these flows. See [feature tracker](docs/FEATURE_COMPLETION.md) for CI status.

@@ -88,6 +88,8 @@ const UserService = {
         });
     },
 
+    updateProfile: async (data) => apiFetch("/users/me", {method:"PATCH",body:data}),
+    updateUser: async (id,data) => apiFetch("/users/update/"+encodeURIComponent(id), {method:"PATCH",body:data}),
     loadAllUsers : async() => {
         return await apiFetch("/users/all-users")
     }
@@ -223,6 +225,7 @@ function dashboardFor(role) {
 }
 
 const pageRoles = {
+    "profile.html": ["student","faculty","librarian","admin"],
     "admin_dashboard.html": ["admin"], "add_user.html": ["admin"], "manage_users.html": ["admin"],
     "librarian_dashboard.html": ["librarian"], "add_book.html": ["librarian"], "update_books.html": ["librarian"],
     "remove_book.html": ["librarian"], "manage_book.html": ["librarian"], "issue_requests.html": ["librarian"],

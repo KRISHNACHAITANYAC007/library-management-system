@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My profile | CampusLibrary</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/profile.css"></head>
+<body class="login-page profile-page">
+<main class="login-container profile-container">
+<div class="logo"><h1>Campus<span>Library</span></h1><p>LIBRARY MANAGEMENT SYSTEM</p></div>
+<h2>My profile</h2>
+<form id="profileForm" class="login-form" hidden>
+<div class="form-group"><label for="profileName">Full name</label><input id="profileName" maxlength="120" autocomplete="name" required></div>
+<div class="form-group"><label for="profileUsername">Username</label><input id="profileUsername" maxlength="80" autocomplete="username" required></div>
+<div class="form-group"><label for="profileEmail">Email address</label><input id="profileEmail" type="email" readonly aria-describedby="profilePolicy"></div>
+<div class="form-group"><label for="profileRole">Role</label><input id="profileRole" readonly></div>
+<p id="profilePolicy">Email is used for sign-in and password recovery. Contact library staff for account email corrections; changing roles and credentials is not permitted here.</p>
+<button type="submit" class="login-btn">Save profile</button>
+</form>
+<p id="profileStatus" role="status" aria-live="polite">Loading profile…</p>
+<p><a id="profileBack" href="/index.html">Back to dashboard</a></p>
+</main><script src="/assets/js/script.js"></script><script src="/assets/js/profile.js"></script></body></html>

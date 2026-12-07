@@ -37,6 +37,8 @@ const userSchema = new Schema(
             default: "student"
         },
         circulationVersion: { type: Number, default: 0 },
+        profileUpdatedAt: { type: Date, select: false },
+        profileUpdatedBy: { type: Schema.Types.ObjectId, ref: "User", select: false },
         sessionId: { type: String },
         resetTokenHash: { type: String, select: false, index: { unique: true, sparse: true } },
         resetTokenExpiresAt: { type: Date, select: false },
@@ -57,6 +59,8 @@ userSchema.set("toJSON", {
         delete ret.resetTokenHash;
         delete ret.resetTokenExpiresAt;
         delete ret.resetRequestedAt;
+        delete ret.profileUpdatedAt;
+        delete ret.profileUpdatedBy;
         return ret;
     }
 });

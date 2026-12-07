@@ -1,0 +1,15 @@
+.login-page.profile-page { min-height: 100vh; height: auto; padding: 16px; box-sizing: border-box; background-image: none; }
+.login-page .profile-container { width: 100%; max-width: 460px; padding: clamp(18px, 6vw, 40px); box-sizing: border-box; }
+.profile-container h2, .profile-container p { margin: 12px 0; overflow-wrap: anywhere; }
+.profile-container input { box-sizing: border-box; }
+.profile-container input[readonly], .user-edit-panel input[readonly] { background: #eee; color: #333; }
+.profile-container [hidden], .user-edit-panel[hidden] { display: none !important; }
+.profile-container a { text-decoration: underline; }
+.user-edit-panel { margin: 20px 0; padding: 18px; background: white; border-radius: 10px; max-width: 600px; box-sizing: border-box; }
+.user-edit-panel label { display: block; margin: 10px 0 5px; }
+.user-edit-panel input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #aaa; border-radius: 5px; }
+.user-edit-panel .edit-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.user-edit-panel p { overflow-wrap: anywhere; margin: 8px 0; }
+.user-edit-panel button { cursor: pointer; }
+.user-edit-panel button:disabled { opacity: .6; cursor: not-allowed; }
+.user-edit-scroll { overflow-x: auto; max-width: 100%; }
