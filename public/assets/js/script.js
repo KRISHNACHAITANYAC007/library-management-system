@@ -4,6 +4,14 @@ const API_URL = `/api`;
 
 
 let refreshInFlight;
+let redirecting = false;
+let loggingOut = false;
+function redirectToLogin() {
+    if (redirecting) return;
+    redirecting = true;
+    localStorage.removeItem("currentUser");
+    location.replace("/login.html");
+}
 async function apiFetch(endpoint, options = {}, retry = true) {
     const url = `${API_URL}${endpoint}`;
 
@@ -23,11 +31,10 @@ async function apiFetch(endpoint, options = {}, retry = true) {
     const response = await fetch(url, config);
 
     const authEndpoint = ["/users/login", "/users/register", "/users/refresh-token", "/users/logout"].includes(endpoint);
-    if (response.status === 401 && retry && !authEndpoint) {
+    if (response.status === 401 && retry && !authEndpoint && !loggingOut && !redirecting) {
         if (!refreshInFlight) refreshInFlight = apiFetch("/users/refresh-token", { method: "POST" }, false).finally(() => { refreshInFlight = null; });
         try { await refreshInFlight; } catch {
-            localStorage.removeItem("currentUser");
-            location.replace("/login.html");
+            redirectToLogin();
             throw new Error("Session expired. Please sign in.");
         }
         return apiFetch(endpoint, options, false);
@@ -42,7 +49,7 @@ async function apiFetch(endpoint, options = {}, retry = true) {
     }
 
     if (!response.ok) {
-        if (response.status === 401 && !authEndpoint) { localStorage.removeItem("currentUser"); location.replace("/login.html"); }
+        if (response.status === 401 && !authEndpoint && !loggingOut) redirectToLogin();
         const error = new Error(data.message || "API request failed");
         error.status = response.status;
         throw error;
@@ -230,7 +237,7 @@ const pageRoles = {
 let userPromise;
 function getCurrentUser() {
     if (!userPromise) userPromise = apiFetch("/users/me").then(({data}) => {
-        localStorage.setItem("currentUser", JSON.stringify(data));
+        if (!loggingOut && !redirecting) localStorage.setItem("currentUser", JSON.stringify(data));
         return data;
     });
     return userPromise;
@@ -249,16 +256,19 @@ function showPageError(message) {
 
 async function handleLogout(e) {
     if (e) e.preventDefault();
+    if (loggingOut || redirecting) return;
+    loggingOut = true;
     try {
+        if (refreshInFlight) await refreshInFlight.catch(() => {});
         await UserService.logout();
     } catch (error) {
         if (error.status !== 401) {
+            loggingOut = false;
             showPageError("Logout failed. Please retry.");
             return;
         }
     }
-    localStorage.removeItem("currentUser");
-    location.replace("/login.html");
+    redirectToLogin();
 }
 
 document.addEventListener("DOMContentLoaded", async () => {

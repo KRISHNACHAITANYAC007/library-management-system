@@ -59,7 +59,8 @@ Run 66 (commit e5a9b856d60dc71b74129bb9f7f735582434fa7c): 33 passing backend sub
 
 ## Phase 5 — implementation in progress
 - [ ] Production configuration validation, same-origin browser policy, secure production cookies, security headers, readiness/liveness and graceful shutdown committed; CI pending.
-- [ ] Cross-browser matrix (Chromium, Firefox, WebKit), 390px mobile viewport checks, health/header/origin integration checks and 500-request load on 250-book catalog committed; awaiting CI.
+- [x] Runtime tests 4/4, backend 35/35, health/header/origin integration and audit passed in run 72. Load: 500/500 reads, 25 concurrency, 250 books, p95 164 ms, p99 232 ms, 150 req/s.
+- [ ] Run 72 exposed mobile overflow on all three engines, Firefox competing navigation and WebKit page-close error. Responsive CSS and single-flight login redirect fixes committed; browser rerun pending.
 - [ ] Real production infrastructure and data migration remain unverified; no deployment.
 
 ## Later phases

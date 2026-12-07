@@ -1055,3 +1055,37 @@ a{
 padding-left: 13px;
 padding-right: 13px;
 }
+/* Responsive layout: retain desktop styling and scroll wide tables locally. */
+header { width: 100%; }
+main, .stu_fac_dashboard, .table_of_books { min-width: 0; max-width: 100%; }
+.stu_fac_dashboard { height: auto; }
+.table_of_books { overflow-x: auto; }
+.book-img, .imgbook { max-width: 100%; object-fit: contain; }
+@media (max-width: 600px) {
+    header { height: 88px; padding: 8px; gap: 8px; }
+    header img { height: auto; max-height: 72px; max-width: 48%; margin: 0; }
+    header h1 { font-size: 1.4rem; margin: 0; }
+    nav, .navbar { height: auto; min-height: 50px; padding: 12px; flex-wrap: wrap; gap: 12px; }
+    nav a { font-size: 1rem; margin: 0; }
+    .user_details { min-width: 0; overflow-wrap: anywhere; }
+    .user_details > span { display: block; font-size: 15px; margin: 0; }
+    .user_details span { font-size: 15px; margin: 0; }
+    .stu_fac_dashboard { padding: 16px; width: 100%; }
+    .works, .actions, .books, .footer-container { grid-template-columns: minmax(0, 1fr) !important; }
+    .actions { padding: 12px 0; gap: 12px; }
+    .work, .action, .book { min-width: 0; overflow-wrap: anywhere; }
+    .table_of_books { padding: 12px; }
+    .booktable { min-width: 480px; }
+    .booktable .book-img { max-width: 60px; }
+    .search-bar { flex-wrap: wrap; }
+    .search-input { min-width: 0; }
+    .branch-select { max-width: 100%; }
+    .add-book-container { width: 100%; margin: 20px auto; }
+    .library-footer { padding: 24px 16px; }
+    .contact { padding: 24px 16px; }
+    .images { flex-direction: column; }
+    .abtusimg img { width: 100%; padding: 0; }
+    .login-page .login-container { padding: 24px; }
+    .login-page .logo h1 { font-size: 30px; }
+    .fine { max-width: 100%; padding: 20px; }
+}

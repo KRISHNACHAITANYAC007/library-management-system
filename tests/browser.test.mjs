@@ -121,19 +121,22 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
     await p.waitForFunction(()=>document.getElementById('totalUsers')?.textContent==='3');
     assert.equal(await p.locator('#issuedBooks').textContent(),'3');
     assert.equal(await p.locator('#totalFines').textContent(),'₹30');
+    await p.waitForLoadState('networkidle');
     await p.close();
   });
   await t.test('admin report and member logout',async()=>{
     const p=await login(admin,'admin_dashboard.html');
     await p.goto(base+'/reports.html');
     await p.waitForFunction(()=>document.getElementById('totalUsers')?.textContent==='3');
+    await p.waitForLoadState('networkidle');
     await p.close();
     await page.goto(base+'/student_faculty_dashboard.html');
+    await page.waitForFunction(()=>document.getElementById('fineAmount')?.textContent==='30');
     await page.locator('.logout a').click();
     await page.waitForURL('**/login.html');
     assert.equal(await page.evaluate(()=>localStorage.getItem('currentUser')),null);
-    await page.goto(base+'/stu_fine.html');
-    await page.waitForURL('**/login.html');
+    await page.goto(base+'/stu_fine.html',{waitUntil:'domcontentloaded'});
+    await page.waitForURL('**/login.html',{waitUntil:'domcontentloaded'});
   });
   await t.test('catalog punctuation renders literally and removal preserves ISBN',async()=>{
     const p=await login(librarian,'librarian_dashboard.html');
@@ -149,6 +152,7 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
     await row.getByRole('button',{name:'Remove'}).click();
     assert.equal((await removed).status(),200);
     assert.equal((await Book.findById(sample._id)).archived,true);
+    await p.waitForLoadState('networkidle');
     await p.close();
   });
   await t.test('mobile viewport login and member navigation',async()=>{
@@ -164,6 +168,7 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
     for(const url of ['student_faculty_dashboard.html','stu_fine.html','getDueSoonBooks.html','book_search.html']){
       await mobile.goto(base+'/'+url);
       await mobile.locator('main').waitFor();
+      await mobile.waitForLoadState('networkidle');
       const layout=await mobile.evaluate(()=>({width:innerWidth,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
       console.log('Mobile layout '+url+': '+JSON.stringify(layout));
       assert.ok(layout.doc<=layout.width+2 && layout.body<=layout.width+2,'page must fit viewport: '+url);
