@@ -90,6 +90,10 @@ const updateBook = asyncHandler(
             throw new ApiError(400, "Invalid book id")
         }
 
+        const allowed = new Set(["title", "author", "isbn_no", "edition", "branch", "publish_year", "totalCopies", "coverImage"]);
+        if (!req.body || Object.keys(req.body).some(key => !allowed.has(key))) {
+            throw new ApiError(400, "Unsupported book update field");
+        }
         const updatedBook = await Book.findByIdAndUpdate(
             bookId,
             { $set : req.body},

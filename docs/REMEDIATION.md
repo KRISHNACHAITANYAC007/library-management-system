@@ -3,15 +3,15 @@
 Branch: cleanup/repository-structure. Baseline: CI run 24. Main must remain unchanged.
 
 ## Phase 1 (in progress)
-- [ ] SEC-01: Direct issue and return routes restricted to librarians; member requests retain the existing approval flow. Verified on run 28; final regression pending.
-- [ ] SEC-02: Member-supplied due dates blocked by the route; authorized direct issue validates a future date. Awaiting CI.
-- [ ] SEC-03: Global borrowing history restricted to staff. Verified on run 28; final regression pending.
-- [ ] SEC-04: Borrowing and request projections exclude credential fields; user JSON serialization strips password and refresh token. Borrowing regression passed on run 28; other projections and final regression pending.
-- [ ] SEC-05: Global user listing excludes credentials. Awaiting targeted regression.
-- [ ] SEC-07: Global overdue and due-soon catalog routes restricted to staff. Awaiting targeted regression.
-- [ ] VAL-03/04: Email and password validation implemented for registration and staff account creation; password change validates the new password. Awaiting regression.
-- [ ] DEP: Non-force lockfile updates committed from CI run 29's validated candidate. Candidate installation passed; production audit reported zero findings, full audit reported two moderate development findings (minimatch/nodemon). Final branch CI and dev-dependency remediation pending.
-- [ ] Session revocation, rate limiting, request-field allowlists and remaining security review pending.
+- [x] SEC-01/02: Librarian-only direct issue/return and due-date validation; run 32 passed.
+- [x] SEC-03/04/05/07: Staff-only global records and circulation summaries; credential-safe projections; run 32 passed.
+- [x] VAL-03/04: Registration email and minimum password length checks; run 32 passed.
+- [ ] DEP: Candidate from run 31 installed and reported zero production/full audit findings; manifests committed. Replaces nodemon with Node watch mode (Node 22 CI).
+- [ ] Session revocation and refresh rotation: implementation committed; existing sessions require re-login after migration.
+- [ ] Auth throttling: bounded per-process limits implemented; shared store/proxy setup remains a deployment decision.
+- [ ] SEC-06: Catalog update field allowlist implemented; regression pending; total stock reconciliation remains Phase 2/3.
+- [ ] Removed full login response logging and cleared local user metadata on logout; browser regression pending.
+- [ ] Final security regression and full audit on current commit pending.
 
 ## Later phases
 - [ ] DB-01/03/04: Concurrency, inventory consistency and nonexistent book references.

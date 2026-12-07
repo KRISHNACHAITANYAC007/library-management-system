@@ -205,6 +205,7 @@ async function handleLogout(e) {
     } catch(err) {
         console.error("Logout failed", err);
     } finally {
+        localStorage.removeItem("currentUser");
         window.location.href = "login.html";
     }
 }

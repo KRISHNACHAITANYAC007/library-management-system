@@ -12,13 +12,13 @@ import {
 
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 import { verifyAdmin } from "../middlewares/admin.middleware.js";
-import { verifyLibrarian } from "../middlewares/librarian.middleware.js";
+import { authRateLimit } from "../middlewares/authRateLimit.middleware.js";
 
 const router = Router();
 
-router.route("/register").post(registerUser);
-router.route("/login").post(loginUser);
-router.route("/refresh-token").post(refreshToken);
+router.route("/register").post(authRateLimit(), registerUser);
+router.route("/login").post(authRateLimit(), loginUser);
+router.route("/refresh-token").post(authRateLimit(), refreshToken);
 
 router.route("/logout").post(verifyJWT, logoutUser);
 router.route("/all-users").get(verifyJWT, verifyAdmin,getAllUsers);

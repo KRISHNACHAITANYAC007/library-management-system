@@ -4,6 +4,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js"
 import jwt from "jsonwebtoken"
 import mongoose from "mongoose";
+import { randomUUID } from "node:crypto";
 
 const nonemptyString = value => typeof value === "string" && value.trim().length > 0;
 const validateEmail = email => {
@@ -17,20 +18,23 @@ const validatePassword = password => {
     }
 };
 
-const generateAccessAndRefreshToken = async(userId) =>{
-    try{
-        const user = await User.findById(userId)
-        const accessToken = user.generateAccessToken()
-        const refreshToken = user.generateRefreshToken()
-
-        user.refreshToken = refreshToken
-        await user.save({ validateBeforeSave : false })
-
-        return {accessToken,refreshToken}
-    }catch(error){
-        throw new ApiError(500,"Something went wrong while generating access and refresh Token")
+const generateAccessAndRefreshToken = async (userId, previousRefreshToken = null) => {
+    const user = await User.findById(userId);
+    if (!user) throw new ApiError(401, "Invalid session");
+    if (previousRefreshToken === null) {
+        user.sessionId = randomUUID();
+    } else if (!user.sessionId || user.refreshToken !== previousRefreshToken) {
+        throw new ApiError(401, "Refresh token is expired or used");
     }
-}
+    const accessToken = user.generateAccessToken();
+    const refreshToken = user.generateRefreshToken();
+    const filter = previousRefreshToken === null
+        ? { _id: userId }
+        : { _id: userId, sessionId: user.sessionId, refreshToken: previousRefreshToken };
+    const result = await User.updateOne(filter, { $set: { sessionId: user.sessionId, refreshToken } });
+    if (result.matchedCount !== 1) throw new ApiError(401, "Invalid session");
+    return { accessToken, refreshToken };
+};
 
 const registerUser = asyncHandler(async(req ,res) =>{
 
@@ -121,11 +125,12 @@ const loginUser = asyncHandler(
 
 const logoutUser = asyncHandler(
     async(req , res) =>{
-        await User.findByIdAndUpdate(
-            req.user._id,
+        await User.findOneAndUpdate(
+            { _id: req.user._id, sessionId: req.user.sessionId },
             {
                 $unset:{
-                    refreshToken: 1
+                    refreshToken: 1,
+                    sessionId: 1
                 }
             },
             {
@@ -150,7 +155,7 @@ const logoutUser = asyncHandler(
 
 const refreshToken = asyncHandler(
     async(req, res) =>{
-        const incomingRefreshToken = req.cookies.refreshToken || req.body.refreshToken
+        const incomingRefreshToken = req.cookies?.refreshToken || req.body?.refreshToken
 
         if(!incomingRefreshToken){
             throw new ApiError(401,"Unauthorized request")
@@ -168,7 +173,7 @@ const refreshToken = asyncHandler(
                 throw new ApiError(401,"Invalid refresh token")
             }
 
-            if(incomingRefreshToken !== user?.refreshToken){
+            if(incomingRefreshToken !== user?.refreshToken || !user.sessionId || decodedToken.sid !== user.sessionId){
                 throw new ApiError(401, "Refresh token is expired or used")
             }
 
@@ -178,7 +183,7 @@ const refreshToken = asyncHandler(
                 secure: true
             }
 
-            const { accessToken, refreshToken: newRefreshToken } = await generateAccessAndRefreshToken(user._id)
+            const { accessToken, refreshToken: newRefreshToken } = await generateAccessAndRefreshToken(user._id, incomingRefreshToken)
 
             return res.status(200)
             .cookie("accessToken", accessToken, options)
@@ -212,6 +217,8 @@ const changeCurrentPassword = asyncHandler(
         }
 
         user.password = newPassword
+        user.sessionId = undefined;
+        user.refreshToken = undefined;
         await user.save({validateBeforeSave: false})
 
         return res.status(200)

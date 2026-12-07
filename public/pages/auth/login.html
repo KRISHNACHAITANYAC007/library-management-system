@@ -55,7 +55,7 @@
             try {
                 const response = await UserService.login({ email, password });
                 const loginData = response.data; // Since ApiResponse sets { data: { user, accessToken, refreshToken } }
-                console.log("Login successful:", response);
+                console.log("Login successful");
 
                 localStorage.setItem("currentUser", JSON.stringify(loginData.user));
                 let role = loginData.user.role;

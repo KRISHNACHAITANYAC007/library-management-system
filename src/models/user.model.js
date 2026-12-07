@@ -1,6 +1,7 @@
 import mongoose,{Schema} from "mongoose"
 import jwt from "jsonwebtoken"
 import bcrypt from "bcrypt"
+import { randomUUID } from "node:crypto"
 
 const userSchema = new Schema(
     {
@@ -35,6 +36,7 @@ const userSchema = new Schema(
             enum: ["admin", "librarian", "student", "faculty"],
             default: "student"
         },
+        sessionId: { type: String },
         refreshToken:{
             type: String
         }
@@ -47,6 +49,7 @@ userSchema.set("toJSON", {
     transform(_doc, ret) {
         delete ret.password;
         delete ret.refreshToken;
+        delete ret.sessionId;
         return ret;
     }
 });
@@ -70,7 +73,8 @@ userSchema.methods.generateAccessToken = function(){
             _id: this._id,
             email: this.email,
             username: this.username,
-            role: this.role
+            role: this.role,
+            sid: this.sessionId
         },
         process.env.ACCESS_TOKEN_SECRET,
         {
@@ -83,7 +87,9 @@ userSchema.methods.generateAccessToken = function(){
 userSchema.methods.generateRefreshToken = function(){
     return jwt.sign(
         {
-            _id: this._id
+            _id: this._id,
+            sid: this.sessionId,
+            jti: randomUUID()
         },
         process.env.REFRESH_TOKEN_SECRET,
         {
