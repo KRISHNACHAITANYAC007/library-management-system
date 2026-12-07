@@ -201,7 +201,7 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
       await p.getByRole('link',{name:'Forgot password?'}).click();
       await p.locator('#email').fill(email);
       await p.getByRole('button',{name:'Send reset link'}).click();
-      await p.locator('#recovery-status').getByText('If an account exists',{exact:false}).waitFor();
+      await p.waitForFunction(()=>document.getElementById('recovery-status')?.textContent.includes('If an account exists'));
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
       const token=await mail.token();
       await p.goto(base+'/reset-password.html#token='+token);

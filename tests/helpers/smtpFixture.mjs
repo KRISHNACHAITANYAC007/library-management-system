@@ -31,7 +31,8 @@ export async function smtpFixture(t, origin) {
         async token(index=0){
             for(let i=0;i<100 && !messages[index];i++)await new Promise(r=>setTimeout(r,50));
             assert.ok(messages[index],"Expected fixture email");
-            const decoded=messages[index].replace(/=\r\n/g,"").replace(/=([0-9A-F]{2})/g,(_,h)=>String.fromCharCode(parseInt(h,16)));
+            const raw=messages[index];
+            const decoded=/Content-Transfer-Encoding: base64/i.test(raw) ? Buffer.from(raw.split("\r\n\r\n").slice(1).join("\r\n\r\n"),"base64").toString("utf8") : raw.replace(/=\r\n/g,"").replace(/=([0-9A-F]{2})/g,(_,h)=>String.fromCharCode(parseInt(h,16)));
             const token=decoded.match(/#token=([a-f0-9]{64})/)?.[1];
             assert.equal(typeof token,"string","Fixture link missing");
             return token;

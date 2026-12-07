@@ -456,7 +456,9 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     const stored=await User.findById(account._id).select('+resetTokenHash +resetTokenExpiresAt +resetRequestedAt');
     assert.equal(stored.resetTokenHash,createHash('sha256').update(first).digest('hex'));
     assert.ok(!JSON.stringify(stored).includes(stored.resetTokenHash));
-    const adminUsers=await call('/users/all-users','GET',null,adminSession.accessToken);
+    const recoveryAdmin=await User.create({fullName:'Recovery Admin',username:'recoveryadmin'+suffix,email:'recoveryadmin'+suffix+'@example.test',password,role:'admin'});
+    const recoveryAdminSession=await call('/users/login','POST',{email:recoveryAdmin.email,password});
+    const adminUsers=await call('/users/all-users','GET',null,recoveryAdminSession.accessToken);
     assert.ok(adminUsers.every(u=>!('resetTokenHash' in u)&&!('resetTokenExpiresAt' in u)));
     await User.updateOne({_id:account._id},{$set:{resetTokenExpiresAt:new Date(0),resetRequestedAt:new Date(0)}});
     assert.equal((await post('reset-password',{token:first,newPassword:'NewPassword123!'})).status,400);
@@ -471,7 +473,8 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     await call('/users/refresh-token','POST',{refreshToken:old.refreshToken},null,401);
     await call('/users/login','POST',{email:account.email,password},null,401);
     assert.ok((await call('/users/login','POST',{email:account.email,password:'NewPassword123!'})).accessToken);
-    for(let i=0;i<2;i++)assert.equal((await post('forgot-password',{email:'missing'+i+'@example.test'})).status,202);
+    assert.equal((await post('forgot-password',{email:'missing0@example.test'})).status,202);
+    assert.equal((await post('forgot-password',{email:'missing1@example.test'})).status,202);
     assert.equal((await post('forgot-password',{email:account.email})).status,429);
     assert.equal(mail.messages.length,2);
   });
