@@ -110,6 +110,18 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     const after=(await call('/books/get-all-books','GET',null,session.accessToken)).find(x=>x._id===b._id);
     assert.equal(after.availableCopies,1);
   });
+  await t.test('catalog quantities must be whole numbers', async () => {
+    const response=await fetch(base+'/api/books/add-book',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+lib.accessToken},body:JSON.stringify({...book,isbn_no:book.isbn_no+'-fraction',totalCopies:1.5})});
+    await response.text();
+    assert.ok([400,422].includes(response.status),'Fractional book quantities must be rejected');
+  });
+  await t.test('catalog inventory cannot exceed total copies', async () => {
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-quantity'},lib.accessToken,201);
+    const response=await fetch(base+'/api/books/update-book/'+b._id,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+lib.accessToken},body:JSON.stringify({availableCopies:3})});
+    await response.text();
+    const after=(await call('/books/get-all-books','GET',null,session.accessToken)).find(x=>x._id===b._id);
+    assert.ok(after.availableCopies<=after.totalCopies);
+  });
   // Security expectations: ordinary members must not read other users' records.
   await t.test('member cannot access global borrowing records', async () => {
     await call('/borrow/all-records','GET',null,session.accessToken,403);
