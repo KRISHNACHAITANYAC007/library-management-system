@@ -105,7 +105,9 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
     await p.goto(base+'/login.html');
     await p.locator('#email').fill(account.email);
     await p.locator('#password').fill(password);
+    const response=p.waitForResponse(r=>r.url().endsWith('/api/users/login')&&r.request().method()==='POST');
     await p.locator('button[type=submit]').click();
+    assert.equal((await response).status(),200,'fixture login must succeed');
     await p.waitForURL('**/'+dashboard);
     await p.waitForLoadState('networkidle');
     return p;
@@ -416,7 +418,8 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
   await t.test('server paginated catalog and management search on mobile',async()=>{
     const prefix='Paged Browser '+suffix;
     const entries=await Book.insertMany(Array.from({length:15},(_,i)=>({title:prefix+' '+String(i).padStart(2,'0'),author:'Page Author',edition:2,branch:i<13?'CSE':'EE',publish_year:2025,isbn_no:'paged'+suffix+'-'+i,totalCopies:2,availableCopies:i===14?0:2})));
-    const m=await login({email},'student_faculty_dashboard.html');
+    const account=await User.create({fullName:'Browser Pagination Member',username:'paged'+suffix,email:'paged'+suffix+'@example.test',password});
+    const m=await login(account,'student_faculty_dashboard.html');
     const p=await login(librarian,'librarian_dashboard.html');
     const a=await login(admin,'admin_dashboard.html');
     try{
