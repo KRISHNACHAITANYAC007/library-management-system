@@ -304,8 +304,10 @@ test('browser registration, login and member dashboard', {timeout:300000}, async
       await p.goto(base+'/manage_requests.html');
       await p.locator('#historyStatus').selectOption('pending');
       const pr=p.locator('#requestTable tr').filter({hasText:'History <Book>'});
-      await pr.getByRole('button',{name:'Reject',exact:true}).click();
-      await p.waitForLoadState('domcontentloaded');
+      await Promise.all([
+        p.waitForNavigation({waitUntil:'networkidle'}),
+        pr.getByRole('button',{name:'Reject',exact:true}).click()
+      ]);
       await p.locator('#historyStatus').selectOption('rejected');
       await pr.getByText('rejected',{exact:true}).waitFor();
       assert.equal(await pr.getByRole('button',{name:'Reject',exact:true}).count(),0);
