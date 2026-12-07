@@ -85,7 +85,7 @@ Integration, performance, browser and deployment tests require the dedicated CI 
 
 ## Limitations
 
-Actual production hosting, TLS, real-data migration, backup recovery, monitoring and broader device/security testing remain unverified. Payments, reservations, renewals and AI features are not implemented. Password recovery is verified in isolated Phase 7.1 CI and is disabled until trusted SMTP and origin configuration are provided. Processed requests leave the pending queue but are retained in request history (Phase 8.1 candidate). Previously deleted requests cannot be recovered.
+Actual production hosting, TLS, real-data migration, backup recovery, monitoring and broader device/security testing remain unverified. Payments, reservations, renewals and AI features are not implemented. Password recovery is verified in isolated Phase 7.1 CI and is disabled until trusted SMTP and origin configuration are provided. Processed requests leave the pending queue but are retained in request history (Phase 8.1 verified). Previously deleted requests cannot be recovered.
 
 Do not commit secrets, tokens or database dumps. Keep new feature work separate from the remediation baseline.
 
@@ -100,3 +100,7 @@ All roles can edit their own name and username; administrators can edit non-admi
 ## Account status (Phase 7.3 verified)
 
 Manage Users supports deactivation/reactivation of non-admin accounts. Outstanding loans and requests must be resolved before deactivation. Historical loans and notifications are retained; session/reset tokens are revoked. [CI run 90](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47761251763) passed all six jobs. See [feature tracker](docs/FEATURE_COMPLETION.md).
+
+## Request history (Phase 8.1 verified)
+
+Members see their own pending, approved, rejected and cancelled requests. Librarians can filter history and process only pending requests. Decisions retain timestamps, actor attribution and original book titles for new requests. [CI run 92](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47762048298) passed all six jobs. Historical deleted requests cannot be recovered.
