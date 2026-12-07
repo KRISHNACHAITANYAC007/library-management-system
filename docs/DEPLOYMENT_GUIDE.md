@@ -82,6 +82,8 @@ Inspect local logs with `docker compose logs --no-color --no-log-prefix app`. Fi
 
 Verification: [CI run 110](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47785040701) concluded successfully; all seven job conclusions passed. See FEATURE_COMPLETION.md for evidence and limitations. No live monitoring infrastructure or alert delivery was provisioned.
 
-## Isolated synthetic demo (Phase 10.3 candidate)
+## Isolated synthetic demo (Phase 10.3 verified in isolated CI)
 
 See [demo setup and walkthrough](DEMO_GUIDE.md). This opt-in dataset is local-only, separate from ordinary development and production. Never expose admin or librarian demo credentials publicly. The seed requires four operator-controlled passwords and an explicit confirmation, creates all fixtures atomically and refuses nonempty unmarked databases. Reruns do not reset passwords or user modifications. No destructive database reset script is provided. Use a separate Compose project and deliberately disposable volumes. No public demo or production deployment was performed.
+
+[CI run 113](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47787195573) passed all seven jobs; local synthetic demo and its separate Compose lifecycle were verified. Public deployment remains unverified.

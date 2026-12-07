@@ -137,6 +137,8 @@ Structured JSON logs, request correlation IDs, sanitized operation outcomes, dat
 
 [CI run 110](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47785040701) completed successfully with seven successful job conclusions, including privacy and Docker outage/recovery tests.
 
-## Synthetic demo (Phase 10.3 candidate)
+## Synthetic demo (Phase 10.3 verified)
 
 An optional isolated local demo includes all four roles, a sample catalog, loan/request history, renewals, fines and a synthetic receipt. See [demo guide](docs/DEMO_GUIDE.md) for secure credential creation, setup, walkthrough and safe reset boundaries. No shared/default privileged passwords or automatic production seeding.
+
+[CI run 113](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47787195573) passed all seven jobs, including the demo backend, all three browser engines and separate Docker demo lifecycle.
