@@ -68,7 +68,7 @@ Batched authenticated reads on a small CI database; no sustained mixed workload 
 - [Phase 3 run 52](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47752093750)
 - [Phase 4 run 66](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47753357992)
 - [Phase 5 run 78](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47754790459)
-- Phase 6 documentation candidate: final CI pending; see tracker for latest status.
+- Phase 6 documentation candidate: [CI run 82](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47756081103), commit 338f05ecb6b2a74a19c90b01ccd4f4b913af2238; all six jobs passed, 69 Node results (65 non-aggregate plus four parents), zero npm audit findings, synthetic recovery and navigation checks passed. All three engines returned 9/9. Final catalog load: 500/500 reads, concurrency 25, 250 records, p50 113 ms, p95 179 ms, p99 257 ms, max 284 ms, 140 req/s. This supersedes run 78 as the final tested candidate; variability illustrates why production capacity cannot be inferred from the CI benchmark.
 
 ## Limits
 

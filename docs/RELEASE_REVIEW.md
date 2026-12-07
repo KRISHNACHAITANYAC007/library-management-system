@@ -13,8 +13,8 @@ Draft [PR #1](https://github.com/KRISHNACHAITANYAC007/library-management-system/
 - [x] Architecture, API methods, roles and request/response contracts documented.
 - [x] Installation, migration, deployment, recovery and limitations documented.
 - [x] Release notes and consolidated test evidence prepared.
-- [ ] Final CI on documentation candidate and head comparison.
+- [x] Final CI on documentation candidate: [CI run 82](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47756081103), all six jobs passed. Tested head 338f05ecb6b2a74a19c90b01ccd4f4b913af2238; compared with Phase 5 closure, only Markdown files changed. GitHub reports the PR open, draft, unmerged and mergeable; main unchanged.
 - [ ] Owner review of changes and business-rule decisions (fine rate, archive policy, session model, HTTPS origin).
 - [ ] Explicit owner approval before merge; keep draft.
 
-Suitable for owner review after green final CI, not certified for production. Keep new features separate. Remaining gates: real backups/restore, migration, secrets, TLS/proxy, monitoring, capacity, exhaustive UI/accessibility/device and broader security review. Package version is 1.0.0; no tag or published release has been created.
+Suitable for owner review following green final CI, not certified for production. Keep new features separate. Remaining gates: real backups/restore, migration, secrets, TLS/proxy, monitoring, capacity, exhaustive UI/accessibility/device and broader security review. Package version is 1.0.0; no tag or published release has been created.

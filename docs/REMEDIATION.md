@@ -71,12 +71,16 @@ Evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/acti
 Verified application commit: d0f05983ba6d35ca25e87cbde26475591e1021bf. Run 78 recorded 69 passing Node test results including four aggregate parent tests (35 backend + 4 runtime + 2 deployment + 27 browser + 1 performance), plus the successful synthetic recovery check and dependency audits.
 - [ ] Actual hosting, TLS, production backup/restore, existing database migration and real traffic capacity remain deployment gates; no deployment performed.
 
-## Phase 6 — documentation and release review in progress
+## Phase 6 — scoped documentation and release review complete
 - [x] Professional README, repository organization review and installation guide.
 - [x] Architecture, data model, API reference and business rules.
 - [x] Deployment runbook, recovery limitations, unreleased changelog and consolidated test evidence.
 - [x] Draft PR readiness assessment; no tag, merge or deployment.
-- [ ] Final CI on documentation candidate and head verification.
+- [x] Final CI on documentation candidate: run 82, all six jobs and 69 Node test results passed (65 non-aggregate plus four parents); no broken links, zero npm audit findings, synthetic recovery passed.
+- [x] Verified all 34 API routes documented plus two health endpoints. Checked 23 relative Markdown links in primary docs; none missing. Compared Phase 6 candidate against Phase 5 closure: only 12 Markdown files changed.
+- [x] Draft PR head/base verified; open, unmerged, mergeable. Main unchanged. Owner approval still required.
+
+Final candidate evidence: [CI run 82](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47756081103). Tested commit 338f05ecb6b2a74a19c90b01ccd4f4b913af2238. Catalog load: 500/500 reads, 25 concurrency, 250 books, median 113 ms, p95 179 ms, p99 257 ms, max 284 ms, 140 req/s. Subsequent documentation-only evidence commit does not change tested application code.
 
 ## Outstanding release gates
 - [ ] Existing database migration and physical stock reconciliation: audit and review before release.
@@ -84,4 +88,4 @@ Verified application commit: d0f05983ba6d35ca25e87cbde26475591e1021bf. Run 78 re
 - [ ] Production security follow-up: real TLS/proxy configuration, distributed rate limiting if multi-instance, broader security assessment. Isolated session concurrency/expiry, cookie and origin checks passed.
 - [ ] Owner review and explicit approval before merge/deployment.
 
-Phases 1–5 are complete against their implemented acceptance tests, not an exhaustive security certification. Run 78 was fully green including the three-engine browser matrix and isolated deployment checks. A committed change is not a verified fix until the corresponding test passes.
+Phases 1–6 are complete against their implemented acceptance tests, not an exhaustive security certification. Run 82 was fully green including the three-engine browser matrix and isolated deployment checks. Production release remains gated by the outstanding items above. A committed change is not a verified fix until the corresponding test passes.

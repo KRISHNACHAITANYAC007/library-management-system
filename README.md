@@ -62,7 +62,7 @@ Legacy page and asset URLs remain supported.
 
 ## Verification
 
-[CI run 78](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47754790459) passed all six jobs: 69 Node test results (including four aggregate parent tests), three browser engines, 500 authenticated catalog reads and zero npm audit findings at audit time. See the [final testing report](docs/FINAL_TEST_REPORT.md) for scope and limitations.
+[CI run 82](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47756081103) passed all six jobs: 69 Node test results (including four aggregate parent tests), three browser engines, 500 authenticated catalog reads and zero npm audit findings at audit time. See the [final testing report](docs/FINAL_TEST_REPORT.md) for scope and limitations.
 
 | Command | Scope |
 | --- | --- |
