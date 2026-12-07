@@ -300,6 +300,46 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     assert.equal(history.book.availableCopies,2);
     await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken,404);
   });
+  await t.test('failed approval keeps the pending request and leaves stock unchanged', async () => {
+    const { Book }=await import('../src/models/book.model.js');
+    const { Request }=await import('../src/models/request.model.js');
+    const { Notification }=await import('../src/models/notification.model.js');
+    const { BorrowRecord }=await import('../src/models/borrowRecord.model.js');
+    const owner=await User.findOne({email:student.email});
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-no-stock',totalCopies:0},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    const count=await Notification.countDocuments({user:owner._id});
+    await call('/request/handle','PATCH',{reqId:req._id,status:'approved'},lib.accessToken,400);
+    assert.equal((await Request.findById(req._id)).status,'pending');
+    assert.equal((await Book.findById(b._id)).availableCopies,0);
+    assert.equal(await BorrowRecord.countDocuments({book:b._id}),0);
+    assert.equal(await Notification.countDocuments({user:owner._id}),count);
+    await call('/request/cancel/'+req._id,'DELETE',null,session.accessToken);
+  });
+  await t.test('database enforces a unique pending request and protects pending references', async () => {
+    const { Request }=await import('../src/models/request.model.js');
+    const owner=await User.findOne({email:student.email});
+    const b=await call('/books/add-book','POST',{...book,isbn_no:book.isbn_no+'-pending-index'},lib.accessToken,201);
+    const req=await call('/request/create','POST',{bookId:b._id,type:'issue'},session.accessToken);
+    await assert.rejects(Request.create({user:owner._id,book:b._id,type:'issue',status:'pending'}),e=>e.code===11000);
+    assert.equal(await Request.countDocuments({user:owner._id,book:b._id,status:'pending'}),1);
+    await call('/books/remove-book/'+b.isbn_no,'DELETE',null,lib.accessToken,409);
+    await call('/request/cancel/'+req._id,'DELETE',null,session.accessToken);
+    await call('/books/remove-book/'+b.isbn_no,'DELETE',null,lib.accessToken);
+  });
+  await t.test('admin removal protects circulation history but permits unused account removal', async () => {
+    const { Notification }=await import('../src/models/notification.model.js');
+    const admin=await User.create({fullName:'Removal Admin',username:'removeadmin'+suffix,email:'removeadmin'+suffix+'@example.test',password,role:'admin'});
+    const adminSession=await call('/users/login','POST',{email:admin.email,password});
+    const owner=await User.findOne({email:student.email});
+    await call('/users/remove/'+owner._id,'DELETE',null,adminSession.accessToken,409);
+    assert.ok(await User.exists({_id:owner._id}));
+    const unused=await User.create({fullName:'Unused Account',username:'unused'+suffix,email:'unused'+suffix+'@example.test',password,role:'student'});
+    await Notification.create({user:unused._id,message:'Test notification'});
+    await call('/users/remove/'+unused._id,'DELETE',null,adminSession.accessToken);
+    assert.equal(await User.exists({_id:unused._id}),null);
+    assert.equal(await Notification.countDocuments({user:unused._id}),0);
+  });
   // Security expectations: ordinary members must not read other users' records.
   await t.test('member cannot access global borrowing records', async () => {
     await call('/borrow/all-records','GET',null,session.accessToken,403);

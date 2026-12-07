@@ -22,21 +22,23 @@ Verified on CI runs 35 and 36, commit 2ed3e3336db466ff5ca9aa56d4fae3e9c239e081.
 - Original runtime defects: 7/12 addressed in tested scenarios.
 - Dependency findings: 9 to 0 at audit time; not a guarantee of complete security.
 
-## Phase 2 — implementation pending CI
-- [ ] Transactional request approval/rejection, direct issue/return, stock reconciliation and notification writes.
-- [ ] Unique active loan and pending request indexes; missing-book and invalid request validation.
-- [ ] Historical book archiving, protected user removal and transactional quantity updates.
-- [ ] Replica-set CI, migration guidance, read-only inventory audit, rollback/loan uniqueness/quantity/history regression tests committed; awaiting results.
+## Phase 2 — final verification in progress
+- [x] DB-01/04: Concurrent approval and nonexistent-book request regressions passed (runs 40–42).
+- [x] DB-03: Transaction rollback, concurrent issue/return, duplicate active loan prevention, stock reconciliation and archived-book history tests passed (runs 41–42).
+- [x] VAL-01/02: Whole-number quantities and inventory bounds passed. Quantity changes reconcile against active loans.
+- [x] Replica-set startup, read-only stock audit, basic browser/performance and Phase 1 regressions passed.
+- [ ] Added focused checks for failed approval preserving pending request, pending request uniqueness, book removal protection and protected user removal. Awaiting CI.
+- [ ] Existing data migration remains a deployment gate: backup, read-only audit and manual review before enabling indexes. No existing data changed.
+
+Evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47751271485
+Run 42: 23 passing subtests, 2 failing subtests (fine calculation and API error format), 1 failed parent aggregate; zero dependency findings. 10/12 original runtime defects addressed.
 
 ## Later phases
-- [ ] DB-01: Concurrent duplicate approvals.
-- [ ] DB-04: Requests for nonexistent books.
-- [ ] DB-03: Broader transaction atomicity, concurrent returns, duplicate active loans, orphaned records, inventory reconciliation. Invalid-date inventory regression passes.
-- [ ] VAL-01: Fractional quantities. VAL-02: original direct availableCopies mutation test passes; enforce inventory bounds for every allowed update.
+- [ ] Existing database migration and physical stock reconciliation: audit and review before release.
 - [ ] LOG-01: Consistent fines.
 - [ ] ERR-01: Structured JSON error handling.
 - [ ] UI: Four broken navigation links, reports API, field mappings, full role-specific browser workflows including logout.
-- [ ] Security follow-up: direct return authorization test, session concurrency/expiry, cookie/CSRF and deployment configuration review, distributed rate limiting as appropriate.
+- [ ] Security follow-up: session concurrency/expiry, cookie/CSRF and deployment configuration review, distributed rate limiting as appropriate.
 - [ ] Release: final CI, documentation and user-approved merge.
 
-Phase 1 is complete against its implemented acceptance tests, not an exhaustive security certification. Overall CI remains red because five pre-existing defect assertions remain. A committed change is not a verified fix until the corresponding test passes.
+Phase 1 is complete against its implemented acceptance tests, not an exhaustive security certification. Overall CI remains red because two pre-existing defect assertions remain. A committed change is not a verified fix until the corresponding test passes.
