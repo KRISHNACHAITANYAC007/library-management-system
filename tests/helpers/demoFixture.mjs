@@ -29,12 +29,12 @@ export async function startDemo(t,env){
     assert.fail("Demo server unavailable");
 }
 export async function loginDemo(base,role,password){
-    const r=await fetch(base+"/api/users/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:role+"@library-demo.invalid",password})});
+    const r=await fetch(base+"/api/users/login",{method:"POST",headers:{"Content-Type":"application/json",Connection:"close"},body:JSON.stringify({email:role+"@library-demo.invalid",password})});
     assert.equal(r.status,200,"Demo "+role+" login");
     return (await r.json()).data.accessToken;
 }
 export async function demoApi(base,path,token,status=200,method="GET",body){
-    const r=await fetch(base+"/api"+path,{method,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},...(body?{body:JSON.stringify(body)}:{})});
+    const r=await fetch(base+"/api"+path,{method,headers:{"Content-Type":"application/json",Connection:"close",Authorization:"Bearer "+token},...(body?{body:JSON.stringify(body)}:{})});
     assert.equal(r.status,status,path);
     return (await r.json()).data;
 }

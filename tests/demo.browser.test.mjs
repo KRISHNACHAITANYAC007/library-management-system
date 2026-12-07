@@ -24,9 +24,11 @@ test("isolated demo accounts and seeded pages across browsers",{timeout:120000},
             await p.locator("button[type=submit]").click();
             assert.equal((await login).status(),200);
             await p.waitForURL("**/"+dashboard+".html");
+            await p.waitForLoadState("networkidle");
             for(const [name,text] of pages){
                 await p.goto(base+"/"+name+".html");
                 await p.locator("main").getByText(text,{exact:false}).first().waitFor();
+                await p.waitForLoadState("networkidle");
                 assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),name+" overflow");
             }
             assert.deepEqual(errors,[]);

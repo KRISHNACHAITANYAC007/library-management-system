@@ -13,6 +13,14 @@ test("dedicated Docker demo seeding, credentials and persistence",{timeout:18000
     assert.ok(Object.values(password).every(v=>!seeded.includes(v)));
     compose("up","-d","--wait","--wait-timeout","120","app");
     const base="http://127.0.0.1:18001";
+    const ready=async()=>{
+        for(let i=0;i<60;i++){
+            try{const r=await fetch(base+"/health/ready",{headers:{Connection:"close"},signal:AbortSignal.timeout(3000)});if(r.ok){await r.text();return;}await r.text();}catch{}
+            await new Promise(r=>setTimeout(r,500));
+        }
+        assert.fail("Demo app not reachable from host");
+    };
+    await ready();
     const student=await loginDemo(base,"student",password.student);
     const staff=await loginDemo(base,"librarian",password.librarian);
     assert.equal((await demoApi(base,"/books/get-all-books",student)).length,12);
@@ -24,6 +32,7 @@ test("dedicated Docker demo seeding, credentials and persistence",{timeout:18000
     assert.ok(Object.values(password).every(v=>!logs.includes(v)));
     compose("down");
     compose("up","-d","--wait","--wait-timeout","120","app");
+    await ready();
     const fresh=await loginDemo(base,"student",password.student);
     assert.equal((await demoApi(base,"/books/get-all-books",fresh)).length,12);
     assert.match(compose("run","--rm","demo-seed"),/"status":"already_seeded"/);
