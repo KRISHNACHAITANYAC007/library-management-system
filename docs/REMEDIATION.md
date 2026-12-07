@@ -61,6 +61,7 @@ Run 66 (commit e5a9b856d60dc71b74129bb9f7f735582434fa7c): 33 passing backend sub
 - [ ] Production configuration validation, same-origin browser policy, secure production cookies, security headers, readiness/liveness and graceful shutdown committed; CI pending.
 - [x] Runtime tests 4/4, backend 35/35, health/header/origin integration and audit passed in run 72. Load: 500/500 reads, 25 concurrency, 250 books, p95 164 ms, p99 232 ms, 150 req/s.
 - [ ] Run 72 exposed mobile overflow on all three engines, Firefox competing navigation and WebKit page-close error. Responsive CSS and single-flight login redirect fixes committed; browser rerun pending.
+- [ ] Added expiry/logout and production-mode startup/headers/refresh-race/shutdown/readiness tests plus synthetic backup/restore rehearsal; awaiting CI.
 - [ ] Real production infrastructure and data migration remain unverified; no deployment.
 
 ## Later phases

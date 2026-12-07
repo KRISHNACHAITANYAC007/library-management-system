@@ -8,3 +8,5 @@
 - Stop via SIGTERM for bounded graceful shutdown.
 - No real production secrets, DNS, TLS, hosting, backups, restore, or deployment have been provisioned or validated. Do not expose the service until these are checked.
 - Online payments and automated password recovery remain unsupported.
+
+CI rehearses production-mode HTTP header inspection and process lifecycle on a separate loopback database, and mongodump/mongorestore on synthetic fixtures. This is not a TLS termination or real-data recovery test. Actual backup retention, restore time objectives and migration approval remain deployment gates.

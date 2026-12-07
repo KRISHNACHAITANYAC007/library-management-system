@@ -175,5 +175,19 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
     }
     await mobile.close();
   });
+  await t.test('access-cookie expiry refreshes session and logout revokes refresh',async()=>{
+    const p=await login({email},'student_faculty_dashboard.html');
+    await p.waitForLoadState('networkidle');
+    await p.context().clearCookies({name:'accessToken'});
+    await p.reload();
+    await p.waitForFunction(()=>document.getElementById('fineAmount')?.textContent==='30');
+    assert.ok((await p.context().cookies()).some(c=>c.name==='accessToken'));
+    await p.context().clearCookies({name:'accessToken'});
+    await p.locator('.logout a').click();
+    await p.waitForURL('**/login.html',{waitUntil:'domcontentloaded'});
+    assert.equal((await p.context().cookies()).filter(c=>['accessToken','refreshToken'].includes(c.name)).length,0);
+    assert.equal((await User.findById(member._id)).sessionId,undefined);
+    await p.close();
+  });
   assert.deepEqual(pageErrors,[],'uncaught browser errors');
 });

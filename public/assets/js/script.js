@@ -260,7 +260,13 @@ async function handleLogout(e) {
     loggingOut = true;
     try {
         if (refreshInFlight) await refreshInFlight.catch(() => {});
-        await UserService.logout();
+        try { await UserService.logout(); }
+        catch (error) {
+            if (error.status !== 401) throw error;
+            // An expired access token must not leave a usable refresh session behind.
+            await apiFetch("/users/refresh-token", { method: "POST" }, false);
+            await UserService.logout();
+        }
     } catch (error) {
         if (error.status !== 401) {
             loggingOut = false;
