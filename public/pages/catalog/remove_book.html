@@ -8,16 +8,17 @@
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
-<img src="nit-kkr-logo.jpeg" alt="logo" loading="lazy">
-<img src="image copy 15.png" alt="logo1">
+<img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo" loading="lazy">
+<img src="image copy 15.png" alt="Central Library logo">
 </header>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Main navigation">
 <div class="user_details">
-<span><strong>Librarian Name:</strong> krishna</span>
-<span><strong>Librarian ID:</strong> 123456</span>
+<span><strong>Librarian Name:</strong> Loading…</span>
+<span><strong>Librarian ID:</strong> Loading…</span>
 </div>
 
 <div class="logout">
@@ -25,10 +26,10 @@
 </div>
 </nav>
 
-<main class="stu_fac_dashboard">
+<main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
 
 <section class="welcome">
-<h2>Remove Books 🗑️</h2>
+<h1>Remove Books 🗑️</h1>
 <p>Delete damaged, outdated, or unused books from the library records</p>
 </section>
 
@@ -37,26 +38,26 @@
 <div class="dashboard-search-bar">
 <div class="autocomplete-wrapper">
 <input type="text" id="removeSearchInput" class="dashboard-search-input"
-placeholder="Search books by ISBN, title, author, edition, or branch..." autocomplete="off">
+placeholder="Search books by ISBN, title, author, edition, or branch..." autocomplete="off" aria-label="Search books by ISBN, title, author, edition, or branch...">
 <div class="autocomplete-list" id="removeAutoList"></div>
 </div>
 <button class="dashboard-search-btn" onclick="filterBooks()">🔍 Search</button>
-<button type="button" class="dashboard-reset-btn" id="resetBtn">✕</button>
+<button type="button" class="dashboard-reset-btn" id="resetBtn" aria-label="Reset search">✕</button>
 </div>
 </section>
 
-<section class="table_of_books">
+<section class="table_of_books" tabindex="0" aria-label="Scrollable results table">
 <table class="booktable">
 <thead>
 <tr>
-<th>Cover</th>
-<th>ISBN</th>
-<th>Book Title</th>
-<th>Author</th>
-<th>Edition</th>
-<th>Branch</th>
-<th>Available</th>
-<th>Action</th>
+<th scope="col">Cover</th>
+<th scope="col">ISBN</th>
+<th scope="col">Book Title</th>
+<th scope="col">Author</th>
+<th scope="col">Edition</th>
+<th scope="col">Branch</th>
+<th scope="col">Available</th>
+<th scope="col">Action</th>
 </tr>
 </thead>
 <tbody id="bookTableBody"></tbody>

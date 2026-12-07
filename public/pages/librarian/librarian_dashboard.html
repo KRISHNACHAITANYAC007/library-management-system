@@ -8,16 +8,17 @@
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
-<img src="nit-kkr-logo.jpeg" alt="logo">
-<img src="image copy 15.png" alt="logo1">
+<img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo">
+<img src="image copy 15.png" alt="Central Library logo">
 </header>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Main navigation">
 <div class="user_details">
-<span><strong>Librarian Name:</strong> Krishna</span>
-<span><strong>Librarian ID:</strong> 123456</span>
+<span><strong>Librarian Name:</strong> Loading…</span>
+<span><strong>Librarian ID:</strong> Loading…</span>
 </div>
 
 <div class="logout">
@@ -25,11 +26,11 @@
 </div>
 </nav>
 
-<main class="stu_fac_dashboard">
+<main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
 
 <section class="welcome">
 <p><a href="profile.html" id="profileLink">My profile</a></p>
-<h2>Welcome, Krishna 🙌</h2>
+<h1>Welcome, Krishna 🙌</h1>
 <p>Manage library resources and verify transactions</p>
 </section>
 
@@ -118,7 +119,7 @@
 
 
 <!-- RECENT REQUESTS -->
-<section class="table_of_books">
+<section class="table_of_books" tabindex="0" aria-label="Scrollable results table">
 
 <h2>Recent Requests</h2>
 
@@ -126,12 +127,12 @@
 
 <thead>
 <tr>
-<th>User</th>
-<th>Book</th>
-<th>Request Type</th>
-<th>Status</th>
-<th>Date</th>
-<th>Action</th>
+<th scope="col">User</th>
+<th scope="col">Book</th>
+<th scope="col">Request Type</th>
+<th scope="col">Status</th>
+<th scope="col">Date</th>
+<th scope="col">Action</th>
 </tr>
 </thead>
 
@@ -183,16 +184,15 @@
 <div class="footer-section">
 <h4>Support</h4>
 <ul>
-<li><a href="#">Help</a></li>
-<li><a href="#">Rules</a></li>
-<li><a href="#">Contact</a></li>
+<li><a href="help.html">Help</a></li>
+<li><a href="help.html">Rules</a></li>
+<li><a href="contact-us.html">Contact</a></li>
 </ul>
 </div>
 
 <div class="footer-section">
 <h4>Contact</h4>
-<p>Email: library@lms.com</p>
-<p>Phone: +91 98765 43210</p>
+<p>Contact your institution’s library desk.</p>
 </div>
 
 </div>

@@ -5,66 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Notifications</title>
 
+<link rel="stylesheet" href="style.css">
 <style>
-
-body{
-    font-family: Arial, sans-serif;
-    background:#f5f5f5;
-    margin:0;
-    padding:0;
-}
-
-.container{
-    width:600px;
-    margin:40px auto;
-}
-
-h1{
-    text-align:center;
-}
-
-.notification-box{
-    background:white;
-    border-radius:8px;
-    padding:10px;
-    margin-top:20px;
-    box-shadow:0 2px 5px rgba(0,0,0,0.1);
-}
-
-.notification{
-    padding:15px;
-    border-bottom:1px solid #eee;
-    cursor:pointer;
-}
-
-.notification:last-child{
-    border-bottom:none;
-}
-
-.unread{
-    background:#e8f2ff;
-    font-weight:bold;
-}
-
-.time{
-    font-size:12px;
-    color:gray;
-}
-
+.container{width:min(100%,720px);padding:20px;margin:24px auto;min-width:0}
+.notification-box{background:white;border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-top:16px}
+.notification{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:#202c3b;overflow-wrap:anywhere}
+.notification.unread{background:#e8f2ff;font-weight:650}
+.time{font-size:.85rem;color:#4b5563}
 </style>
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
-<div class="container">
+<main class="container" id="mainContent" tabindex="-1">
 
 <h1>🔔 Notifications</h1>
 
-<div id="notificationList" class="notification-box">
+<div id="notificationList" class="notification-box" aria-live="polite">
 Loading notifications...
 </div>
 
-</div>
+<p><a id="notificationBack" href="index.html">Back to dashboard</a></p>
+</main>
 
 <script src="script.js"></script>
 
@@ -87,17 +50,19 @@ async function loadNotifications(){
 
     notifications.forEach(n => {
 
-        const div = document.createElement("div")
+        const div = document.createElement("button")
+        div.type = "button"
 
         div.className = "notification"
 
         if(!n.read){
             div.classList.add("unread")
+            div.setAttribute("aria-label", "Mark notification as read: " + n.message)
         }
 
         div.innerHTML = `
-            <div>${escapeHtml(n.message)}</div>
-            <div class="time">${new Date(n.createdAt).toLocaleString()}</div>
+            <span>${escapeHtml(n.message)}</span>
+            <span class="time">${new Date(n.createdAt).toLocaleString()}</span>
         `
 
         div.onclick = () => markAsRead(n._id, div).catch(error => showPageError(error.message))
@@ -114,8 +79,10 @@ async function markAsRead(id, element){
     })
 
     element.classList.remove("unread")
+    element.removeAttribute("aria-label")
 }
 
+getCurrentUser().then(user=>{document.getElementById("notificationBack").href=dashboardFor(user.role);}).catch(error=>showPageError(error.message));
 loadNotifications().catch(error => showPageError(error.message))
 
 </script>

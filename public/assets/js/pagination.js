@@ -6,7 +6,7 @@ function paginatedView({fetchPage,params,render,empty,inputs=[],form,reset,sugge
     async function load({first=false}={}){
         clearTimeout(timer);
         if(first)page=1;
-        const version=++revision;buttons(true);info.textContent="Loading…";
+        const version=++revision;buttons(true);info.textContent="Loading…";document.getElementById("pager").setAttribute("aria-busy","true");
         try{
             const {data,pagination}=await fetchPage({...params(),sort:sort.value,limit:limit.value,page});
             if(version!==revision)return;
@@ -14,8 +14,8 @@ function paginatedView({fetchPage,params,render,empty,inputs=[],form,reset,sugge
             if(page>Math.max(1,totalPages)){page=Math.max(1,totalPages);return load();}
             render(data);suggestions?.(data);
             info.textContent=pagination.total===0?"No results":("Page "+page+" of "+totalPages+" · "+pagination.total+" results");
-            buttons(false);
-        }catch(error){if(version!==revision)return;render([]);empty?.(error.message);info.textContent="Unable to load results: "+error.message;totalPages=0;buttons(false);}
+            buttons(false);document.getElementById("pager").setAttribute("aria-busy","false");
+        }catch(error){if(version!==revision)return;render([]);empty?.(error.message);info.textContent="Unable to load results: "+error.message;totalPages=0;buttons(false);document.getElementById("pager").setAttribute("aria-busy","false");}
     }
     function change(e){
         if(e?.type==="submit")e.preventDefault();

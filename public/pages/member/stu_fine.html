@@ -8,26 +8,27 @@
 <link rel="stylesheet" href="/assets/css/fine-payments.css">
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
     <header>
-        <img src="nit-kkr-logo.jpeg" alt="logo" loading="lazy">
-        <img src="image copy 15.png" alt="logo1" >
+        <img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo" loading="lazy">
+        <img src="image copy 15.png" alt="Central Library logo" >
         
 
     </header>
 
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Main navigation">
         <div class="user_details">
-        <span><strong>User Name:</strong>krishna</span>
-        <span><strong>Roll no:</strong>123456</span>
+        <span><strong>User Name:</strong> Loading…</span>
+        <span><strong>User ID:</strong> Loading…</span>
     </div>
         <div class="logout">
             <a href="login.html">Logout</a>
         </div>
     </nav>
 
-    <main class="stu_fac_dashboard">
+    <main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
         <section class="welcome">
-            <h2>Fine Details 🪙</h2>
+            <h1>Fine Details 🪙</h1>
             <p>View live and recorded library fines</p>
         </section>
 
@@ -43,16 +44,16 @@
             <table class="booktable">
                 <thead>
                     <tr>
-                        <th>Cover</th>
-                        <th>Book ID</th>
-                        <th>Title</th>
-                        <th>Author</th>
-                        <th>Edition</th>
-                        <th>Issue Date</th>
-                        <th>Due Date</th>
-                        <th>Days Exceeded</th>
-                        <th>Fine Amount(in Rs.)</th>
-                        <th>Status</th><th>Receipt</th>
+                        <th scope="col">Cover</th>
+                        <th scope="col">Book ID</th>
+                        <th scope="col">Title</th>
+                        <th scope="col">Author</th>
+                        <th scope="col">Edition</th>
+                        <th scope="col">Issue Date</th>
+                        <th scope="col">Due Date</th>
+                        <th scope="col">Days Exceeded</th>
+                        <th scope="col">Fine Amount(in Rs.)</th>
+                        <th scope="col">Status</th><th scope="col">Receipt</th>
                     </tr>
                 </thead>
 
@@ -97,16 +98,15 @@
     <div class="footer-section">
       <h4>Support</h4>
       <ul>
-        <li><a href="#">Help</a></li>
-        <li><a href="#">Rules</a></li>
-        <li><a href="#">Contact</a></li>
+        <li><a href="help.html">Help</a></li>
+        <li><a href="help.html">Rules</a></li>
+        <li><a href="contact-us.html">Contact</a></li>
       </ul>
     </div>
 
     <div class="footer-section">
       <h4>Contact</h4>
-      <p>Email: library@lms.com</p>
-      <p>Phone: +91 98765 43210</p>
+      <p>Contact your institution’s library desk.</p>
     </div>
   </div>
 

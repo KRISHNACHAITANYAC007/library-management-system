@@ -8,29 +8,30 @@
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
 <img src="nit-kkr-logo.jpeg">
 <img src="image copy 15.png">
 </header>
 
-<main class="stu_fac_dashboard">
+<main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
 
 <section class="welcome">
-<h2>Due Soon Books ⏳</h2>
+<h1>Due Soon Books ⏳</h1>
 <p>Books which will be due soon</p>
 </section>
 
-<section class="table_of_books">
+<section class="table_of_books" tabindex="0" aria-label="Scrollable results table">
 
 <table class="booktable">
 
 <thead>
 <tr>
-<th>Book ID</th>
-<th>Title</th>
-<th>Author</th>
-<th>Due Date</th>
+<th scope="col">Book ID</th>
+<th scope="col">Title</th>
+<th scope="col">Author</th>
+<th scope="col">Due Date</th>
 </tr>
 </thead>
 

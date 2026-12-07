@@ -1089,3 +1089,53 @@ main, .stu_fac_dashboard, .table_of_books { min-width: 0; max-width: 100%; }
     .login-page .logo h1 { font-size: 30px; }
     .fine { max-width: 100%; padding: 20px; }
 }
+
+/* Phase 9.2: consistent, responsive CampusLibrary presentation. */
+:root{--accent:#7a2431;--ink:#202c3b;--muted:#4b5563;--canvas:#f4f6f9;--line:#cbd5e1;--shadow:0 4px 16px #202c3b14}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);line-height:1.55;background:var(--canvas);overflow-x:visible}
+main{background:var(--canvas);min-width:0}
+header{height:clamp(76px,11vw,120px);background:white;border-bottom:1px solid var(--line);box-shadow:none;padding:12px clamp(12px,4vw,48px);gap:18px}
+header img{margin:0;max-width:45%;max-height:100%;object-fit:contain}
+nav,.navbar{height:auto;min-height:52px;padding:10px clamp(12px,4vw,48px);gap:12px;flex-wrap:wrap;background:white;box-shadow:none;border-bottom:1px solid var(--line)}
+nav a{font-size:1rem;margin:0;color:var(--accent);padding:8px 12px;border-radius:6px;transition:none}
+.user_details{min-width:0;overflow-wrap:anywhere;flex:1}.user_details span{font-size:1rem}
+.dashboard-back{margin-left:auto;text-decoration:underline}
+.stu_fac_dashboard{width:100%;max-width:1440px;margin-inline:auto;padding:clamp(16px,3vw,40px);height:auto}
+.welcome{background:var(--accent);color:white;border:0;border-radius:12px;padding:clamp(16px,3vw,28px);margin-bottom:24px;box-shadow:var(--shadow);overflow-wrap:anywhere}
+.welcome a{color:white;text-decoration:underline}.welcome h1,.welcome h2{margin-bottom:8px}
+h1{font-size:clamp(1.65rem,3vw,2.35rem);line-height:1.2}h2{font-size:clamp(1.2rem,2vw,1.55rem);line-height:1.3}h3{line-height:1.35}
+a{color:var(--accent);text-underline-offset:3px}main p a,.signup-link a,.options a{text-decoration:underline}
+.works,.actions,.books{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;align-items:stretch}
+.actions{padding:16px 0}.action,.work,.book,.fine,.table_of_books,.add-book-container{background:white;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.action{padding:22px 16px;color:var(--ink)}.action h2,.work h2{color:var(--ink)}.action p,.work p{color:var(--accent)}.action:hover{transform:none;border-color:var(--accent)}
+.alerts{background:white;border:1px solid var(--line);margin-top:24px;overflow-wrap:anywhere}
+.table_of_books{padding:clamp(10px,2vw,24px);overflow-x:auto;max-width:100%}
+.booktable{font-weight:400;border-collapse:collapse;min-width:480px}.booktable th{background:var(--accent);color:white;font-weight:650}.booktable td,.booktable th{border:0;border-bottom:1px solid #d9e0e7;padding:12px;text-align:left}.booktable tbody tr:nth-child(even){background:#f6f8fb}
+.status-Ok,.status-approved,.status-returned{color:#166534}.status-due,.status-rejected,.status-inactive{color:#9f1239}.status-pending{color:#854d0e}
+button,input,select,textarea{font:inherit}button,.button,.btn,.add-btn,.login-btn,.search-btn,.dashboard-search-btn,.dashboard-reset-btn,.logout a,.return-btn{min-height:40px}
+button,.button,.btn{cursor:pointer}.button,.return-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--accent);background:white;color:var(--accent);border-radius:6px;padding:8px 12px;font-weight:600;white-space:normal}
+.button:hover,.return-btn:hover{background:#fbeff1}.add-btn,.login-page .login-btn,.dashboard-search-btn,.search-btn,.logout a{background:var(--accent);color:white;border-radius:7px}.add-btn:hover,.login-page .login-btn:hover,.dashboard-search-btn:hover,.search-btn:hover,.logout a:hover{background:#541923;color:white}
+button:disabled{opacity:.65;cursor:not-allowed}
+input:not([type=checkbox]):not([type=radio]),select,textarea{max-width:100%;min-width:0;min-height:40px;color:var(--ink);border-color:#8491a1}
+input::placeholder,textarea::placeholder,.dashboard-search-input::placeholder{color:#526071;opacity:1}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #174eb6!important;outline-offset:3px!important}
+.search-bar,.dashboard-search-bar{overflow:visible;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid #8491a1;border-radius:8px;box-shadow:none}
+.search-input,.dashboard-search-input,.autocomplete-wrapper{min-width:0;flex:1 1 180px}.branch-select{max-width:100%;border-radius:6px}.dashboard-reset-btn,.autocomplete-item .item-author{color:#4b5563}
+.add-book-container{width:min(100%,540px);padding:clamp(16px,4vw,32px)}
+.fines{flex-wrap:wrap;gap:12px}.fine{flex:1 1 180px;padding:20px;max-width:100%}.fineamt{font-size:clamp(1.5rem,4vw,2.1rem)}
+.login-page{height:auto;min-height:100vh;background:#e9eef5;background-image:none;padding:16px;justify-content:safe center}
+.login-page .login-container{width:min(100%,440px);max-width:100%;flex:none;background:white;padding:clamp(20px,5vw,36px);box-shadow:var(--shadow);border:1px solid var(--line)}
+.login-page .logo h1{font-size:clamp(1.7rem,5vw,2.2rem);color:var(--ink)}.login-page .options{flex-wrap:wrap;gap:10px}.login-page .options a,.login-page .signup-link a{color:var(--accent);text-decoration:underline}
+.hero{height:auto;min-height:440px}.hero-overlay{min-height:440px;background:#172438d9}.hero h1{font-size:clamp(1.9rem,5vw,3.2rem)}.hero-btn{color:#541923}
+.about,.gallery,.contact{padding:clamp(20px,4vw,56px)}.abt_text{padding:0;overflow-wrap:anywhere}.abt_text table{max-width:100%;border-collapse:collapse;font-size:1rem}.abt_text td,.abt_text th{padding:8px;border:1px solid var(--line)}
+.gallery-grid img{max-width:100%}.gallery-grid img:hover{transform:none}
+.library-footer{background:#273448;color:#f1f5f9;padding:clamp(20px,4vw,40px)}.footer-section ul li a,.footer-bottom{color:#e2e8f0}.footer-container{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+#pageError,[role=alert]{color:#8e1630;background:#fff0f3;border-radius:6px;padding:10px;overflow-wrap:anywhere}
+[role=status]{overflow-wrap:anywhere}
+.skip-link{position:absolute;top:8px;left:8px;z-index:10000;transform:translateY(-160%);background:white;color:#174eb6;padding:12px;border:2px solid #174eb6;border-radius:6px}.skip-link:focus{transform:none}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+[hidden]{display:none!important}
+@media(max-width:760px){.actions,.works,.books{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}.dashboard-back{margin-left:0}.user_details{flex-basis:100%}.hero,.hero-overlay{min-height:360px}.search-bar,.dashboard-search-bar{width:100%}.login-page .login-container{padding:22px}}
+@media(max-width:500px){.works,.actions,.books{grid-template-columns:minmax(0,1fr)!important}.stu_fac_dashboard{padding:14px}.contact-info{padding:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{.skip-link{display:none}}

@@ -9,16 +9,17 @@
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
-    <img src="nit-kkr-logo.jpeg" alt="logo" loading="lazy">
-    <img src="image copy 15.png" alt="logo1">
+    <img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo" loading="lazy">
+    <img src="image copy 15.png" alt="Central Library logo">
 </header>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Main navigation">
     <div class="user_details">
-        <span><strong>Librarian Name:</strong> krishna</span>
-        <span><strong>Librarian Id:</strong> 123456</span>
+        <span><strong>Librarian Name:</strong> Loading…</span>
+        <span><strong>Librarian Id:</strong> Loading…</span>
     </div>
 
     <div class="logout">
@@ -26,10 +27,10 @@
     </div>
 </nav>
 
-<main class="stu_fac_dashboard">
+<main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
 
 <section class="welcome">
-    <h2>Manage Books 📚</h2>
+    <h1>Manage Books 📚</h1>
     <p>Edit book details here</p>
 </section>
 
@@ -38,7 +39,7 @@
 
 <form class="search-bar">
 
-<select class="branch-select">
+<select class="branch-select" aria-label="Filter by branch">
 <option value="all">All Branches</option>
 <option value="cse">Computer Science (CSE)</option>
 <option value="ece">Electronics (ECE)</option>
@@ -56,7 +57,7 @@ placeholder="Search books by name, author, or edition..."
 
 </form>
 
-<button class="search-btn">
+<button class="search-btn" aria-label="Search">
 🔍
 </button>
 
@@ -64,19 +65,19 @@ placeholder="Search books by name, author, or edition..."
 
 
 <section id="pager" class="pagination-controls" aria-label="Results controls"><label>Availability <select id="availabilityFilter"><option value="all">All</option><option value="available">Available</option><option value="unavailable">Unavailable</option></select></label><label>Sort <select id="pageSort"><option value="title">Title A–Z</option><option value="titleDesc">Title Z–A</option><option value="author">Author</option><option value="year">Newest publication</option><option value="availability">Available copies</option></select></label><label>Page size <select id="pageLimit"><option value="12">12</option><option value="24">24</option><option value="50">50</option></select></label><div class="page-navigation"><button type="button" id="pagePrevious" disabled>Previous</button><span id="pageInfo" role="status" aria-live="polite">Loading…</span><button type="button" id="pageNext" disabled>Next</button></div></section>
-<section class="table_of_books paged-table">
+<section class="table_of_books paged-table" tabindex="0" aria-label="Scrollable results table">
 
 <table class="booktable">
 
 <thead>
 <tr>
-<th>Cover</th>
-<th>Book ID</th>
-<th>Title</th>
-<th>Author</th>
-<th>Edition</th>
-<th>Edit</th>
-<th>Remove</th>
+<th scope="col">Cover</th>
+<th scope="col">Book ID</th>
+<th scope="col">Title</th>
+<th scope="col">Author</th>
+<th scope="col">Edition</th>
+<th scope="col">Edit</th>
+<th scope="col">Remove</th>
 </tr>
 </thead>
 
@@ -113,16 +114,15 @@ placeholder="Search books by name, author, or edition..."
 <div class="footer-section">
 <h4>Support</h4>
 <ul>
-<li><a href="#">Help</a></li>
-<li><a href="#">Rules</a></li>
-<li><a href="#">Contact</a></li>
+<li><a href="help.html">Help</a></li>
+<li><a href="help.html">Rules</a></li>
+<li><a href="contact-us.html">Contact</a></li>
 </ul>
 </div>
 
 <div class="footer-section">
 <h4>Contact</h4>
-<p>Email: library@lms.com</p>
-<p>Phone: +91 98765 43210</p>
+<p>Contact your institution’s library desk.</p>
 </div>
 
 </div>

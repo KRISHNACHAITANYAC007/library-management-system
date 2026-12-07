@@ -9,26 +9,27 @@
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
-    <img src="nit-kkr-logo.jpeg" alt="logo" loading="lazy">
-    <img src="image copy 15.png" alt="logo1">
+    <img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo" loading="lazy">
+    <img src="image copy 15.png" alt="Central Library logo">
 </header>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Main navigation">
     <div class="user_details">
-        <span><strong>User Name:</strong> krishna</span>
-        <span><strong>User Id:</strong> 123456</span>
+        <span><strong>User Name:</strong> Loading…</span>
+        <span><strong>User Id:</strong> Loading…</span>
     </div>
     <div class="logout">
         <a href="login.html">Logout</a>
     </div>
 </nav>
 
-<main class="stu_fac_dashboard">
+<main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
 
     <section class="welcome">
-        <h2>Browse Books 📖</h2>
+        <h1>Browse Books 📖</h1>
         <p>Explore available books in the library</p>
     </section>
 
@@ -36,7 +37,7 @@
     <section class="dashboard-search">
         <form class="dashboard-search-bar" id="searchForm">
             
-            <select class="branch-select" id="branchSelect">
+            <select class="branch-select" id="branchSelect" aria-label="Filter by branch">
                 <option value="all">All Branches</option>
                 <option value="cse">Computer Science (CSE)</option>
                 <option value="ece">Electronics (ECE)</option>
@@ -58,7 +59,7 @@
             </div>
 
             <button type="submit" class="dashboard-search-btn">🔍 Search</button>
-            <button type="button" class="dashboard-reset-btn" id="resetBtn" title="Reset">✕</button>
+            <button type="button" class="dashboard-reset-btn" id="resetBtn" title="Reset" aria-label="Reset search">✕</button>
 
         </form>
     </section>

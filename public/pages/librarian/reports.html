@@ -8,16 +8,17 @@
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
-<img src="nit-kkr-logo.jpeg" alt="logo" loading="lazy">
-<img src="image copy 15.png" alt="logo1">
+<img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo" loading="lazy">
+<img src="image copy 15.png" alt="Central Library logo">
 </header>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Main navigation">
 <div class="user_details">
-<span><strong>Admin Name:</strong> krishna</span>
-<span><strong>Admin ID:</strong> 123456</span>
+<span><strong>Staff name:</strong> Loading…</span>
+<span><strong>Staff ID:</strong> Loading…</span>
 </div>
 
 <div class="logout">
@@ -25,10 +26,10 @@
 </div>
 </nav>
 
-<main class="stu_fac_dashboard">
+<main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
 
 <section class="welcome">
-<h2>System Overview 📊</h2>
+<h1>System Overview 📊</h1>
 <p>Overall status and analytics of the Library Management System</p>
 </section>
 
@@ -67,7 +68,7 @@
 </section>
 
 
-<section class="table_of_books">
+<section class="table_of_books" tabindex="0" aria-label="Scrollable results table">
 
 <h2 style="margin-bottom:15px;">Recent System Activity</h2>
 
@@ -75,11 +76,11 @@
 
 <thead>
 <tr>
-<th>Date</th>
-<th>Activity</th>
-<th>User</th>
-<th>Role</th>
-<th>Status</th>
+<th scope="col">Date</th>
+<th scope="col">Activity</th>
+<th scope="col">User</th>
+<th scope="col">Role</th>
+<th scope="col">Status</th>
 </tr>
 </thead>
 
@@ -123,16 +124,15 @@
 <div class="footer-section">
 <h4>Support</h4>
 <ul>
-<li><a href="#">Help</a></li>
-<li><a href="#">Rules</a></li>
-<li><a href="#">Contact</a></li>
+<li><a href="help.html">Help</a></li>
+<li><a href="help.html">Rules</a></li>
+<li><a href="contact-us.html">Contact</a></li>
 </ul>
 </div>
 
 <div class="footer-section">
 <h4>Contact</h4>
-<p>Email: library@lms.com</p>
-<p>Phone: +91 98765 43210</p>
+<p>Contact your institution’s library desk.</p>
 </div>
 
 </div>

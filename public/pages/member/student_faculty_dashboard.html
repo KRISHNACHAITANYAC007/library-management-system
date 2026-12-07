@@ -67,17 +67,18 @@ box-shadow:0 2px 8px rgba(0,0,0,0.1);
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
-<img src="nit-kkr-logo.jpeg" alt="logo" loading="lazy">
-<img src="image copy 15.png" alt="logo1">
+<img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo" loading="lazy">
+<img src="image copy 15.png" alt="Central Library logo">
 </header>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Main navigation">
 
 <div class="user_details">
-<span><strong>User Name:</strong> <span id="userName">Krishna</span></span>
-<span><strong>User Id:</strong> <span id="userId">123456</span></span>
+<span><strong>User Name:</strong> <span id="userName">Loading…</span></span>
+<span><strong>User Id:</strong> <span id="userId">Loading…</span></span>
 </div>
 
 
@@ -87,11 +88,11 @@ box-shadow:0 2px 8px rgba(0,0,0,0.1);
 
 </nav>
 
-<main class="stu_fac_dashboard">
+<main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
 
 <section class="welcome">
 <p><a href="profile.html" id="profileLink">My profile</a></p>
-<h2>Welcome, <span id="welcomeName">Krishna</span> 🙌</h2>
+<h1>Welcome, <span id="welcomeName">Krishna</span> 🙌</h1>
 <p>Manage your library activities from one place</p>
 </section>
 
@@ -194,16 +195,15 @@ box-shadow:0 2px 8px rgba(0,0,0,0.1);
 <div class="footer-section">
 <h4>Support</h4>
 <ul>
-<li><a href="#">Help</a></li>
-<li><a href="#">Rules</a></li>
-<li><a href="#">Contact</a></li>
+<li><a href="help.html">Help</a></li>
+<li><a href="help.html">Rules</a></li>
+<li><a href="contact-us.html">Contact</a></li>
 </ul>
 </div>
 
 <div class="footer-section">
 <h4>Contact</h4>
-<p>Email: library@lms.com</p>
-<p>Phone: +91 98765 43210</p>
+<p>Contact your institution’s library desk.</p>
 </div>
 
 </div>

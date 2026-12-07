@@ -26,13 +26,14 @@
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
-<img src="nit-kkr-logo.jpeg" alt="logo">
-<img src="image copy 15.png" alt="logo1">
+<img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo">
+<img src="image copy 15.png" alt="Central Library logo">
 </header>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Main navigation">
 
 <div class="user_details">
 <span><strong>Admin Name:</strong> Loading...</span>
@@ -45,10 +46,10 @@
 
 </nav>
 
-<main class="stu_fac_dashboard">
+<main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
 
 <section class="welcome">
-<h2>Manage Users 👥</h2>
+<h1>Manage Users 👥</h1>
 <p>View, edit, deactivate, reactivate, or add users</p>
 </section>
 
@@ -57,7 +58,7 @@
 <section class="dashboard-search">
 <form class="dashboard-search-bar" id="searchUsersForm">
 
-<select class="branch-select" id="roleSelect">
+<select class="branch-select" id="roleSelect" aria-label="Filter by branch">
 <option value="all">All Roles</option>
 <option value="student">Student</option>
 <option value="faculty">Faculty</option>
@@ -67,7 +68,7 @@
 <input type="text" id="searchUsersInput" maxlength="100" aria-label="Search users" class="dashboard-search-input" placeholder="Search by name, email or ID...">
 
 <button type="submit" class="dashboard-search-btn">🔍 Search</button>
-<button type="button" class="dashboard-reset-btn" id="resetUsersBtn" title="Reset">✕</button>
+<button type="button" class="dashboard-reset-btn" id="resetUsersBtn" title="Reset" aria-label="Reset search">✕</button>
 <button type="button" class="add-user-btn" onclick="window.location.href='add_user.html'">Add User</button>
 </form>
 
@@ -87,18 +88,18 @@
 </section>
 <p id="userListStatus" role="status" aria-live="polite"></p>
 <section id="pager" class="pagination-controls" aria-label="Results controls"><label>Account status <select id="accountFilter"><option value="all">All</option><option value="active">Active</option><option value="inactive">Inactive</option></select></label><label>Sort <select id="pageSort"><option value="name">Name A–Z</option><option value="nameDesc">Name Z–A</option><option value="newest">Newest account</option></select></label><label>Page size <select id="pageLimit"><option value="12">12</option><option value="24">24</option><option value="50">50</option></select></label><div class="page-navigation"><button type="button" id="pagePrevious" disabled>Previous</button><span id="pageInfo" role="status" aria-live="polite">Loading…</span><button type="button" id="pageNext" disabled>Next</button></div></section>
-<section class="table_of_books user-edit-scroll paged-table">
+<section class="table_of_books user-edit-scroll paged-table" tabindex="0" aria-label="Scrollable results table">
 
 <table class="booktable">
 
 <thead>
 <tr>
-<th>User ID</th>
-<th>Name</th>
-<th>Email</th>
-<th>Role</th>
-<th>Status</th>
-<th>Action</th>
+<th scope="col">User ID</th>
+<th scope="col">Name</th>
+<th scope="col">Email</th>
+<th scope="col">Role</th>
+<th scope="col">Status</th>
+<th scope="col">Action</th>
 </tr>
 </thead>
 

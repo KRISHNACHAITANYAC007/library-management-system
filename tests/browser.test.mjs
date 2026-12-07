@@ -10,7 +10,7 @@ import { Notification } from '../src/models/notification.model.js';
 import { Request } from '../src/models/request.model.js';
 import { smtpFixture } from './helpers/smtpFixture.mjs';
 
-test('browser registration, login and member dashboard', {timeout:180000}, async t => {
+test('browser registration, login and member dashboard', {timeout:300000}, async t => {
   assert.equal(process.env.MONGODB_URI,'mongodb://127.0.0.1:27017/library_ci?replicaSet=rs0');
   const mail=await smtpFixture(t,'http://localhost:'+(process.env.PORT||8000));
   const server=spawn(process.execPath,['src/index.js'],{stdio:'inherit',env:mail.env});
@@ -453,6 +453,56 @@ test('browser registration, login and member dashboard', {timeout:180000}, async
       await a.locator('#accountFilter').selectOption('inactive');
       await a.getByText('No results',{exact:true}).waitFor();
     }finally{await m.close();await p.close();await a.close();await Book.deleteMany({_id:{$in:entries.map(b=>b._id)}});}
+  });
+  await t.test('all 34 pages: responsive layout, landmarks and accessible form names',async()=>{
+    const account=await User.create({fullName:'Accessibility Member',username:'a11y'+suffix,email:'a11y'+suffix+'@example.test',password});
+    const pub=await browser.newPage(),m=await login(account,'student_faculty_dashboard.html'),l=await login(librarian,'librarian_dashboard.html'),a=await login(admin,'admin_dashboard.html');
+    pub.on('pageerror',e=>pageErrors.push(e.message));
+    const groups=[
+      [pub,['index','about_us','contact-us','help','login','register','forgot-password','reset-password']],
+      [m,['profile','book_search','getDueSoonBooks','getIssued_books','my_notifications','my_requests','overdueBooks','stu_fine','student_faculty_dashboard']],
+      [l,['add_book','manage_book','remove_book','update_books','all_overdueBooks','borrow_records','counter_circulation','issue_requests','manage_requests','return_requests','verify_transactions','fine_payments','librarian_dashboard','reports']],
+      [a,['add_user','admin_dashboard','manage_users']]
+    ];
+    let visited=0;
+    const issues=[];
+    try{
+      for(const [view,names] of groups){
+        for(const name of names){
+          await view.goto(base+'/'+name+'.html',{waitUntil:'domcontentloaded'});
+          await view.waitForLoadState('networkidle');
+          visited++;
+          const structure=await view.evaluate(()=>{
+            const controls=[...document.querySelectorAll('input:not([type=hidden]),select,textarea')].filter(el=>el.getClientRects().length);
+            return {main:document.querySelectorAll('main#mainContent').length,heading:!!document.querySelector('h1'),skip:!!document.querySelector('a.skip-link[href="#mainContent"]'),unlabelled:controls.filter(el=>!el.labels?.length&&!el.getAttribute('aria-label')&&!el.getAttribute('aria-labelledby')).map(el=>el.id||el.outerHTML.slice(0,80)),missingAlt:[...document.images].filter(el=>!el.hasAttribute('alt')).map(el=>el.getAttribute('src'))};
+          });
+          if(structure.main!==1||!structure.heading||!structure.skip||structure.unlabelled.length||structure.missingAlt.length)issues.push(name+': '+JSON.stringify(structure));
+          for(const width of [1280,768,390]){
+            await view.setViewportSize({width,height:900});
+            const layout=await view.evaluate(()=>({width:innerWidth,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
+            if(layout.doc>width+2||layout.body>width+2)issues.push(name+' '+width+': '+JSON.stringify(layout));
+          }
+        }
+      }
+      assert.equal(visited,34);
+      await pub.goto(base+'/login.html');
+      await pub.keyboard.press('Tab');
+      assert.equal(await pub.evaluate(()=>document.activeElement?.className),'skip-link');
+      const focus=await pub.locator('.skip-link').evaluate(el=>getComputedStyle(el).outlineStyle);
+      assert.equal(focus,'solid');
+      await pub.keyboard.press('Enter');
+      assert.equal(await pub.evaluate(()=>document.activeElement?.id),'mainContent');
+      await Notification.create({user:account._id,message:'Keyboard access notice'});
+      await m.goto(base+'/my_notifications.html');
+      const notice=m.getByRole('button',{name:/Mark notification as read: Keyboard access notice/});
+      await notice.focus();
+      const read=m.waitForResponse(r=>r.url().includes('/api/notification/')&&r.request().method()==='PATCH');
+      await m.keyboard.press('Enter');assert.equal((await read).status(),200);
+      await m.getByRole('button',{name:/Keyboard access notice/}).waitFor();
+      assert.ok(await Notification.exists({user:account._id,message:'Keyboard access notice',read:true}));
+      console.log('Responsive/accessibility audit: '+visited+' pages, three viewport widths; issues '+JSON.stringify(issues));
+      assert.deepEqual(issues,[]);
+    }finally{await Promise.all([pub,m,l,a].map(view=>view.close()));}
   });
   assert.deepEqual(pageErrors,[],'uncaught browser errors');
 });

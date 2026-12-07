@@ -9,16 +9,17 @@
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
-<img src="nit-kkr-logo.jpeg" alt="logo" loading="lazy">
-<img src="image copy 15.png" alt="logo1">
+<img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo" loading="lazy">
+<img src="image copy 15.png" alt="Central Library logo">
 </header>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Main navigation">
 <div class="user_details">
-<span><strong>Librarian Name:</strong> krishna</span>
-<span><strong>Librarian ID:</strong> 123456</span>
+<span><strong>Librarian Name:</strong> Loading…</span>
+<span><strong>Librarian ID:</strong> Loading…</span>
 </div>
 
 <div class="logout">
@@ -26,12 +27,12 @@
 </div>
 </nav>
 
-<main class="stu_fac_dashboard">
+<main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
 
 <!-- DISPLAY LIST OF BOOKS (Shown by Default) -->
 <div id="booksListContainer">
 <section class="welcome">
-<h2>Update Books 📖</h2>
+<h1>Update Books 📖</h1>
 <p>Select a book below to edit its details</p>
 </section>
 
@@ -43,22 +44,22 @@
 <datalist id="updateSuggestions"></datalist>
 </div>
 <button class="dashboard-search-btn" onclick="filterBooks()">🔍 Search</button>
-<button type="button" class="dashboard-reset-btn" id="resetBtn" title="Reset">✕</button>
+<button type="button" class="dashboard-reset-btn" id="resetBtn" title="Reset" aria-label="Reset search">✕</button>
 </div>
 </section>
 
 <section id="pager" class="pagination-controls" aria-label="Results controls"><label>Branch <select id="pageBranch"><option value="all">All branches</option><option>CSE</option><option>CE</option><option>IT</option><option>ME</option><option>EE</option><option>ECE</option><option>Other</option></select></label><label>Availability <select id="availabilityFilter"><option value="all">All</option><option value="available">Available</option><option value="unavailable">Unavailable</option></select></label><label>Sort <select id="pageSort"><option value="title">Title A–Z</option><option value="titleDesc">Title Z–A</option><option value="author">Author</option><option value="year">Newest publication</option><option value="availability">Available copies</option></select></label><label>Page size <select id="pageLimit"><option value="12">12</option><option value="24">24</option><option value="50">50</option></select></label><div class="page-navigation"><button type="button" id="pagePrevious" disabled>Previous</button><span id="pageInfo" role="status" aria-live="polite">Loading…</span><button type="button" id="pageNext" disabled>Next</button></div></section>
-<section class="table_of_books paged-table">
+<section class="table_of_books paged-table" tabindex="0" aria-label="Scrollable results table">
 <h2>Available Books</h2>
 <table class="booktable">
 <thead>
 <tr>
-<th>Cover</th>
-<th>Book ID</th>
-<th>Title</th>
-<th>Author</th>
-<th>Edition</th>
-<th>Action</th>
+<th scope="col">Cover</th>
+<th scope="col">Book ID</th>
+<th scope="col">Title</th>
+<th scope="col">Author</th>
+<th scope="col">Edition</th>
+<th scope="col">Action</th>
 </tr>
 </thead>
 <tbody id="booksTableBody">
@@ -80,27 +81,27 @@
 <form class="book-form" id="updateBookForm">
 
 <div class="form-group">
-<label>Book ID</label>
+<label for="bookId">Book ID</label>
 <input type="text" placeholder="Enter Book ID to Update" id="bookId" required>
 </div>
 
 <div class="form-group">
-<label>Book Title</label>
+<label for="bookTitle">Book Title</label>
 <input type="text" placeholder="Update Book Title" id="bookTitle">
 </div>
 
 <div class="form-group">
-<label>Author Name</label>
+<label for="bookAuthor">Author Name</label>
 <input type="text" placeholder="Update Author Name" id="bookAuthor">
 </div>
 
 <div class="form-group">
-<label>Edition</label>
+<label for="bookEdition">Edition</label>
 <input type="text" placeholder="Update Edition" id="bookEdition">
 </div>
 
 <div class="form-group">
-<label>Category</label>
+<label for="bookBranch">Category</label>
 <select id="bookBranch">
 <option value="">Select Branch</option>
 <option value="CSE">CSE</option>
@@ -113,12 +114,12 @@
 </div>
 
 <div class="form-group">
-<label>Year of Publication</label>
+<label for="bookYear">Year of Publication</label>
 <input type="number" placeholder="Update Year" id="bookYear">
 </div>
 
 <div class="form-group">
-<label>Total Copies</label>
+<label for="bookQuantity">Total Copies</label>
 <input type="number" placeholder="Update Copies" id="bookQuantity">
 </div>
 
@@ -161,16 +162,15 @@
 <div class="footer-section">
 <h4>Support</h4>
 <ul>
-<li><a href="#">Help</a></li>
-<li><a href="#">Rules</a></li>
-<li><a href="#">Contact</a></li>
+<li><a href="help.html">Help</a></li>
+<li><a href="help.html">Rules</a></li>
+<li><a href="contact-us.html">Contact</a></li>
 </ul>
 </div>
 
 <div class="footer-section">
 <h4>Contact</h4>
-<p>Email: library@lms.com</p>
-<p>Phone: +91 98765 43210</p>
+<p>Contact your institution’s library desk.</p>
 </div>
 
 </div>

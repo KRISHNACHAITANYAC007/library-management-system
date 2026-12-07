@@ -9,26 +9,27 @@
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
 <img src="nit-kkr-logo.jpeg">
 <img src="image copy 15.png">
 </header>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Main navigation">
 <div class="user_details">
-<span><strong>User Name:</strong> <span id="userName">Krishna</span></span>
-<span><strong>User Id:</strong> <span id="userId">123456</span></span>
+<span><strong>User Name:</strong> <span id="userName">Loading…</span></span>
+<span><strong>User Id:</strong> <span id="userId">Loading…</span></span>
 </div>
 <div class="logout">
 <a href="login.html">Logout</a>
 </div>
 </nav>
 
-<main class="stu_fac_dashboard">
+<main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
 
 <section class="welcome">
-<h2>Issued Books 📚</h2>
+<h1>Issued Books 📚</h1>
 <p>Books currently issued to you. One approved renewal adds 10 days to the due date. Overdue books cannot be renewed.</p><p id="loanActionStatus" role="status" aria-live="polite"></p>
 </section>
 
@@ -36,11 +37,11 @@
 <section class="dashboard-search">
 <div class="dashboard-search-bar">
 <div class="autocomplete-wrapper">
-<input type="text" id="issuedSearchInput" class="dashboard-search-input" placeholder="Search your issued books by title, author, or book ID..." autocomplete="off">
+<input type="text" id="issuedSearchInput" class="dashboard-search-input" placeholder="Search your issued books by title, author, or book ID..." autocomplete="off" aria-label="Search your issued books by title, author, or book ID...">
 <div class="autocomplete-list" id="issuedAutoList"></div>
 </div>
 <button class="dashboard-search-btn" onclick="filterIssuedBooks()">🔍 Search</button>
-<button type="button" class="dashboard-reset-btn" id="resetBtn" title="Reset">✕</button>
+<button type="button" class="dashboard-reset-btn" id="resetBtn" title="Reset" aria-label="Reset search">✕</button>
 </div>
 </section>
 
@@ -50,14 +51,14 @@
 
 <thead>
 <tr>
-<th>Cover</th>
-<th>Book ID</th>
-<th>Title</th>
-<th>Author</th>
-<th>Edition</th>
-<th>Due date</th>
-<th>Renewal</th>
-<th>Action</th>
+<th scope="col">Cover</th>
+<th scope="col">Book ID</th>
+<th scope="col">Title</th>
+<th scope="col">Author</th>
+<th scope="col">Edition</th>
+<th scope="col">Due date</th>
+<th scope="col">Renewal</th>
+<th scope="col">Action</th>
 </tr>
 </thead>
 
@@ -86,8 +87,7 @@
 </div>
 <div class="footer-section">
 <h4>Contact</h4>
-<p>Email: library@lms.com</p>
-<p>Phone: +91 98765 43210</p>
+<p>Contact your institution’s library desk.</p>
 </div>
 </div>
 <div class="footer-bottom">

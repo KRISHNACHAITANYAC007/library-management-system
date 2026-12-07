@@ -7,14 +7,15 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
     <header>
-        <img src="nit-kkr-logo.jpeg" alt="logo" loading="lazy">
-        <img src="image copy 15.png" alt="logo1" >
+        <img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo" loading="lazy">
+        <img src="image copy 15.png" alt="Central Library logo" >
         
 
     </header>
 
-    <nav>
+    <nav aria-label="Main navigation">
         <a href="index.html"> Home</a>
         <a href="#about"> About Us</a>
         <a href="#LibraryGallery">Library Gallery</a>
@@ -22,11 +23,11 @@
         
     </nav>
 
-    <main>
+    <main id="mainContent" tabindex="-1">
         <section class="hero">
         <div class="hero-overlay">
             <h1>Welcome to CampusLibrary</h1>
-            <h3>NIT Kurukshetra Central Library</h3>
+            <h3>Library management project</h3>
             <p>
                 A centralized library management system to search,
                 borrow, return, and manage books efficiently
@@ -41,8 +42,7 @@
       <article class="abt_text">
         <div class="a"><h1>ABOUT US</h1></div>
         <br>
-        <h3>
-          <p>
+        <p>
            The library, initially set up in 1965, has grown in size, collection, and services. Presently, NIT Kurukshetra has a very spacious library with a good collection of documents, which includes text and reference books, CD-ROMs, and a large number of print and online journals and e-books. With its growing resources, space, and services, the library caters to the needs of faculty, researchers, scholars, and students.
 
 
@@ -54,14 +54,13 @@ Book Bank Facilities :  The Library Book Bank is one of the richest Book Banks i
 <br><br>
 </p>
 
-Library Collection
-(as on 31.03.2025)
+<h2>Library collection (historical figures, 31 March 2025)</h2>
 <br>
 <table>
   <thead>
     <tr>
-      <th>BOOKS</th>
-      <th>NUMBER</th>
+      <th scope="col">BOOKS</th>
+      <th scope="col">NUMBER</th>
     </tr>
 
   </thead>
@@ -102,8 +101,6 @@ Library Collection
   </tbody>
 </table>          
 </article>
-
-        </h3>
         <!-- <div class="abtusimg"><img src="lib_img_1.png" alt=""></div> -->
     </section>
 <section class="gallery" id="LibraryGallery">
@@ -112,7 +109,7 @@ Library Collection
 
   <div class="gallery-grid">
     <img src="image copy 17.png" alt="Library Image 1">
-    <img src="lib_img_1.png " alt="Library Image 2">
+    <img src="lib_img_1.png" alt="Library Image 2">
     <img src="image copy 2.png" alt="Library Image 3">
     <img src="image copy 18.png" alt="Library Image 4">
     <img src="image copy 9.png" alt="Library Image 5">
@@ -123,36 +120,10 @@ Library Collection
 <section class="contact" id="contact">
   <h2>Contact the Library</h2>
   <p>
-    For any library-related questions, book issues, or website support, you can contact us using the details below or by sending a message.
+    For any library-related questions, book issues, or website support, contact your institution’s library desk.
   </p>
 
-  <div class="contact-container">
-
-    <div class="contact-info">
-      <h3>Central Library, NIT Kurukshetra</h3>
-      <p><strong>Address:</strong> National Institute of Technology Kurukshetra, Haryana – 136119</p>
-      <p><strong>Email:</strong> library@nitkkr.ac.in</p>
-      <p><strong>Phone:</strong> +91 98765 43210</p>
-      <p><strong>Library Hours:</strong> Monday to Friday, 9:00 AM – 8:00 PM</p>
-    </div>
-
-    <form class="contact-form">
-      <input type="text" placeholder="Enter your name" required>
-      <input type="email" placeholder="Enter your email address" required>
-
-      <select>
-        <option>Select the purpose of your message</option>
-        <option>Issue or return of books</option>
-        <option>Library account related problem</option>
-        <option>Website or technical support</option>
-        <option>Other queries</option>
-      </select>
-
-      <textarea rows="5" placeholder="Write your message clearly here..." required></textarea>
-      <button type="submit">Submit Message</button>
-    </form>
-
-  </div>
+  <div class="contact-container"><div class="contact-info"><h3>Library assistance</h3><p>Contact your institution’s library desk for account, circulation or fine questions. This project does not send contact messages.</p><p><a href="contact-us.html">Contact information</a> · <a href="help.html">Help and library rules</a></p></div></div>
 </section>
 
 
@@ -180,16 +151,15 @@ Library Collection
     <div class="footer-section">
       <h4>Support</h4>
       <ul>
-        <li><a href="#">Help</a></li>
-        <li><a href="#">Rules</a></li>
-        <li><a href="#">Contact</a></li>
+        <li><a href="help.html">Help</a></li>
+        <li><a href="help.html">Rules</a></li>
+        <li><a href="contact-us.html">Contact</a></li>
       </ul>
     </div>
 
     <div class="footer-section">
       <h4>Contact</h4>
-      <p>Email: library@lms.com</p>
-      <p>Phone: +91 98765 43210</p>
+      <p>Contact your institution’s library desk.</p>
     </div>
   </div>
 

@@ -120,3 +120,7 @@ Librarians record full finalized fines received by cash or external UPI; members
 ## Catalog and management search (Phase 9.1 verified)
 
 The catalog and key management screens use server-side search, filters, sorting and bounded pages. Existing list APIs are preserved for compatibility. [CI run 102](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47769971757) passed all six jobs. See [feature tracker](docs/FEATURE_COMPLETION.md).
+
+## UI and accessibility (Phase 9.2 candidate)
+
+Shared responsive styling, keyboard navigation, form labels, page landmarks and accurate help content. See [feature tracker](docs/FEATURE_COMPLETION.md) for verification scope.

@@ -45,7 +45,7 @@ async function apiFetch(endpoint, options = {}, retry = true) {
     try {
         data = JSON.parse(text);
     } catch {
-        throw new Error("Error Occured");
+        throw new Error("Unexpected server response. Please retry.");
     }
 
     if (!response.ok) {
@@ -301,11 +301,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
         const user = await getCurrentUser();
         if (!roles.includes(user.role)) { location.replace("/" + dashboardFor(user.role)); return; }
+        const nav=document.querySelector("nav.navbar");
+        const dashboard=dashboardFor(user.role);
+        if(nav && !location.pathname.endsWith("/"+dashboard)){
+            const link=document.createElement("a");link.className="dashboard-back";link.href="/"+dashboard;link.textContent="Dashboard";nav.insertBefore(link,nav.querySelector(".logout"));
+        }
         const details = document.querySelector(".user_details");
         if (details) {
             const spans = details.querySelectorAll(":scope > span");
-            if (spans.length >= 2) {
+            if (spans.length >= 1) {
                 for (const [span, value] of [[spans[0], user.fullName || user.username], [spans[1], String(user._id).slice(-6).toUpperCase()]]) {
+                    if (!span) continue;
                     const label = span.querySelector("strong")?.textContent || "";
                     const existing = span.querySelector("span[id]");
                     if (existing) { existing.textContent = value; continue; }

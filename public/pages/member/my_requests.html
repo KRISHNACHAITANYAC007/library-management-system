@@ -14,17 +14,18 @@
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
-<img src="nit-kkr-logo.jpeg" alt="logo">
-<img src="image copy 15.png" alt="logo1">
+<img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo">
+<img src="image copy 15.png" alt="Central Library logo">
 </header>
 
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Main navigation">
 
 <div class="user_details">
-<span><strong>User:</strong> Krishna</span>
+<span><strong>User:</strong> Loading…</span>
 </div>
 
 <div class="logout">
@@ -35,10 +36,10 @@
 
 
 
-<main class="stu_fac_dashboard">
+<main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
 
 <section class="welcome">
-<h2>Manage Requests 📩</h2>
+<h1>Manage Requests 📩</h1>
 <p>Manage your requests </p>
 </section>
 
@@ -46,11 +47,11 @@
 <section class="dashboard-search">
 <div class="dashboard-search-bar">
 <div class="autocomplete-wrapper">
-<input type="text" id="requestSearchInput" class="dashboard-search-input" placeholder="Search requests by book title, type, or status..." autocomplete="off">
+<input type="text" id="requestSearchInput" class="dashboard-search-input" placeholder="Search requests by book title, type, or status..." autocomplete="off" aria-label="Search requests by book title, type, or status...">
 <div class="autocomplete-list" id="requestAutoList"></div>
 </div>
 <button class="dashboard-search-btn" onclick="filterRequests()">🔍 Search</button>
-<button type="button" class="dashboard-reset-btn" id="resetBtn" title="Reset">✕</button>
+<button type="button" class="dashboard-reset-btn" id="resetBtn" title="Reset" aria-label="Reset search">✕</button>
 </div>
 </section>
 
@@ -65,14 +66,14 @@
 
 <thead>
 <tr>
-<th>Book</th>
-<th>Type</th>
-<th>Status</th>
-<th>Requested</th>
-<th>Decision time</th>
-<th>Handled by</th>
-<th>Renewal details</th>
-<th>Action</th>
+<th scope="col">Book</th>
+<th scope="col">Type</th>
+<th scope="col">Status</th>
+<th scope="col">Requested</th>
+<th scope="col">Decision time</th>
+<th scope="col">Handled by</th>
+<th scope="col">Renewal details</th>
+<th scope="col">Action</th>
 </tr>
 </thead>
 

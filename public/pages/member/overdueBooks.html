@@ -8,26 +8,27 @@
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
 <img src="nit-kkr-logo.jpeg">
 <img src="image copy 15.png">
 </header>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Main navigation">
 <div class="user_details">
-<span><strong>User Name:</strong> <span id="userName">Krishna</span></span>
-<span><strong>User Id:</strong> <span id="userId">123456</span></span>
+<span><strong>User Name:</strong> <span id="userName">Loading…</span></span>
+<span><strong>User Id:</strong> <span id="userId">Loading…</span></span>
 </div>
 <div class="logout">
 <a href="login.html">Logout</a>
 </div>
 </nav>
 
-<main class="stu_fac_dashboard">
+<main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
 
 <section class="welcome">
-<h2>Overdue Books ⚠</h2>
+<h1>Overdue Books ⚠</h1>
 <p>Books that crossed the due date</p>
 </section>
 
@@ -35,25 +36,25 @@
 <section class="dashboard-search">
 <div class="dashboard-search-bar">
 <div class="autocomplete-wrapper">
-<input type="text" id="overdueSearchInput" class="dashboard-search-input" placeholder="Search by book title, author, or book ID..." autocomplete="off">
+<input type="text" id="overdueSearchInput" class="dashboard-search-input" placeholder="Search by book title, author, or book ID..." autocomplete="off" aria-label="Search by book title, author, or book ID...">
 <div class="autocomplete-list" id="overdueAutoList"></div>
 </div>
 <button class="dashboard-search-btn" onclick="filterOverdue()">🔍 Search</button>
-<button type="button" class="dashboard-reset-btn" id="resetBtn" title="Reset">✕</button>
+<button type="button" class="dashboard-reset-btn" id="resetBtn" title="Reset" aria-label="Reset search">✕</button>
 </div>
 </section>
 
-<section class="table_of_books">
+<section class="table_of_books" tabindex="0" aria-label="Scrollable results table">
 
 <table class="booktable">
 
 <thead>
 <tr>
-<th>Book ID</th>
-<th>Title</th>
-<th>Author</th>
-<th>Due Date</th>
-<th>Fine</th>
+<th scope="col">Book ID</th>
+<th scope="col">Title</th>
+<th scope="col">Author</th>
+<th scope="col">Due Date</th>
+<th scope="col">Fine</th>
 </tr>
 </thead>
 

@@ -9,17 +9,18 @@
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
-<img src="nit-kkr-logo.jpeg" alt="logo">
-<img src="image copy 15.png" alt="logo1">
+<img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo">
+<img src="image copy 15.png" alt="Central Library logo">
 </header>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Main navigation">
 
 <div class="user_details">
-<span><strong>Librarian Name:</strong> Krishna</span>
-<span><strong>Librarian ID:</strong> 123456</span>
+<span><strong>Librarian Name:</strong> Loading…</span>
+<span><strong>Librarian ID:</strong> Loading…</span>
 </div>
 
 <div class="logout">
@@ -29,10 +30,10 @@
 </nav>
 
 
-<main class="stu_fac_dashboard">
+<main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
 
 <section class="welcome">
-<h2>Borrow Records 📑</h2>
+<h1>Borrow Records 📑</h1>
 <p>View all borrowing history</p>
 </section>
 
@@ -40,11 +41,11 @@
 <section class="dashboard-search">
 <div class="dashboard-search-bar">
 <div class="autocomplete-wrapper">
-<input type="text" id="borrowSearchInput" class="dashboard-search-input" placeholder="Search by user name, book title, or status..." autocomplete="off">
+<input type="text" id="borrowSearchInput" class="dashboard-search-input" placeholder="Search by user name, book title, or status..." autocomplete="off" aria-label="Search by user name, book title, or status...">
 <div class="autocomplete-list" id="borrowAutoList"></div>
 </div>
 <button class="dashboard-search-btn" onclick="filterRecords()">🔍 Search</button>
-<button type="button" class="dashboard-reset-btn" id="resetBtn" title="Reset">✕</button>
+<button type="button" class="dashboard-reset-btn" id="resetBtn" title="Reset" aria-label="Reset search">✕</button>
 </div>
 </section>
 
@@ -57,15 +58,15 @@
 
 <thead>
 <tr>
-<th>User</th>
-<th>Book</th>
-<th>Issue Date</th>
-<th>Due Date</th>
-<th>Return Date</th>
-<th>Status</th>
-<th>Issued by</th>
-<th>Returned by</th>
-<th>Fine (₹)</th>
+<th scope="col">User</th>
+<th scope="col">Book</th>
+<th scope="col">Issue Date</th>
+<th scope="col">Due Date</th>
+<th scope="col">Return Date</th>
+<th scope="col">Status</th>
+<th scope="col">Issued by</th>
+<th scope="col">Returned by</th>
+<th scope="col">Fine (₹)</th>
 </tr>
 </thead>
 

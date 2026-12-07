@@ -7,33 +7,34 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
     <header>
-        <img src="nit-kkr-logo.jpeg" alt="logo" loading="lazy">
-        <img src="image copy 15.png" alt="logo1" >
+        <img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo" loading="lazy">
+        <img src="image copy 15.png" alt="Central Library logo" >
         
 
     </header>
 
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Main navigation">
         <div class="user_details">
-        <span><strong>Librarian Name:</strong>krishna</span>
-        <span><strong>Librarian ID:</strong>123456</span>
+        <span><strong>Librarian Name:</strong> Loading…</span>
+        <span><strong>Librarian ID:</strong> Loading…</span>
     </div>
         <div class="logout">
             <a href="login.html">Logout</a>
         </div>
     </nav>
 
-    <main class="stu_fac_dashboard">
+    <main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
         <section class="welcome">
-        <h2>Verify Transactions ✔</h2>
+        <h1>Verify Transactions ✔</h1>
         <p>Approve or reject book issue and return requests</p>
     </section>
 
     
     <div class="search-container">
         <form class="search-bar">
-            <select class="branch-select">
+            <select class="branch-select" aria-label="Filter by branch">
                 <option>All Transactions</option>
                 <option>Issue Requests</option>
                 <option>Return Requests</option>
@@ -44,25 +45,25 @@
                 type="text"
                 class="search-input"
                 placeholder="Search by student name or book ID"
-            >
+             aria-label="Search by student name or book ID">
 
-            <button type="submit" class="search-btn">🔍</button>
+            <button type="submit" class="search-btn" aria-label="Search">🔍</button>
         </form>
     </div>
 
     
-    <section class="table_of_books">
+    <section class="table_of_books" tabindex="0" aria-label="Scrollable results table">
         <table class="booktable">
             <thead>
                 <tr>
-                    <th>Transaction ID</th>
-                    <th>Student Name</th>
-                    <th>User ID</th>
-                    <th>Book Title</th>
-                    <th>Transaction Type</th>
-                    <th>Date</th>
-                    <th>Status</th>
-                    <th>Action</th>
+                    <th scope="col">Transaction ID</th>
+                    <th scope="col">Student Name</th>
+                    <th scope="col">User ID</th>
+                    <th scope="col">Book Title</th>
+                    <th scope="col">Transaction Type</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Action</th>
                 </tr>
             </thead>
 
@@ -105,16 +106,15 @@
     <div class="footer-section">
       <h4>Support</h4>
       <ul>
-        <li><a href="#">Help</a></li>
-        <li><a href="#">Rules</a></li>
-        <li><a href="#">Contact</a></li>
+        <li><a href="help.html">Help</a></li>
+        <li><a href="help.html">Rules</a></li>
+        <li><a href="contact-us.html">Contact</a></li>
       </ul>
     </div>
 
     <div class="footer-section">
       <h4>Contact</h4>
-      <p>Email: library@lms.com</p>
-      <p>Phone: +91 98765 43210</p>
+      <p>Contact your institution’s library desk.</p>
     </div>
   </div>
 

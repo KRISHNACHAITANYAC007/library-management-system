@@ -7,13 +7,14 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
-<img src="nit-kkr-logo.jpeg" alt="logo" loading="lazy">
-<img src="image copy 15.png" alt="logo1">
+<img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo" loading="lazy">
+<img src="image copy 15.png" alt="Central Library logo">
 </header>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Main navigation">
 <div class="user_details">
 <span><strong>Admin Name:</strong> <span id="adminNameDisplay">Loading...</span></span>
 <span><strong>Admin ID:</strong> <span id="adminIdDisplay">Loading...</span></span>
@@ -24,25 +25,25 @@
 </div>
 </nav>
 
-<main class="stu_fac_dashboard">
+<main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
 
 <div class="add-book-container">
-<h2>Add New User</h2>
+<h1>Add New User</h1>
 
 <form class="add-book-form" id="addUserForm">
 
 <div class="form-group">
-<label>Full Name</label>
+<label for="userFullName">Full Name</label>
 <input type="text" placeholder="Enter full name" id="userFullName" required>
 </div>
 
 <div class="form-group">
-<label>Email</label>
+<label for="userEmail">Email</label>
 <input type="email" placeholder="Enter email address" id="userEmail" required>
 </div>
 
 <div class="form-group">
-<label>Role</label>
+<label for="userRole">Role</label>
 <select id="userRole" required>
 <option value="">Select Role</option>
 <option value="student">Student</option>
@@ -52,7 +53,7 @@
 </div>
 
 <div class="form-group">
-<label>Password</label>
+<label for="userPassword">Password</label>
 <input type="password" placeholder="Enter password" id="userPassword" required>
 </div>
 
@@ -89,16 +90,15 @@
 <div class="footer-section">
 <h4>Support</h4>
 <ul>
-<li><a href="#">Help</a></li>
-<li><a href="#">Rules</a></li>
-<li><a href="#">Contact</a></li>
+<li><a href="help.html">Help</a></li>
+<li><a href="help.html">Rules</a></li>
+<li><a href="contact-us.html">Contact</a></li>
 </ul>
 </div>
 
 <div class="footer-section">
 <h4>Contact</h4>
-<p>Email: library@lms.com</p>
-<p>Phone: +91 98765 43210</p>
+<p>Contact your institution’s library desk.</p>
 </div>
 </div>
 

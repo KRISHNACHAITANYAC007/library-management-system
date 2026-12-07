@@ -8,17 +8,18 @@
 </head>
 
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
-<img src="nit-kkr-logo.jpeg" alt="logo">
-<img src="image copy 15.png" alt="logo1">
+<img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo">
+<img src="image copy 15.png" alt="Central Library logo">
 </header>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Main navigation">
 
 <div class="user_details">
-<span><strong>Librarian Name:</strong> Krishna</span>
-<span><strong>Librarian ID:</strong> 123456</span>
+<span><strong>Librarian Name:</strong> Loading…</span>
+<span><strong>Librarian ID:</strong> Loading…</span>
 </div>
 
 <div class="logout">
@@ -29,10 +30,10 @@
 
 
 
-<main class="stu_fac_dashboard">
+<main class="stu_fac_dashboard" id="mainContent" tabindex="-1">
 
 <section class="welcome">
-<h2>Overdue Books ⚠</h2>
+<h1>Overdue Books ⚠</h1>
 <p>Books not returned on time</p>
 </section>
 
@@ -40,16 +41,16 @@
 <section class="dashboard-search">
 <div class="dashboard-search-bar">
 <div class="autocomplete-wrapper">
-<input type="text" id="overdueSearchInput" class="dashboard-search-input" placeholder="Search by user name, book title, or days late..." autocomplete="off">
+<input type="text" id="overdueSearchInput" class="dashboard-search-input" placeholder="Search by user name, book title, or days late..." autocomplete="off" aria-label="Search by user name, book title, or days late...">
 <div class="autocomplete-list" id="overdueAutoList"></div>
 </div>
 <button class="dashboard-search-btn" onclick="filterOverdue()">🔍 Search</button>
-<button type="button" class="dashboard-reset-btn" id="resetBtn" title="Reset">✕</button>
+<button type="button" class="dashboard-reset-btn" id="resetBtn" title="Reset" aria-label="Reset search">✕</button>
 </div>
 </section>
 
 
-<section class="table_of_books">
+<section class="table_of_books" tabindex="0" aria-label="Scrollable results table">
 
 <h2>Late Borrow Records</h2>
 
@@ -57,12 +58,12 @@
 
 <thead>
 <tr>
-<th>User</th>
-<th>Book</th>
-<th>Issue Date</th>
-<th>Due Date</th>
-<th>Days Late</th>
-<th>Status</th>
+<th scope="col">User</th>
+<th scope="col">Book</th>
+<th scope="col">Issue Date</th>
+<th scope="col">Due Date</th>
+<th scope="col">Days Late</th>
+<th scope="col">Status</th>
 </tr>
 </thead>
 
@@ -102,8 +103,7 @@
 
 <div class="footer-section">
 <h4>Contact</h4>
-<p>Email: library@lms.com</p>
-<p>Phone: +91 98765 43210</p>
+<p>Contact your institution’s library desk.</p>
 </div>
 
 </div>
