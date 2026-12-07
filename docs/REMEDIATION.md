@@ -35,17 +35,23 @@ Run 42: 23 passing subtests, 2 failing subtests (fine calculation and API error 
 Final evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47751543999
 Run 44 (commit 9f10bd82245231bfe6c3b658dd1fb13adf0aed97): 26/28 backend subtests passed, including all newly added database checks. Two known Phase 3 failures and one failed parent aggregate; browser, performance and dependency audit jobs passed. Catalog baseline: 20 requests, concurrency 5, median 13 ms, p95 18 ms, maximum 18 ms. 10/12 original defects addressed.
 
-## Phase 3 — implementation pending verification
-- [ ] LOG-01: Shared fine policy (INR 10 per started 24-hour overdue period), read-only live fines, settled historical fines and unified due-soon window.
-- [ ] ERR-01: Central JSON error handling.
-- [ ] Catalog metadata, numeric range and body-type validation; normalized account identifiers. Regression tests and final CI pending.
+## Phase 3 — final verification in progress
+- [x] LOG-01: Shared fine policy (INR 10 per started 24-hour overdue period); original consistency regression passed in runs 48 and 50. Live fine reads no longer write to database; returned fines retain historical amounts.
+- [x] ERR-01: Central JSON error handling; original error-format regression passed in runs 48 and 50.
+- [x] Phase 1 and Phase 2 regression suite passed after new catalog and account validation changes (run 50 backend).
+- [ ] Final expanded regression: five new subtests for fine boundaries, read-only views and settlement, error contract, catalog validation, normalized accounts. Awaiting run 52.
+- [ ] Confirm final browser, performance and dependency jobs on latest implementation.
+
+Evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47751969201
+Run 48 (865983c4df38dd244dbf6e0139c5e303b875e6b7): all four jobs passed, backend 29/29 including parent; 12/12 original application defects addressed.
+Run 50: original backend suite passed after validation changes.
+Run 52: https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47752093750
+Business-rule decisions are documented in docs/BUSINESS_RULES.md. No payment implementation or retroactive fine migration.
 
 ## Later phases
 - [ ] Existing database migration and physical stock reconciliation: audit and review before release.
-- [ ] LOG-01: Consistent fines.
-- [ ] ERR-01: Structured JSON error handling.
 - [ ] UI: Four broken navigation links, reports API, field mappings, full role-specific browser workflows including logout.
 - [ ] Security follow-up: session concurrency/expiry, cookie/CSRF and deployment configuration review, distributed rate limiting as appropriate.
 - [ ] Release: final CI, documentation and user-approved merge.
 
-Phases 1 and 2 are complete against their implemented acceptance tests, not an exhaustive security certification. Overall CI remains red because two pre-existing defect assertions remain. A committed change is not a verified fix until the corresponding test passes.
+Phases 1 and 2 are complete against their implemented acceptance tests, not an exhaustive security certification. Run 48 was fully green; expanded Phase 3 regression verification remains pending. A committed change is not a verified fix until the corresponding test passes.
