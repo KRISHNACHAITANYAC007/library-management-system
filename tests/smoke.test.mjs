@@ -195,6 +195,45 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     assert.equal(Object.hasOwn(user,'refreshToken'),false);
     await call('/request/cancel/'+req._id,'DELETE',null,session.accessToken);
   });
+  await t.test('session refresh rotates token and logout revokes access', async () => {
+    const account={fullName:'Rotation Test',username:'rotate'+suffix,email:'rotate'+suffix+'@example.test',password};
+    await call('/users/register','POST',account,null,201);
+    const initial=await call('/users/login','POST',{email:account.email,password});
+    const rotated=await call('/users/refresh-token','POST',{refreshToken:initial.refreshToken});
+    assert.notEqual(rotated.refreshToken,initial.refreshToken);
+    await call('/users/refresh-token','POST',{refreshToken:initial.refreshToken},null,401);
+    await call('/books/get-all-books','GET',null,rotated.accessToken);
+    await call('/users/logout','POST',{},rotated.accessToken);
+    await call('/books/get-all-books','GET',null,rotated.accessToken,401);
+    await call('/users/refresh-token','POST',{refreshToken:rotated.refreshToken},null,401);
+  });
+  await t.test('password change revokes previous session', async () => {
+    const account={fullName:'Password Test',username:'change'+suffix,email:'change'+suffix+'@example.test',password};
+    await call('/users/register','POST',account,null,201);
+    const initial=await call('/users/login','POST',{email:account.email,password});
+    const newPassword='UpdatedPassword123!';
+    await call('/users/change-password','PATCH',{oldPassword:password,newPassword},initial.accessToken);
+    await call('/books/get-all-books','GET',null,initial.accessToken,401);
+    await call('/users/refresh-token','POST',{refreshToken:initial.refreshToken},null,401);
+    const next=await call('/users/login','POST',{email:account.email,password:newPassword});
+    assert.ok(next.accessToken);
+    await call('/books/get-all-books','GET',null,next.accessToken);
+  });
+  await t.test('catalog updates reject unsupported fields', async () => {
+    await call('/books/update-book/'+added._id,'PATCH',{createdAt:'2000-01-01'},lib.accessToken,400);
+    await call('/books/update-book/'+added._id,'PATCH',{title:'Allowed catalog title'},lib.accessToken);
+  });
+  await t.test('authentication throttle limits repeated requests and isolates clients', async () => {
+    const {authRateLimit}=await import('../src/middlewares/authRateLimit.middleware.js');
+    const middleware=authRateLimit({limit:2,windowMs:60000});
+    const invoke=ip=>{let error,called=false;const headers={};middleware({ip},{set:(k,v)=>headers[k]=v},e=>{called=true;error=e;});assert.ok(called);return {error,headers};};
+    assert.equal(invoke('test-client-a').error,undefined);
+    assert.equal(invoke('test-client-a').error,undefined);
+    const blocked=invoke('test-client-a');
+    assert.equal(blocked.error.statusCode,429);
+    assert.ok(Number(blocked.headers['Retry-After'])>0);
+    assert.equal(invoke('test-client-b').error,undefined);
+  });
   // Security expectations: ordinary members must not read other users' records.
   await t.test('member cannot access global borrowing records', async () => {
     await call('/borrow/all-records','GET',null,session.accessToken,403);
