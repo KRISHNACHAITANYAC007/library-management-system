@@ -57,6 +57,11 @@ Business-rule decisions are documented in docs/BUSINESS_RULES.md. No payment imp
 Evidence: https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/47753357992
 Run 66 (commit e5a9b856d60dc71b74129bb9f7f735582434fa7c): 33 passing backend subtests plus parent (34 results); six passing browser subtests plus parent (7 results); zero failures. All four CI jobs passed. Production and full npm audits reported zero findings. Performance baseline: 20 requests, concurrency 5, median 14 ms, p95 19 ms, maximum 20 ms. All 25 original audit findings addressed (12 application defects, 9 dependency findings, 4 broken links) within tested scope.
 
+## Phase 5 — implementation in progress
+- [ ] Production configuration validation, same-origin browser policy, secure production cookies, security headers, readiness/liveness and graceful shutdown committed; CI pending.
+- [ ] Cross-browser/mobile, expanded authentication checks and load regression pending.
+- [ ] Real production infrastructure and data migration remain unverified; no deployment.
+
 ## Later phases
 - [ ] Existing database migration and physical stock reconciliation: audit and review before release.
 - [ ] UI follow-up: responsive and cross-browser checks, remaining placeholder/footer review and complete role-specific workflow coverage.

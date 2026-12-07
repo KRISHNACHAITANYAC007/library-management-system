@@ -5,6 +5,7 @@ import { ApiResponse } from "../utils/ApiResponse.js"
 import jwt from "jsonwebtoken"
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
+import { cookieOptions } from "../config/runtime.js";
 import { objectBody, textField } from "../utils/validation.js";
 import { transaction, lockUser } from "../services/circulation.service.js";
 import { BorrowRecord } from "../models/borrowRecord.model.js";
@@ -109,11 +110,7 @@ const loginUser = asyncHandler(
 
         const loggedInUser = await User.findById(user._id).select("-password -refreshToken")
 
-        const options = {
-            httpOnly: true,
-            sameSite: "None",
-            secure: true
-        }
+        const options = cookieOptions()
 
         return res.status(200)
         .cookie("accessToken", accessToken, options)
@@ -146,11 +143,7 @@ const logoutUser = asyncHandler(
             }
         )
 
-        const options = {
-            httpOnly: true,
-            sameSite: "None",
-            secure: true
-        }
+        const options = cookieOptions()
 
         return res.status(200)
         .clearCookie("accessToken", options)
@@ -185,11 +178,7 @@ const refreshToken = asyncHandler(
                 throw new ApiError(401, "Refresh token is expired or used")
             }
 
-            const options = {
-                httpOnly: true,
-                sameSite: "None",
-                secure: true
-            }
+            const options = cookieOptions()
 
             const { accessToken, refreshToken: newRefreshToken } = await generateAccessAndRefreshToken(user._id, incomingRefreshToken)
 

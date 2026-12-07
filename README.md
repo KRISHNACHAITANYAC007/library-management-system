@@ -64,4 +64,4 @@ Express serves the grouped HTML pages at their original URLs (for example, `/log
 | `/api/request` | Requests |
 | `/api/notification` | Notifications |
 
-For a manual check, start the server against a development database, sign in with a test account, and verify catalog search and borrowing records. Use a librarian test account to check the catalog-management workflow. The current `npm test` script is a placeholder.
+For a manual check, start the server against a development database, sign in with a test account, and verify catalog search and borrowing records. Use a librarian test account to check the catalog-management workflow. Run `npm test` for configuration unit tests; integration and performance tests require the isolated CI replica set. See `docs/DEPLOYMENT_READINESS.md` for production requirements. Production requires an HTTPS same-origin frontend, distinct strong signing secrets and explicit PUBLIC_ORIGIN. Local HTTP development uses non-Secure HttpOnly SameSite=Lax cookies; production cookies are Secure.
