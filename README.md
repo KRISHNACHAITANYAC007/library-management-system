@@ -146,3 +146,7 @@ An optional isolated local demo includes all four roles, a sample catalog, loan/
 ## Release candidate (Phase 10.4)
 
 Final release-gate tests and documentation are tracked in [FINAL_TEST_REPORT.md](docs/FINAL_TEST_REPORT.md) and [RELEASE_REVIEW.md](docs/RELEASE_REVIEW.md). Phases 1–10 are complete within isolated CI scope; the candidate is not deployed or merged. No live hosting readiness is claimed. Do not expose the local demo publicly.
+
+## License
+
+Project-owned source code is distributed under the [ISC License](LICENSE), consistent with package metadata and owner/collaborator consent. Third-party dependencies retain their own license and notice obligations. See [asset provenance](docs/ASSET_PROVENANCE.md) for current artwork and historical asset limitations. This license does not grant rights in third-party material or imply institutional endorsement.

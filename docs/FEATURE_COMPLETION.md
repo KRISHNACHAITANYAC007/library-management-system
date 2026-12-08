@@ -104,3 +104,5 @@ Baseline: `4276900`, Phase 6 CI [run 84](https://github.com/KRISHNACHAITANYAC007
 Phase 11.1 review: baseline run 117 verified; security hold remains. See [release review](RELEASE_REVIEW.md) for redacted scope and owner actions. No Phase 11.2 activity.
 
 Phase 11.1 follow-up: CI run 118 passed at the preceding security-documentation candidate. Owner authorized replacement of 21 bundled permission-unverified images with original local SVG illustrations and generic marks; removed external wallpaper, preserved legacy URLs and added HTTP regression coverage. New candidate CI pending. Historical credential revocation, complete history coverage, repository licensing and release clearance remain open. No merge or deployment.
+
+Phase 11.1: image replacement candidate run 119 passed all seven jobs; owner confirms required status checks and collaborator agreement to ISC. Root LICENSE added with fresh CI pending. Credential revocation and residual history/third-party clearance remain open.

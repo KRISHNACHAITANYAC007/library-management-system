@@ -27,3 +27,5 @@ All 21 current bundled image assets are original SVG illustrations authored for 
 | `nit-kkr-logo.jpeg` | `campus-mark.svg` |
 
 The stylesheet also replaces the external Wallpaperflare image URL with local background artwork. Legacy URLs are served by an explicit compatibility map. Historic image blobs remain reachable in previous Git commits; this change does not claim historical rights clearance or authorize history rewriting. The repository-level license and dependency notice obligations are separate owner decisions. User-provided catalog cover URLs remain outside the bundled asset inventory.
+
+Owner and collaborator subsequently confirmed ISC for project-owned code. See root LICENSE. This does not retroactively license former third-party images, grant institutional trademark rights, or change dependency licenses. The previous statement about pending license selection is superseded by this confirmation.
