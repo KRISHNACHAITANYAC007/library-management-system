@@ -10,8 +10,8 @@
 <body>
 <a class="skip-link" href="#mainContent">Skip to main content</a>
     <header>
-        <img src="nit-kkr-logo.jpeg" alt="NIT Kurukshetra logo" loading="lazy">
-        <img src="image copy 15.png" alt="Central Library logo" >
+        <img src="/assets/images/campus-mark.svg" alt="Campus learning project mark" loading="lazy">
+        <img src="/assets/images/library-logo.svg" alt="CampusLibrary project logo" >
         
 
     </header>
@@ -131,7 +131,7 @@ async function loadFines() {
         for (const r of fines) {
             const row = table.insertRow();
             const img = document.createElement("img"); img.className = "book-img"; img.alt = "Book cover";
-            img.src = r.book?.coverImage || "/assets/images/default-book-cover.png";
+            img.src = r.book?.coverImage || "/assets/images/default-book-cover.svg";
             row.insertCell().append(img);
             for (const value of [r.book?._id,r.book?.title,r.book?.author,r.book?.edition,
                 new Date(r.issueDate).toLocaleDateString("en-IN"),new Date(r.dueDate).toLocaleDateString("en-IN"),

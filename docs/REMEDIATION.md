@@ -131,3 +131,5 @@ Phase 10.3 documentation CI run 114 passed all seven jobs. Phase 10.4 complete w
 - [ ] Verify CI on the updated documentation candidate before merge approval.
 
 See [release review](RELEASE_REVIEW.md). Do not merge, deploy, publish or advance to Phase 11.2.
+
+Phase 11.1 artwork remediation: replaced permission-unverified current image assets and external wallpaper with original local artwork; see [asset provenance](ASSET_PROVENANCE.md). Previous owner Gitleaks scans found two redacted JWT secrets; MongoDB exposure was separately identified. Main reports protected=true, individual required checks still need confirmation. Revocation, historical coverage, repository licensing and final candidate CI remain pending. No merge, deployment or history rewrite.

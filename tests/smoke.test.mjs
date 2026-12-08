@@ -170,6 +170,23 @@ test('fresh server, pages, assets and authenticated catalog lifecycle', {timeout
     const result=await response.json();
     assert.equal(typeof result.message,'string');
   });
+  await t.test('original local artwork and backwards-compatible image URLs', async () => {
+    const names=["background.svg","default-book-cover.svg","library-gallery-01.svg","library-gallery-02.svg","library-gallery-03.svg","library-gallery-04.svg","library-gallery-05.svg","library-gallery-06.svg","library-image-01.svg","library-image-03.svg","library-image-04.svg","library-image-05.svg","library-image-06.svg","library-image-07.svg","library-image-08.svg","library-image-11.svg","library-image-12.svg","library-image-13.svg","library-image-14.svg","library-logo.svg","campus-mark.svg"];
+    const oldNames=["background.png","default-book-cover.png","library-gallery-01.png","library-gallery-02.png","library-gallery-03.png","library-gallery-04.png","library-gallery-05.png","library-gallery-06.png","library-image-01.png","library-image-03.png","library-image-04.png","library-image-05.png","library-image-06.png","library-image-07.png","library-image-08.png","library-image-11.png","library-image-12.png","library-image-13.png","library-image-14.png","library-logo.png","nit-kkr-logo.jpeg"];
+    for (const name of names) {
+      const res=await fetch(base+'/assets/images/'+name);
+      assert.equal(res.status,200,name); assert.match(res.headers.get('content-type'),/image\/svg\+xml/);
+      assert.match(await res.text(),/^<svg /);
+    }
+    for (const name of oldNames) {
+      const res=await fetch(base+'/assets/images/'+name);
+      assert.equal(res.status,200,name); assert.match(res.headers.get('content-type'),/image\/svg\+xml/); await res.text();
+    }
+    for (const name of ['nit-kkr-logo.jpeg','image copy 15.png','image copy 16.png','lib_img_1.png']) {
+      const res=await fetch(base+'/'+encodeURIComponent(name)); assert.equal(res.status,200,name); assert.match(res.headers.get('content-type'),/image\/svg\+xml/); await res.text();
+    }
+    const css=await (await fetch(base+'/assets/css/style.css')).text(); assert.ok(!css.includes('wallpaperflare.com'));
+  });
   await t.test('normal session refresh and logout lifecycle', async () => {
     const account={fullName:'Session Test',username:'session'+suffix,email:'session'+suffix+'@example.test',password};
     await call('/users/register','POST',account,null,201);

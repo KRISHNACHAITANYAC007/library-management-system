@@ -46,27 +46,32 @@ app.use("/assets", express.static(assetsDir))
 
 // Old image URLs may be referenced by saved book records or bookmarks.
 const legacyImages = new Map(Object.entries({
-    "image.png": "background.png",
-    "image copy.png": "library-image-01.png",
-    "image copy 2.png": "library-gallery-03.png",
-    "image copy 9.png": "library-gallery-05.png",
-    "image copy 10.png": "library-gallery-06.png",
-    "image copy 15.png": "library-logo.png",
-    "image copy 16.png": "default-book-cover.png",
-    "image copy 17.png": "library-gallery-01.png",
-    "image copy 18.png": "library-gallery-04.png",
-    "lib_img_1.png": "library-gallery-02.png",
-    "image copy 3.png": "library-image-03.png",
-    "image copy 4.png": "library-image-04.png",
-    "image copy 5.png": "library-image-05.png",
-    "image copy 6.png": "library-image-06.png",
-    "image copy 7.png": "library-image-07.png",
-    "image copy 8.png": "library-image-08.png",
-    "image copy 11.png": "library-image-11.png",
-    "image copy 12.png": "library-image-12.png",
-    "image copy 13.png": "library-image-13.png",
-    "image copy 14.png": "library-image-14.png"
+    "image.png": "background.svg",
+    "image copy.png": "library-image-01.svg",
+    "image copy 2.png": "library-gallery-03.svg",
+    "image copy 9.png": "library-gallery-05.svg",
+    "image copy 10.png": "library-gallery-06.svg",
+    "image copy 15.png": "library-logo.svg",
+    "image copy 16.png": "default-book-cover.svg",
+    "image copy 17.png": "library-gallery-01.svg",
+    "image copy 18.png": "library-gallery-04.svg",
+    "lib_img_1.png": "library-gallery-02.svg",
+    "image copy 3.png": "library-image-03.svg",
+    "image copy 4.png": "library-image-04.svg",
+    "image copy 5.png": "library-image-05.svg",
+    "image copy 6.png": "library-image-06.svg",
+    "image copy 7.png": "library-image-07.svg",
+    "image copy 8.png": "library-image-08.svg",
+    "image copy 11.png": "library-image-11.svg",
+    "image copy 12.png": "library-image-12.svg",
+    "image copy 13.png": "library-image-13.svg",
+    "image copy 14.png": "library-image-14.svg",
+    "nit-kkr-logo.jpeg": "campus-mark.svg"
 }))
+// Preserve canonical PNG URLs and legacy root URLs for existing records.
+for (const filename of legacyImages.values()) {
+    if (filename !== "campus-mark.svg") legacyImages.set(filename.replace(/\.svg$/, ".png"), filename)
+}
 app.use((req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next()
     let name
@@ -75,6 +80,7 @@ app.use((req, res, next) => {
     } catch {
         return next()
     }
+    if (name.startsWith("assets/images/")) name = name.slice("assets/images/".length)
     const filename = legacyImages.get(name)
     if (!filename) return next()
     return res.sendFile(filename, { root: path.join(assetsDir, "images") }, err => {

@@ -57,3 +57,7 @@ No deployment or release performed. No claim of production-ready infrastructure.
 - [ ] Final independent security review and actual candidate PR mergeability; review owner business rules and approval. Keep production gates outstanding.
 
 No merge, release, deployment, history rewrite or Phase 11.2 work authorized or performed.
+
+## Phase 11.1 — original artwork replacement (8 December 2026)
+
+Owner reported most former image assets originated from Google Images and authorized replacement. Removed 21 permission-unverified raster images from the candidate working tree, replacing them with original, code-authored SVG library illustrations and generic project marks. Replaced the remote wallpaper with local artwork; the generic campus mark is not an official institute logo. Compatibility aliases preserve old image URLs for existing pages and records. The artwork is illustrative, not a depiction of actual NIT Kurukshetra facilities. See [asset provenance](ASSET_PROVENANCE.md). Old image blobs remain in Git history; no history rewrite authorized. Repository license selection, dependency notices, historical credentials and final clearance remain pending. Run 118 was green at the preceding candidate; fresh CI is required for this change.
