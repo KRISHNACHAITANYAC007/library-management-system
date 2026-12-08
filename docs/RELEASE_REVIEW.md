@@ -83,3 +83,5 @@ Owner confirmed old JWT secrets are no longer in use; retirement is owner-attest
 - [ ] MongoDB revocation confirmation, residual history/asset scope and final release approval; actual PR mergeability once a candidate PR exists.
 
 See [dependency licensing](THIRD_PARTY_LICENSES.md) and [prepared PR description](FINAL_PR_DESCRIPTION.md). Fresh CI required for this commit. No merge, deployment, release, force push, history rewrite or Phase 11.2 authorized.
+
+Run 121 dependency notice step failed because the initial matcher did not locate Sift's license text. Follow-up recognizes prefixed upstream license filenames, keeping version/metadata and missing-text failure gates. Fresh cumulative CI required; no release clearance.

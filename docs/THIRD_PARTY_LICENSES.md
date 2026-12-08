@@ -120,3 +120,5 @@ The generator is a practical file-based audit, not a legal opinion or a guarante
 | `node_modules/webidl-conversions` | 8.0.1 | BSD-2-Clause |
 | `node_modules/whatwg-url` | 15.1.0 | MIT |
 | `node_modules/wrappy` | 1.0.2 | ISC |
+
+Run 121 exposed a scanner naming gap for `sift`: upstream uses a prefixed license filename (`MIT-LICENSE.txt` in its published package layout). The generator now recognizes common SPDX-prefixed license filenames without relaxing the requirement for actual license text. Exact installed-version evidence remains subject to fresh CI.

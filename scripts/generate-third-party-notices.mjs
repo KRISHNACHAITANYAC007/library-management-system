@@ -16,7 +16,7 @@ const output = [
   "Lockfile SHA-256: " + createHash("sha256").update(lockBytes).digest("hex"),
   "Package entries: " + entries.length, ""
 ];
-const primary = /^(?:licen[sc]e(?:s)?|copying)(?:[._ -].*)?$/i;
+const primary = /^(?:(?:mit(?:-0)?|isc|apache(?:-2[._]0)?|bsd(?:-[23]-clause)?)[._ -])?(?:licen[sc]e(?:s)?|copying)(?:[._ -].*)?$/i;
 const notice = /^(?:notice(?:s)?|copyright|attribution|third[ _-]?party(?:[ _-]?(?:licen[sc]es?|notices?))?)(?:[._ -].*)?$/i;
 function collect(dir, prefix = "", inherited = false) {
   const result = [];
