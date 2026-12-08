@@ -70,3 +70,16 @@ Owner reported most former image assets originated from Google Images and author
 - [x] Owner ran redacted independent Gitleaks patch scan including merge diffs: 88 reported scanned commits, two JWT findings, 92 reachable commits in local pre-artwork clone. Separate historical MongoDB credential exposure remains confirmed. Partial commit-list output is insufficient to explain the four-count discrepancy. No empty single-parent commits found by comparing the 92 reachable GitHub commit tree IDs; independent coverage limitation remains documented.
 - [ ] Revoke exposed database credentials; rotate exposed signing keys and invalidate sessions as applicable. Owner evidence pending.
 - [ ] Resolve scan-count discrepancy or record residual scope explicitly; review third-party license/notice obligations and historical asset exposure; exact new candidate CI and final PR review pending. No merge, deployment, release or history rewrite authorized.
+
+## Phase 11.1 — independent clearance checkpoint (8 December 2026)
+
+**HOLD — not approved for merge or release.** Run 120 passed all seven jobs at `cb095af7123aff7f1788ba3b870aab5671ff6f20` ([CI](https://github.com/KRISHNACHAITANYAC007/library-management-system/actions/runs/48034365647)); raw logs: 117 reported Node test results, zero failures/skips, all 21 new image paths and compatibility routes passed the HTTP regression, 306 automated page/viewport/engine checks with no reported issues, full six-collection synthetic restore matched, zero npm audit findings. Catalog 500 requests/concurrency 25/250 books p95 169 ms unpaginated and 58 ms paginated; not production capacity.
+
+Owner confirmed old JWT secrets are no longer in use; retirement is owner-attested, not independently verified. Do not reuse either exposed key; generate separate fresh keys and invalidate any affected persisted sessions before future use. MongoDB credential revocation remains unconfirmed and blocks release clearance. Owner reports Step 4.1 done, but only partial output was supplied; 88 of 92 commits reported by expanded pre-artwork Gitleaks patch scan, two JWT findings, manual MongoDB exposure; exact four-count discrepancy and full-ref/blob coverage remain unverified.
+
+- [x] Current bundled image replacement and ISC license verified in run 120.
+- [x] Required branch status checks confirmed by owner screenshot; main protected.
+- [x] Locked npm license inventory recorded (108 entries); notice generator, CI artifact and Docker distribution checks implemented. Actual generated bundle and new CI must still pass and be inspected.
+- [ ] MongoDB revocation confirmation, residual history/asset scope and final release approval; actual PR mergeability once a candidate PR exists.
+
+See [dependency licensing](THIRD_PARTY_LICENSES.md) and [prepared PR description](FINAL_PR_DESCRIPTION.md). Fresh CI required for this commit. No merge, deployment, release, force push, history rewrite or Phase 11.2 authorized.

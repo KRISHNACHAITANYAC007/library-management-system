@@ -135,3 +135,19 @@ See [release review](RELEASE_REVIEW.md). Do not merge, deploy, publish or advanc
 Phase 11.1 artwork remediation: replaced permission-unverified current image assets and external wallpaper with original local artwork; see [asset provenance](ASSET_PROVENANCE.md). Previous owner Gitleaks scans found two redacted JWT secrets; MongoDB exposure was separately identified. Main reports protected=true, individual required checks still need confirmation. Revocation, historical coverage, repository licensing and final candidate CI remain pending. No merge, deployment or history rewrite.
 
 Phase 11.1 update (8 December 2026): main protection and all seven required status checks confirmed by owner screenshot; image candidate run 119 passed seven jobs. Owner and collaborator consent to ISC recorded; root LICENSE added. Expanded redacted Gitleaks scan ran (88 reported of 92 reachable commits; two JWT findings); four-count discrepancy remains unresolved. Historical MongoDB exposure, actual revocation/rotation, third-party notices, historic asset scope, new CI and final PR approval remain open. No merge or deployment.
+
+## Phase 11.1 — current authoritative checkpoint
+
+- [x] Phase 10.4 and runs 118–120 verified; 120 exact baseline logs inspected.
+- [x] Main protection and seven required checks confirmed.
+- [x] Independent redacted scan executed; coverage limitations explicitly retained.
+- [x] Old JWT keys retired according to owner; fresh keys and any affected session invalidation required before future use.
+- [x] Current 21 images replaced, provenance documented, ISC agreed and added.
+- [x] Locked npm inventory and reproducible notice mechanism implemented.
+- [ ] Verify new notice artifact, Docker distribution and all seven new CI jobs.
+- [ ] Confirm actual MongoDB credential revocation; do not assume unused means revoked.
+- [ ] Residual full-history coverage and historical asset rights disposition; separate distribution obligations and owner final PR/merge approval.
+
+Owner confirmed old JWT secrets are no longer in use; retirement is owner-attested, not independently verified. Do not reuse either exposed key; generate separate fresh keys and invalidate any affected persisted sessions before future use. MongoDB credential revocation remains unconfirmed and blocks release clearance. Owner reports Step 4.1 done, but only partial output was supplied; 88 of 92 commits reported by expanded pre-artwork Gitleaks patch scan, two JWT findings, manual MongoDB exposure; exact four-count discrepancy and full-ref/blob coverage remain unverified.
+
+No Phase 11.2 activity. See RELEASE_REVIEW.md for exact evidence.

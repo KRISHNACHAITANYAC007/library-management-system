@@ -18,6 +18,8 @@ chmod 0444 "$LIBRARY_SECRET_DIR/"*
 docker compose config --quiet
 docker compose build app
 docker compose up -d --wait --wait-timeout 120
+# Verify the distributed app image preserves its project and npm attribution bundle.
+docker compose exec -T app node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; const lock=JSON.parse(readFileSync("package-lock.json","utf8")); const notices=readFileSync("THIRD_PARTY_NOTICES.txt","utf8"); assert.match(readFileSync("LICENSE","utf8"),/^ISC License/); for(const [name,pkg] of Object.entries(lock.packages)){if(name)assert.ok(notices.includes(name+" | ")&&notices.includes("@"+pkg.version+" | "+pkg.license),name);} console.log("Application image license and notice bundle verified");'
 # Reject ambiguous secrets and production HTTP origin, without exposing values.
 if docker compose run --rm --no-deps -e ACCESS_TOKEN_SECRET=invalid app; then
     echo "Ambiguous secret configuration unexpectedly accepted" >&2; exit 1

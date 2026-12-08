@@ -64,6 +64,13 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Generate installed third-party license notices
+        run: node scripts/generate-third-party-notices.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: third-party-notices
+          path: THIRD_PARTY_NOTICES.txt
+          if-no-files-found: error
       - run: npm audit --omit=dev --audit-level=high
       - if: always()
         run: npm audit --audit-level=high

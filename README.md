@@ -150,3 +150,5 @@ Final release-gate tests and documentation are tracked in [FINAL_TEST_REPORT.md]
 ## License
 
 Project-owned source code is distributed under the [ISC License](LICENSE), consistent with package metadata and owner/collaborator consent. Third-party dependencies retain their own license and notice obligations. See [asset provenance](docs/ASSET_PROVENANCE.md) for current artwork and historical asset limitations. This license does not grant rights in third-party material or imply institutional endorsement.
+
+Third-party npm inventory and reproducible attribution bundle: [dependency licensing](docs/THIRD_PARTY_LICENSES.md). The application Docker image includes the project license and generated npm notices; distribution of base images and other tools requires separate review.

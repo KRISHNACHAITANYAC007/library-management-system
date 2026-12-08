@@ -4,12 +4,15 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+COPY scripts/generate-third-party-notices.mjs ./scripts/generate-third-party-notices.mjs
+RUN node scripts/generate-third-party-notices.mjs
 
 FROM node:22-bookworm-slim AS runtime
 ENV NODE_ENV=production PORT=8000
 WORKDIR /app
 COPY --from=dependencies --chown=node:node /app/node_modules ./node_modules
-COPY --chown=node:node package.json package-lock.json ./
+COPY --chown=node:node package.json package-lock.json LICENSE ./
+COPY --from=dependencies --chown=node:node /app/THIRD_PARTY_NOTICES.txt ./THIRD_PARTY_NOTICES.txt
 COPY --chown=node:node src ./src
 COPY --chown=node:node public ./public
 COPY --chown=node:node docker/start.mjs ./docker/start.mjs

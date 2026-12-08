@@ -1,6 +1,9 @@
 **
 !package.json
 !package-lock.json
+!LICENSE
+!scripts/
+!scripts/generate-third-party-notices.mjs
 !src/
 !src/**
 !public/
