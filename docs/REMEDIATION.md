@@ -151,3 +151,15 @@ Phase 11.1 update (8 December 2026): main protection and all seven required stat
 Owner confirmed old JWT secrets are no longer in use; retirement is owner-attested, not independently verified. Do not reuse either exposed key; generate separate fresh keys and invalidate any affected persisted sessions before future use. MongoDB credential revocation remains unconfirmed and blocks release clearance. Owner reports Step 4.1 done, but only partial output was supplied; 88 of 92 commits reported by expanded pre-artwork Gitleaks patch scan, two JWT findings, manual MongoDB exposure; exact four-count discrepancy and full-ref/blob coverage remain unverified.
 
 No Phase 11.2 activity. See RELEASE_REVIEW.md for exact evidence.
+
+## Phase 11.1 — verified checkpoint, superseding earlier pending CI/notice entries
+
+- [x] Run 122 all seven jobs and raw logs verified.
+- [x] npm dependency inventory, generated upstream notices, downloaded artifact integrity and Docker inclusion verified.
+- [x] ISC and replacement current artwork verified; main branch protection confirmed.
+- [x] Old JWT retirement owner-attested; prior scan limitation documented.
+- [ ] MongoDB revocation confirmed by authorized owner.
+- [ ] Residual historic secret/asset coverage disposition and separate distribution review as applicable.
+- [ ] Documentation-only follow-up CI; actual candidate PR/mergeability and explicit owner approval.
+
+**HOLD: MongoDB credential revocation remains unconfirmed.** Old JWT keys retired per owner attestation, not independently verified; fresh distinct keys and affected-session invalidation before future use. Prior expanded Gitleaks patch scan reported 88 of 92 commits and two JWT findings; manual MongoDB exposure confirmed. Owner reports further coverage check done but no complete output establishes the missing count or full blob/ref coverage. Historic image blobs remain in public history; rights/disposition and separate base image/tool distribution obligations are not cleared. Main protected and required checks confirmed by owner screenshot. Main `8e04719b17662f2021fb12f45528da3f0811aa50`, tested candidate 82 ahead, zero behind; draft PR #1 is a different branch. No actual release PR opened, mergeability not checked, no approval or authorization to merge or deploy. Documentation-only follow-up requires fresh CI.
